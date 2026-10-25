@@ -89,21 +89,25 @@ export function composeReading(c: TuviChart, topic: TopicKey, year: number): Rea
   const muts = [...p.major, ...p.minor].filter((s) => s.mutagen);
   for (const s of muts) { keys.push(`MUT_${s.mutagen}`); rules.push(RULES[`M_${s.mutagen}`]); terms.add("Tứ Hóa"); diag.push(LINES.mutagen[s.mutagen](viStar(s), info.domain)); }
 
-  if (topic === "overview") {
-    const age = nominalAge(c, year);
-    const cur = c.palaces.find((q) => age >= q.decade[0] && age <= q.decade[1]);
-    if (cur) {
-      keys.push(`DECADE_${cur.name}`);
-      terms.add("Đại hạn");
-      diag.push(`Đang đi đại hạn ${cur.decade[0]}–${cur.decade[1]} tuổi ở cung ${PALACE[cur.name].vi}, mười năm này trọng tâm là ${PALACE[cur.name].domain}.`);
-    }
-    const yp = c.palaces.find((q) => q.branch === BRANCHES[(year - 4) % 12])!;
-    keys.push(`YEAR_${yp.name}`);
-    terms.add("Lưu niên");
-    diag.push(`Năm ${year} rơi vào cung ${PALACE[yp.name].vi}, chuyện ${PALACE[yp.name].domain} nóng nhất năm.`);
+  // Decade and this-year timing for every topic, tied to the topic's own palace.
+  const age = nominalAge(c, year);
+  const cur = c.palaces.find((q) => age >= q.decade[0] && age <= q.decade[1]);
+  const yp = c.palaces.find((q) => q.branch === BRANCHES[(year - 4) % 12])!;
+  terms.add("Đại hạn");
+  terms.add("Lưu niên");
+  if (cur) {
+    keys.push(`DECADE_${cur.name}`);
+    diag.push(cur.name === p.name
+      ? `Đại hạn ${cur.decade[0]}–${cur.decade[1]} tuổi đi đúng cung này. Mười năm này, đây là trục chính của đời mình.`
+      : `Đang đi đại hạn ${cur.decade[0]}–${cur.decade[1]} tuổi ở cung ${PALACE[cur.name].vi}. Chuyện này đi theo nhịp của mười năm đó.`);
   }
+  keys.push(`YEAR_${yp.name}`);
+  diag.push(yp.name === p.name
+    ? `Năm ${year} lưu niên rơi thẳng vào cung này, trong năm sẽ có biến động rõ.`
+    : `Năm ${year} nóng nhất ở cung ${PALACE[yp.name].vi}. Chuyện này cứ giữ nhịp đều.`);
 
-  const advice = [block?.advice, info.advice, muts.some((s) => s.mutagen === "忌") ? LINES.kyAdvice : undefined].filter(Boolean) as string[];
+  const adviceParts = [block?.advice, info.advice, muts.some((s) => s.mutagen === "忌") ? LINES.kyAdvice : undefined].filter(Boolean) as string[];
+  const [firstAdvice = "Đi từng bước chắc.", ...restAdvice] = adviceParts;
   const dim = main ? isDim(main.brightness) : false;
   const core = [
     `Cung ${info.vi} tại ${BRANCH_VI[p.branch]} (${STEM_VI[p.stem]} ${BRANCH_VI[p.branch]})`,
@@ -113,12 +117,13 @@ export function composeReading(c: TuviChart, topic: TopicKey, year: number): Rea
     `Tứ Hóa: ${muts.length ? muts.map((s) => `${viStar(s)} ${MUTAGEN_VI[s.mutagen]}`).join(", ") : "không có"}`,
     `Đại hạn của cung: ${p.decade[0]}–${p.decade[1]} tuổi`,
   ];
+  const hook = block ? block.core : `Cung ${info.vi} trống sao`;
   return {
     keys,
-    diagHead: p.name === "命宫" && block ? block.core : `Cung ${info.vi}${stars.length ? ` có ${stars.map(viStar).join(", ")}` : " trống sao"}`,
+    diagHead: p.name === "命宫" || !block ? hook : `${hook} (${viStar(main!)} ở ${info.vi})`,
     diag: diag.join(" "),
-    adviceHead: "Lời khuyên thẳng",
-    advice: advice.join(" "),
+    adviceHead: `Khuyên bạn: ${firstAdvice.replace(/\.$/, "")}`,
+    advice: restAdvice.join(" "),
     verdict: block ? (dim ? block.verdictDim : block.verdict) : "Cung trống thì tự mình lấp, không ai lấp hộ.",
     core,
     rules: [...new Set(rules)],
