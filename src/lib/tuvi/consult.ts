@@ -8,11 +8,12 @@ import { STARS_EN, PALACES_EN } from "./consult-en";
 import { STARS_VI, PALACES_VI } from "./consult-vi";
 import type { Section, StarText } from "./consult-types";
 import { EXTRA_EN, EXTRA_VI } from "./consult-extra";
+import { MAJOR_ARCHETYPE, MINOR_MEANING, MUTAGEN_MEANING } from "./star-meanings";
 import { palaceOf, rulers, nominalAge, TOPICS, type TopicKey } from "./reading";
 import type { TuviChart, TuviPalace, TuviStar } from "./types";
 
 export type Lang = "en" | "vi";
-export interface Consult extends Section { keys: string[] }
+export interface Consult extends Section { keys: string[]; glossary: [string, string][] }
 
 const BRANCHES = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
 const BRIGHT_EN: Record<string, string> = { 庙: "Temple", 旺: "Prosperous", 得: "Gained", 利: "Favourable", 平: "Neutral", 不: "Weak", 陷: "Fallen" };
@@ -43,7 +44,6 @@ const SECTION: Partial<Record<TopicKey, keyof Omit<StarText, "tone">>> = {
 const isBright = (b: string) => ["庙", "旺", "得"].includes(b);
 const isDim = (b: string) => ["不", "陷"].includes(b);
 const starName = (s: TuviStar, l: Lang) => (l === "vi" ? STAR_VI[s.name] : MINOR_EN[s.name]) ?? s.name;
-const list = (xs: TuviStar[], l: Lang) => xs.map((s) => starName(s, l)).join(", ");
 const dom = (p: TuviPalace, l: Lang) => DOMAIN[p.name][l === "en" ? 0 : 1];
 const cap = (s: string) => s.replace(/(^|[.!?]\s+)(\p{Ll})/gu, (_, a: string, b: string) => a + b.toUpperCase());
 
@@ -160,7 +160,8 @@ export function composeConsult(c: TuviChart, topic: TopicKey, year: number, l: L
     base = { ...pt, body: text ? `${pt.body} ${text.tone}` : pt.body };
     if (text) keys.push(`TONE_${main!.name}`);
   }
-  const mods = modifiers(c, p, l, keys);
+  const gloss = new Map<string, string>();
+  const mods = modifiers(c, p, l, keys, gloss);
   const time = timing(c, p, year, l, keys);
   const ky = [...p.major, ...p.minor].some((s) => s.mutagen === "忌");
   const kyAdv = ky ? (l === "en" ? "Wherever Hua Ji sits, slow down and double-check before you commit." : "Chỗ nào có hóa Kỵ thì chậm lại, kiểm tra kỹ rồi hãy quyết.") : "";
@@ -172,5 +173,6 @@ export function composeConsult(c: TuviChart, topic: TopicKey, year: number, l: L
     advHook: f(base.advHook),
     adv: f([base.adv, kyAdv, time.close].filter(Boolean).join(" ")),
     verdict: f(base.verdict),
+    glossary: [...gloss.entries()],
   };
 }
