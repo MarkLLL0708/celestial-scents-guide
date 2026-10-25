@@ -7,6 +7,7 @@ import { BRIGHT_VI, LUCKY, SHA, STAR_VI } from "./blocks";
 import { STARS_EN, PALACES_EN } from "./consult-en";
 import { STARS_VI, PALACES_VI } from "./consult-vi";
 import type { Section, StarText } from "./consult-types";
+import { EXTRA_EN, EXTRA_VI } from "./consult-extra";
 import { palaceOf, rulers, nominalAge, TOPICS, type TopicKey } from "./reading";
 import type { TuviChart, TuviPalace, TuviStar } from "./types";
 
@@ -135,7 +136,7 @@ export function composeConsult(c: TuviChart, topic: TopicKey, year: number, l: L
   let base: Section;
   if (field && text) {
     keys.push(`STAR_${main!.name}_${field}`);
-    base = text[field];
+    base = (l === "en" ? EXTRA_EN : EXTRA_VI)[main!.name]?.[field] ?? text[field];
   } else {
     const pt = (l === "en" ? PALACES_EN : PALACES_VI)[p.name] ?? (l === "en" ? PALACES_EN : PALACES_VI)["福德"];
     keys.push(`PALACE_TEXT_${p.name}`);

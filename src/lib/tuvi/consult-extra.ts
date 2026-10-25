@@ -1,0 +1,296 @@
+/** Full-depth sections that replace shorter entries in consult-en/consult-vi. Same approved tone and layout. */
+import type { Section, StarText } from "./consult-types";
+
+type Extra = Record<string, Partial<Record<keyof Omit<StarText, "tone">, Section>>>;
+
+export const EXTRA_EN: Extra = {
+  巨门: {
+    partner: {
+      hook: "Your partner is likely a sharp-tongued, opinionated {man}, and how the two of you talk decides everything.",
+      body: "{he} is clever, observant and quick to point out what is wrong, often working with words: law, teaching, sales or media. At first you love the intelligent conversation; later the same mouth becomes the source of most fights. Old arguments resurface months later because neither of you truly closes them. A small age gap and a later marriage, after both of you have settled your careers, make this far easier.",
+      advHook: "My candid advice: never go to sleep on an argument.",
+      adv: "Settle disagreements the same day, and once an issue is closed, do not bring it back. Agree on one rule: no criticism in front of family or friends.",
+      verdict: "A clever partner with a sharp tongue; careful words keep the love alive.",
+    },
+    money: {
+      hook: "Your money comes through your mouth and your analysis, and disputes follow it closely.",
+      body: "You earn by explaining, negotiating, advising and spotting the flaw in a deal before anyone else. But money for you rarely arrives clean: misunderstandings over who promised what, friends who borrow and forget, colleagues who claim credit. Verbal agreements are your biggest leak.",
+      advHook: "My candid advice: put every money arrangement in writing.",
+      adv: "No verbal deals, no co-signing, no lending to friends without a date written down. Charge for your advice instead of giving it away over coffee.",
+      verdict: "Words earn your money; paper protects it.",
+    },
+    health: {
+      hook: "Your stress goes straight to your stomach and throat.",
+      body: "When you are anxious you eat fast, eat late or skip meals entirely, and your digestion pays. Throat, mouth and teeth are also sensitive spots, especially in years when you talk or argue a lot.",
+      advHook: "My candid advice: eat slowly, at fixed times, and never while arguing.",
+      adv: "Cut late-night heavy food and strong coffee on an empty stomach. If digestive discomfort lasts more than two weeks, see a doctor rather than self-medicating.",
+      verdict: "A calm mind makes a calm stomach.",
+    },
+  },
+  天相: {
+    partner: {
+      hook: "Your partner is likely a well-mannered, presentable {man} who cares deeply about family and appearances.",
+      body: "{he} is kind, polite, dresses well and is easy to introduce to your parents. The weak point is that {he} listens to family opinions too much, so your relationship often has a third voice in it. {he} avoids conflict and may agree with you to your face, then follow someone else's advice later.",
+      advHook: "My candid advice: set boundaries with both families early.",
+      adv: "Make big decisions as a couple first, then inform parents. When {he} goes quiet, ask directly what {he} really thinks.",
+      verdict: "A gentle, decent partner; protect the space that belongs to the two of you.",
+    },
+    work: {
+      hook: "You excel at coordination, support and keeping systems running fairly.",
+      body: "HR, administration, law, design, hospitality and public service suit you. You make things run so smoothly that people forget the work you did. You are trusted with sensitive matters because you are discreet and even-handed.",
+      advHook: "My candid advice: make your contribution visible.",
+      adv: "Keep a record of what you fixed and who you helped, and bring it to every review. Aim to become the coordinator no one can replace.",
+      verdict: "Order is your talent; make sure it gets credited.",
+    },
+    money: {
+      hook: "Your money is steady and clean, but image spending quietly eats it.",
+      body: "Income comes from stable positions rather than speculation. You spend on appearance, proper gifts and doing things the right way, which is graceful but costly over years.",
+      advHook: "My candid advice: give image spending a fixed budget.",
+      adv: "Save a set amount every month before buying anything for appearances. Avoid joint investments based on politeness.",
+      verdict: "Neat accounts, neat life.",
+    },
+    health: {
+      hook: "Your skin and kidneys show your stress first.",
+      body: "When you sleep late or drink too little water, it appears on your skin within days. Holding back irritation to stay polite adds to the strain.",
+      advHook: "My candid advice: drink enough water and protect your sleep.",
+      adv: "Keep a regular bedtime and see a dermatologist for skin issues that last. Yearly kidney and urine checks are worth it.",
+      verdict: "Care for the outside starts on the inside.",
+    },
+  },
+  天梁: {
+    mind: {
+      hook: "You feel responsible for everyone, and it makes you preach.",
+      body: "When people you love make choices you disagree with, you lecture because you are worried. You carry other people's problems long after they have forgotten them.",
+      advHook: "My candid advice: let people make their own mistakes.",
+      adv: "Support without rescuing. Offer advice once, then step back.",
+      verdict: "Protecting everyone protects no one.",
+    },
+    work: {
+      hook: "You excel in roles that guide, protect or heal.",
+      body: "Medicine, law, teaching, insurance, social work and public service suit you. People trust you with their problems, and seniors tend to sponsor you. You gain authority slowly, through expertise rather than ambition.",
+      advHook: "My candid advice: build authority through credentials.",
+      adv: "Take qualifications seriously and specialise. Avoid workplaces where rules are bent; they clash with your principles.",
+      verdict: "A guardian's career: slow to rise, hard to topple.",
+    },
+    money: {
+      hook: "Money comes steadily, often through service or protection, but you undervalue yourself.",
+      body: "You are not greedy, and you often help without charging. Elders or institutions may support you financially at key moments.",
+      advHook: "My candid advice: charge what you are worth.",
+      adv: "Negotiate pay openly and stop giving professional advice for free.",
+      verdict: "Your help has value; price it.",
+    },
+    health: {
+      hook: "Your health is fundamentally protected, but your stomach carries your worry.",
+      body: "You recover from illness better than most, yet constant concern for others weighs on digestion and sleep.",
+      advHook: "My candid advice: keep regular check-ups and regular meals.",
+      adv: "Eat at fixed times and book an annual physical.",
+      verdict: "A protected body still needs maintenance.",
+    },
+  },
+  七杀: {
+    partner: {
+      hook: "Your partner is likely a strong-willed, independent {man}, and the relationship can be stormy before it settles.",
+      body: "{he} is decisive, fiery and does not like being told what to do. Attraction is strong, but so are clashes, and early relationships may end abruptly. Marrying after both of you have built your own lives makes this much more stable.",
+      advHook: "My candid advice: marry later, and give each other room.",
+      adv: "Keep separate interests and some financial independence. Cool down before discussing anything important.",
+      verdict: "Two strong people need space to stay together.",
+    },
+    work: {
+      hook: "You excel in tough, competitive environments where results matter.",
+      body: "Entrepreneurship, the military, sales, engineering and crisis roles suit you. You do best leading a project from start to finish and worst under a micromanager.",
+      advHook: "My candid advice: take ownership of projects.",
+      adv: "Look for roles where you control outcomes. Build a reserve before any bold career move.",
+      verdict: "A frontline career; plan the retreat before the charge.",
+    },
+    money: {
+      hook: "Money comes in waves through bold moves.",
+      body: "You can make big gains quickly, and lose them just as fast. Steady income bores you, but it is what protects you.",
+      advHook: "My candid advice: always keep a reserve.",
+      adv: "Hold six months of expenses aside before you take any risk.",
+      verdict: "Bold money needs a safety net.",
+    },
+    health: {
+      hook: "Injuries, inflammation and overexertion are your risks.",
+      body: "You push your body hard and ignore pain until it forces you to stop. Sprains, cuts and sudden fevers are typical.",
+      advHook: "My candid advice: rest properly after every big effort.",
+      adv: "Warm up, recover and do not train or work through injuries.",
+      verdict: "A warrior heals between battles.",
+    },
+  },
+  破军: {
+    partner: {
+      hook: "Your partner is likely an unconventional {man}, and the relationship goes through big changes.",
+      body: "You may meet in an unusual way, with a noticeable age gap or a very different background. The relationship rarely stays the same for long: moves, career changes or separations test it. It survives when both of you accept reinvention.",
+      advHook: "My candid advice: marry later, and expect to rebuild together.",
+      adv: "Talk openly about change before it happens. Do not end things in a moment of frustration.",
+      verdict: "Love that knows how to change is love that survives.",
+    },
+    work: {
+      hook: "You thrive in startups, turnarounds and transformation.",
+      body: "Innovation, restructuring and building from scratch suit you. Rigid bureaucracy suffocates you.",
+      advHook: "My candid advice: become the person who leads change.",
+      adv: "Finish each project properly before jumping to the next.",
+      verdict: "Reinvention is your career.",
+    },
+    money: {
+      hook: "Your money swings dramatically.",
+      body: "You spend boldly and earn boldly, often rebuilding finances more than once.",
+      advHook: "My candid advice: lock away savings you cannot touch.",
+      adv: "Automate transfers and keep an emergency fund separate.",
+      verdict: "Secure the base before you build higher.",
+    },
+    health: {
+      hook: "Accidents and sudden illness are your risks.",
+      body: "You ignore warning signs and push through.",
+      advHook: "My candid advice: get regular check-ups and slow down on the road.",
+      adv: "Drive carefully and treat small injuries early.",
+      verdict: "Respect your limits.",
+    },
+  },
+};
+
+export const EXTRA_VI: Extra = {
+  巨门: {
+    partner: {
+      hook: "Nửa kia của bạn phần lớn là {nam} miệng sắc, nhiều chính kiến, và cách hai người nói chuyện quyết định tất cả.",
+      body: "{ng} thông minh, tinh ý, thấy chỗ sai rất nhanh, hay làm nghề dùng lời: luật, giảng dạy, bán hàng hoặc truyền thông. Lúc đầu bạn mê những cuộc nói chuyện có chiều sâu; về sau cũng chính cái miệng ấy là nguồn gốc của phần lớn trận cãi. Chuyện cũ mấy tháng sau vẫn bị lôi lại vì chưa ai thật sự khép nó. Chênh tuổi một chút và cưới muộn, khi cả hai đã vững nghề, thì dễ hơn nhiều.",
+      advHook: "Khuyên bạn không bao giờ đi ngủ khi đang giận.",
+      adv: "Bất đồng giải quyết trong ngày, chuyện đã khép thì không lôi lại. Thống nhất một luật: không chê nhau trước mặt gia đình, bạn bè.",
+      verdict: "Nửa kia lanh lợi mà miệng sắc; nói cẩn thận thì tình còn.",
+    },
+    money: {
+      hook: "Tiền của bạn đến từ cái miệng và khả năng phân tích, và tranh chấp đi sát theo sau.",
+      body: "Bạn kiếm bằng giải thích, đàm phán, tư vấn và nhìn ra lỗ hổng trong thương vụ trước người khác. Nhưng tiền hiếm khi đến sạch sẽ: hiểu lầm ai hứa gì, bạn bè mượn rồi quên, đồng nghiệp nhận công. Thỏa thuận miệng là chỗ rò rỉ lớn nhất.",
+      advHook: "Khuyên bạn mọi chuyện tiền nong phải ra giấy.",
+      adv: "Không thỏa thuận miệng, không đứng tên bảo lãnh, cho bạn mượn thì ghi ngày trả. Tư vấn thì tính phí, đừng cho không bên ly cà phê.",
+      verdict: "Lời nói kiếm ra tiền; giấy tờ giữ tiền lại.",
+    },
+    health: {
+      hook: "Căng thẳng của bạn dồn thẳng vào dạ dày và cổ họng.",
+      body: "Lo lắng là bạn ăn vội, ăn muộn hoặc bỏ bữa, tiêu hóa chịu trận. Họng, miệng, răng cũng nhạy, nhất là những năm phải nói nhiều, cãi nhiều.",
+      advHook: "Khuyên bạn ăn chậm, đúng giờ, và đừng ăn lúc đang cãi nhau.",
+      adv: "Bỏ đồ ăn nặng ban đêm và cà phê đặc lúc bụng đói. Khó chịu tiêu hóa quá hai tuần thì đi khám, đừng tự uống thuốc.",
+      verdict: "Đầu óc yên thì dạ dày yên.",
+    },
+  },
+  天相: {
+    partner: {
+      hook: "Nửa kia của bạn phần lớn là {nam} lịch sự, ưa nhìn, rất coi trọng gia đình và thể diện.",
+      body: "{ng} tử tế, lễ phép, ăn mặc chỉn chu, dẫn về ra mắt bố mẹ là được lòng ngay. Điểm yếu là {ng} nghe lời gia đình quá nhiều, nên chuyện hai người hay có thêm một tiếng nói thứ ba. {ng} ngại va chạm, có thể gật đầu trước mặt bạn rồi sau đó làm theo lời người khác.",
+      advHook: "Khuyên bạn đặt ranh giới với gia đình hai bên từ sớm.",
+      adv: "Chuyện lớn hai người quyết trước rồi mới báo bố mẹ. Thấy {ng} im lặng thì hỏi thẳng thật ra {ng} nghĩ gì.",
+      verdict: "Nửa kia hiền và đàng hoàng; giữ khoảng riêng của hai người.",
+    },
+    work: {
+      hook: "Bạn xuất sắc ở điều phối, hỗ trợ và giữ cho hệ thống chạy công bằng.",
+      body: "Nhân sự, hành chính, pháp lý, thiết kế, dịch vụ, công vụ đều hợp. Bạn làm mọi thứ trơn tru đến mức người ta quên mất công mình. Việc nhạy cảm hay được giao cho bạn vì bạn kín đáo và công tâm.",
+      advHook: "Khuyên bạn làm cho đóng góp của mình được nhìn thấy.",
+      adv: "Ghi lại mình đã sửa gì, giúp ai, và mang theo mỗi kỳ đánh giá. Hướng tới thành người điều phối không ai thay được.",
+      verdict: "Trật tự là tài năng; nhớ để nó được ghi công.",
+    },
+    money: {
+      hook: "Tiền của bạn đều và sạch, nhưng khoản chi hình ảnh âm thầm ăn bớt.",
+      body: "Thu nhập đến từ vị trí ổn định hơn là đầu cơ. Bạn chi cho vẻ ngoài, quà cáp đúng phép, làm gì cũng phải cho tử tế; đẹp thì đẹp nhưng nhiều năm cộng lại tốn kém.",
+      advHook: "Khuyên bạn đặt ngân sách cố định cho hình ảnh.",
+      adv: "Mỗi tháng để dành một khoản trước khi mua sắm cho thể diện. Tránh góp vốn chỉ vì ngại từ chối.",
+      verdict: "Sổ sách gọn thì đời gọn.",
+    },
+    health: {
+      hook: "Da và thận là chỗ căng thẳng lộ ra đầu tiên.",
+      body: "Ngủ muộn hay uống ít nước là vài ngày sau da báo ngay. Nén bực để giữ lịch sự cũng làm cơ thể căng thêm.",
+      advHook: "Khuyên bạn uống đủ nước và giữ giấc ngủ.",
+      adv: "Đi ngủ đúng giờ, da có vấn đề kéo dài thì gặp bác sĩ da liễu. Mỗi năm xét nghiệm thận và nước tiểu.",
+      verdict: "Chăm bên ngoài bắt đầu từ bên trong.",
+    },
+  },
+  天梁: {
+    mind: {
+      hook: "Bạn thấy mình phải chịu trách nhiệm với tất cả, nên hay lên lớp.",
+      body: "Người thân chọn điều bạn không đồng ý là bạn giảng giải, vì lo. Chuyện của người khác bạn còn ôm rất lâu sau khi chính họ đã quên.",
+      advHook: "Khuyên bạn để người khác được tự sai.",
+      adv: "Hỗ trợ chứ đừng cứu hộ. Góp ý một lần rồi lùi lại.",
+      verdict: "Bảo vệ tất cả là không bảo vệ được ai.",
+    },
+    work: {
+      hook: "Bạn xuất sắc ở vai trò hướng dẫn, bảo vệ hoặc chữa lành.",
+      body: "Y tế, luật, giảng dạy, bảo hiểm, công tác xã hội, công vụ đều hợp. Người ta tin giao chuyện khó cho bạn, người lớn hay đỡ đầu bạn. Uy tín lên chậm, bằng chuyên môn chứ không bằng tham vọng.",
+      advHook: "Khuyên bạn xây uy tín bằng bằng cấp, chứng chỉ.",
+      adv: "Học hành nghiêm túc và chuyên sâu. Tránh chỗ làm hay lách luật, nó trái với nguyên tắc của bạn.",
+      verdict: "Sự nghiệp của người gác cổng: lên chậm, khó đổ.",
+    },
+    money: {
+      hook: "Tiền đến đều, thường qua phục vụ hay bảo vệ người khác, nhưng bạn hay định giá mình thấp.",
+      body: "Bạn không tham, giúp người nhiều khi chẳng lấy công. Lúc quan trọng hay có người lớn hoặc tổ chức hỗ trợ về tài chính.",
+      advHook: "Khuyên bạn đòi đúng giá trị của mình.",
+      adv: "Đàm phán lương thẳng thắn, thôi cho không lời khuyên chuyên môn.",
+      verdict: "Sự giúp đỡ của bạn có giá; hãy định giá nó.",
+    },
+    health: {
+      hook: "Sức khỏe bạn vốn được che chở, nhưng dạ dày gánh nỗi lo.",
+      body: "Ốm đau bạn hồi phục tốt hơn người khác, có điều lo cho người này người kia đè lên tiêu hóa và giấc ngủ.",
+      advHook: "Khuyên bạn khám định kỳ và ăn đúng bữa.",
+      adv: "Ăn đúng giờ và khám tổng quát mỗi năm.",
+      verdict: "Thân được che chở vẫn cần bảo dưỡng.",
+    },
+  },
+  七杀: {
+    partner: {
+      hook: "Nửa kia của bạn phần lớn là {nam} cứng cỏi, độc lập, và mối quan hệ có thể nhiều sóng gió trước khi yên.",
+      body: "{ng} quyết đoán, nóng tính, không thích bị bảo phải làm gì. Sức hút mạnh nhưng va chạm cũng mạnh, những mối tình đầu dễ kết thúc đột ngột. Cưới khi cả hai đã tự đứng vững thì ổn định hơn nhiều.",
+      advHook: "Khuyên bạn cưới muộn và cho nhau khoảng trời riêng.",
+      adv: "Giữ sở thích riêng và một phần độc lập tài chính. Nguội rồi hãy bàn chuyện quan trọng.",
+      verdict: "Hai người mạnh cần chỗ thở mới ở được với nhau.",
+    },
+    work: {
+      hook: "Bạn xuất sắc ở môi trường khắc nghiệt, cạnh tranh, nhìn vào kết quả.",
+      body: "Khởi nghiệp, quân đội, bán hàng, kỹ thuật, xử lý khủng hoảng đều hợp. Bạn mạnh nhất khi cầm trọn một dự án và yếu nhất dưới tay sếp soi từng li.",
+      advHook: "Khuyên bạn nhận làm chủ dự án.",
+      adv: "Tìm vị trí được quyết kết quả. Có quỹ dự phòng trước mọi bước nhảy nghề táo bạo.",
+      verdict: "Sự nghiệp tiền tuyến; tính đường lui trước khi xung trận.",
+    },
+    money: {
+      hook: "Tiền đến từng đợt nhờ những bước đi táo bạo.",
+      body: "Được lớn rất nhanh, mất cũng nhanh như thế. Thu nhập đều làm bạn chán, nhưng chính nó bảo vệ bạn.",
+      advHook: "Khuyên bạn luôn có quỹ dự phòng.",
+      adv: "Để riêng đủ sáu tháng chi tiêu trước khi liều bất cứ việc gì.",
+      verdict: "Tiền liều cần lưới an toàn.",
+    },
+    health: {
+      hook: "Chấn thương, viêm và làm quá sức là rủi ro của bạn.",
+      body: "Bạn ép cơ thể mạnh, đau cũng lờ cho tới khi bị buộc phải dừng. Bong gân, đứt tay, sốt đột ngột là chuyện quen.",
+      advHook: "Khuyên bạn nghỉ cho đủ sau mỗi lần gắng sức.",
+      adv: "Khởi động, hồi phục, và đừng tập hay làm khi đang chấn thương.",
+      verdict: "Chiến binh lành thương giữa các trận.",
+    },
+  },
+  破军: {
+    partner: {
+      hook: "Nửa kia của bạn phần lớn là {nam} khác người, và mối quan hệ trải qua nhiều thay đổi lớn.",
+      body: "Hai người có thể gặp nhau theo cách lạ, chênh tuổi rõ hoặc xuất thân rất khác. Mối quan hệ hiếm khi giữ nguyên lâu: chuyển nhà, đổi nghề, xa cách đều là phép thử. Nó sống được khi cả hai chấp nhận làm mới.",
+      advHook: "Khuyên bạn cưới muộn và sẵn sàng cùng nhau xây lại.",
+      adv: "Nói chuyện thẳng về thay đổi trước khi nó xảy ra. Đừng kết thúc trong lúc đang bực.",
+      verdict: "Tình biết đổi thì tình mới sống.",
+    },
+    work: {
+      hook: "Bạn mạnh ở khởi nghiệp, xoay chuyển tình thế và tái cấu trúc.",
+      body: "Đổi mới, cải tổ, xây từ con số không là sân của bạn. Bộ máy cứng nhắc làm bạn ngạt thở.",
+      advHook: "Khuyên bạn làm người dẫn dắt thay đổi.",
+      adv: "Làm trọn từng dự án rồi hãy nhảy sang việc khác.",
+      verdict: "Làm mới chính là sự nghiệp.",
+    },
+    money: {
+      hook: "Tiền của bạn lên xuống dữ dội.",
+      body: "Tiêu mạnh tay, kiếm cũng mạnh tay, có khi phải dựng lại tài chính hơn một lần.",
+      advHook: "Khuyên bạn khóa một khoản tiết kiệm không được đụng.",
+      adv: "Cài chuyển khoản tự động và tách riêng quỹ khẩn cấp.",
+      verdict: "Giữ chắc nền móng trước khi xây cao.",
+    },
+    health: {
+      hook: "Tai nạn và bệnh đột ngột là rủi ro của bạn.",
+      body: "Bạn hay lờ dấu hiệu cảnh báo và cố gồng qua.",
+      advHook: "Khuyên bạn khám định kỳ và đi đường chậm lại.",
+      adv: "Lái xe cẩn thận, vết thương nhỏ cũng xử lý sớm.",
+      verdict: "Tôn trọng giới hạn của mình.",
+    },
+  },
+};
