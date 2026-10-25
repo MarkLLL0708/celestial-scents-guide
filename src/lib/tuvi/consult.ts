@@ -54,43 +54,60 @@ function fill(text: string, l: Lang, partnerMale: boolean) {
   return cap(t);
 }
 
-function modifiers(c: TuviChart, p: TuviPalace, l: Lang, keys: string[]): string[] {
+/** First mention of a major star carries its archetype so readers know what it does. */
+const named = (s: TuviStar, l: Lang) => {
+  const a = MAJOR_ARCHETYPE[s.name];
+  return a ? `${starName(s, l)} (${a[l === "en" ? 0 : 1]})` : starName(s, l);
+};
+
+function modifiers(c: TuviChart, p: TuviPalace, l: Lang, keys: string[], gloss: Map<string, string>): string[] {
   const out: string[] = [];
   const { stars, borrowed } = rulers(c, p);
   const en = l === "en";
   const main = stars[0];
+  for (const s of stars) { const a = MAJOR_ARCHETYPE[s.name]; if (a) gloss.set(starName(s, l), a[en ? 0 : 1]); }
   if (borrowed) {
     keys.push("VCD_BORROW");
     out.push(en
-      ? `This palace has no major star of its own, so it borrows ${list(stars, l) || "the opposite palace"} from across the chart; the effect is real but arrives indirectly, often through other people.`
-      : `Cung này vô chính diệu, phải mượn ${list(stars, l) || "sao cung đối"} chiếu sang, nên ảnh hưởng vẫn có nhưng đến gián tiếp, thường qua người khác.`);
+      ? `This palace has no major star of its own, so it borrows ${stars.map((s) => named(s, l)).join(", ") || "the opposite palace"} from across the chart; the effect is real but arrives indirectly, often through other people.`
+      : `Cung này không có chính tinh (vô chính diệu), phải mượn ${stars.map((s) => named(s, l)).join(", ") || "sao cung đối"} chiếu sang, nên ảnh hưởng vẫn có nhưng đến gián tiếp, thường qua người khác.`);
   }
   if (main && isBright(main.brightness)) {
     keys.push(`BRIGHT_${main.name}`);
-    out.push(en ? `${starName(main, l)} sits at ${BRIGHT_EN[main.brightness]} strength here, so these traits show at full force.` : `${starName(main, l)} đắc địa (${BRIGHT_VI[main.brightness]}) nên những nét trên hiện ra rất rõ.`);
+    out.push(en ? `${named(main, l)} sits at ${BRIGHT_EN[main.brightness]} strength here, so these traits show at full force.` : `${named(main, l)} ở thế mạnh (${BRIGHT_VI[main.brightness]} địa), nên những nét trên hiện ra rất rõ.`);
   } else if (main && isDim(main.brightness)) {
     keys.push(`DIM_${main.name}`);
-    out.push(en ? `${starName(main, l)} is ${BRIGHT_EN[main.brightness]} here, so the weak side tends to show first and the good side has to be earned.` : `${starName(main, l)} ở thế ${BRIGHT_VI[main.brightness]}, nên mặt yếu thường lộ trước, mặt tốt phải tự rèn mới có.`);
+    out.push(en ? `${named(main, l)} is ${BRIGHT_EN[main.brightness]} here, so the weak side tends to show first and the good side has to be earned.` : `${named(main, l)} ở thế yếu (${BRIGHT_VI[main.brightness]} địa), nên mặt xấu thường lộ trước, mặt tốt phải tự rèn mới có.`);
   }
   const second = stars[1];
   const secondText = second && (en ? STARS_EN : STARS_VI)[second.name];
   if (second && secondText) { keys.push(`PAIR_${second.name}`); out.push(secondText.tone); }
   const lucky = p.minor.filter((s) => LUCKY.includes(s.name));
   const sha = p.minor.filter((s) => SHA.includes(s.name));
-  if (lucky.length) { keys.push("LUCKY"); out.push(en ? `${list(lucky, l)} also sit${lucky.length > 1 ? "" : "s"} here, so help tends to appear when you need it.` : `Có thêm ${list(lucky, l)} hỗ trợ, nên lúc cần thường có người giúp.`); }
-  if (sha.length) { keys.push("SHA"); out.push(en ? `${list(sha, l)} ${sha.length > 1 ? "are" : "is"} here too, so expect friction, sudden setbacks or sharp words in this area before things settle.` : `Gặp thêm ${list(sha, l)}, nên chuyện này hay có va chạm, trục trặc bất ngờ hoặc lời qua tiếng lại trước khi ổn.`); }
-  else keys.push("NO_SHA");
+  for (const s of [...lucky, ...sha]) {
+    const m = MINOR_MEANING[s.name];
+    if (!m) continue;
+    keys.push(`MINOR_${s.name}`);
+    out.push(en ? m.lineEn : m.lineVi);
+    gloss.set(starName(s, l), en ? m.en : m.vi);
+  }
+  if (lucky.length) keys.push("LUCKY");
+  if (sha.length) keys.push("SHA"); else keys.push("NO_SHA");
   for (const s of [...p.major, ...p.minor].filter((x) => x.mutagen)) {
     keys.push(`MUT_${s.mutagen}`);
     const n = starName(s, l);
     const d = dom(p, l);
     const lines: Record<string, [string, string]> = {
-      禄: [`With Hua Lu on ${n}, opportunity keeps flowing into ${d}.`, `${n} hóa Lộc, nên cơ hội cứ chảy vào chuyện ${d}.`],
-      权: [`With Hua Quan on ${n}, you hold real authority over ${d} and people defer to your judgement.`, `${n} hóa Quyền, nên chuyện ${d} bạn nắm thế chủ động, người khác nghe theo.`],
-      科: [`With Hua Ke on ${n}, ${d} brings recognition and a good name.`, `${n} hóa Khoa, nên chuyện ${d} mang lại tiếng tốt và sự công nhận.`],
-      忌: [`Hua Ji on ${n} marks the knot of this chart: ${d} is where worry and repeated trouble gather.`, `${n} hóa Kỵ, đây là nút thắt của lá số: chuyện ${d} là nơi lo lắng và rắc rối hay lặp lại.`],
+      禄: [`${n} carries Hua Lu, the abundance transformation, so opportunity keeps flowing into ${d}.`, `${n} hóa Lộc giúp chuyện ${d} có lộc: cơ hội, tiền bạc, người tốt cứ lần lượt tìm tới.`],
+      权: [`${n} carries Hua Quan, the authority transformation, so you hold the initiative in ${d}: your words carry weight and people naturally follow your arrangements.`, `${n} hóa Quyền giúp bạn nắm thế chủ động trong chuyện ${d}: nói có trọng lượng và người khác tự nhiên nghe theo sự sắp xếp của bạn.`],
+      科: [`${n} carries Hua Ke, the reputation transformation, so ${d} brings recognition and a good name.`, `${n} hóa Khoa giúp chuyện ${d} mang lại tiếng thơm, được người ta công nhận và nể.`],
+      忌: [`${n} carries Hua Ji, the obstacle transformation, which marks the knot of this chart: ${d} is where worry and repeated trouble gather.`, `${n} gặp hóa Kỵ, tức là chỗ vướng của lá số: chuyện ${d} là nơi bạn hay lo nghĩ và rắc rối cứ lặp lại.`],
     };
-    if (lines[s.mutagen]) out.push(lines[s.mutagen][en ? 0 : 1]);
+    if (lines[s.mutagen]) {
+      out.push(lines[s.mutagen][en ? 0 : 1]);
+      const mm = MUTAGEN_MEANING[s.mutagen];
+      gloss.set(en ? `Hua ${{ 禄: "Lu", 权: "Quan", 科: "Ke", 忌: "Ji" }[s.mutagen]}` : `Hóa ${{ 禄: "Lộc", 权: "Quyền", 科: "Khoa", 忌: "Kỵ" }[s.mutagen]}`, mm[en ? 0 : 1].replace(/^[^(]*\(|\)$/g, ""));
+    }
   }
   return out;
 }
