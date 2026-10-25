@@ -8,6 +8,7 @@ import type { Perfume } from "@/data/types";
 import { PROVINCES } from "@/lib/tuvi/provinces";
 import type { TuviChart, TuviInput, TuviPalace } from "@/lib/tuvi/types";
 import { composeHooks, composeReading, TOPICS, tuviElements, type TopicKey } from "@/lib/tuvi/reading";
+import { composeConsult } from "@/lib/tuvi/consult";
 import { BRANCH_VI, BRIGHT_VI, BUREAU_VI, LINES, MUTAGEN_VI, PALACE, STAR_VI, STEM_VI } from "@/lib/tuvi/blocks";
 import { rankForBalance } from "@/lib/reading/balance";
 import { lipLine, lipName, pickLip } from "@/lib/lips";
@@ -92,6 +93,7 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
   const { t } = useLanguage();
   const hooks = useMemo(() => composeHooks(chart, year), [chart, year]);
   const reading = useMemo(() => composeReading(chart, topic, year), [chart, topic, year]);
+  const consult = useMemo(() => composeConsult(chart, topic, year, lang), [chart, topic, year, lang]);
   const elements = useMemo(() => tuviElements(chart), [chart]);
   const picks = useMemo(() => rankForBalance(perfumes, elements).slice(0, 3), [perfumes, elements]);
   const lip = useMemo(() => pickLip(elements, chart.pillars + topic), [elements, chart.pillars, topic]);
@@ -156,21 +158,20 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
 
       <section className="tuvi-reading">
         <h2 className="sr-only">{t.tuviTopics}</h2>
-        {lang === "en" && <p className="muted">{t.tuviViOnly}</p>}
         <div role="tablist" aria-label={t.tuviTopics} className="tuvi-tabs">
           {TOPICS.map((x) => (
-            <button key={x.key} role="tab" type="button" aria-selected={topic === x.key} onClick={() => setTopic(x.key)} lang="vi">{x.label}</button>
+            <button key={x.key} role="tab" type="button" aria-selected={topic === x.key} onClick={() => setTopic(x.key)}>{lang === "en" ? x.en : x.label}</button>
           ))}
         </div>
-        <article key={topic} role="tabpanel" lang="vi" className="tuvi-article">
-          <h3>{TOPICS.find((x) => x.key === topic)!.label}</h3>
-          <p><strong>{reading.diagHead}.</strong> {reading.diag}</p>
-          <p><strong>{reading.adviceHead}.</strong> {reading.advice}</p>
+        <article key={topic} role="tabpanel" lang={lang} className="tuvi-article">
+          <h3>{lang === "en" ? TOPICS.find((x) => x.key === topic)!.en : TOPICS.find((x) => x.key === topic)!.label}</h3>
+          <p><strong>{consult.hook}</strong> {consult.body}</p>
+          <p><strong>{consult.advHook}</strong> {consult.adv}</p>
           <div className="tuvi-verdict-wrap">
             <h4>{t.tuviVerdict}</h4>
-            <blockquote className="tuvi-verdict">{reading.verdict}</blockquote>
+            <blockquote className="tuvi-verdict">{consult.verdict}</blockquote>
           </div>
-          <details>
+          <details lang="vi">
             <summary>{t.tuviCore}</summary>
             <ul>{reading.core.map((l) => <li key={l}>{l}</li>)}</ul>
           </details>

@@ -4,19 +4,19 @@ import { BRANCH_VI, BRIGHT_VI, GLOSSARY, LINES, LUCKY, MUTAGEN_VI, PALACE, RULES
 import type { TuviChart, TuviPalace, TuviStar } from "./types";
 
 export const TOPICS = [
-  { key: "overview", palace: "命宫", label: "Tổng quan" },
-  { key: "wealth", palace: "财帛", label: "Tài vận" },
-  { key: "career", palace: "官禄", label: "Sự nghiệp" },
-  { key: "love", palace: "夫妻", label: "Tình cảm" },
-  { key: "personality", palace: "命宫", label: "Tính cách" },
-  { key: "health", palace: "疾厄", label: "Sức khỏe" },
-  { key: "siblings", palace: "兄弟", label: "Anh em, hùn hạp" },
-  { key: "children", palace: "子女", label: "Con cái" },
-  { key: "travel", palace: "迁移", label: "Đi xa" },
-  { key: "friends", palace: "仆役", label: "Bạn bè, quý nhân" },
-  { key: "property", palace: "田宅", label: "Nhà đất" },
-  { key: "fortune", palace: "福德", label: "Phúc đức" },
-  { key: "parents", palace: "父母", label: "Cha mẹ, cấp trên" },
+  { key: "overview", palace: "命宫", label: "Tổng quan", en: "Overview" },
+  { key: "wealth", palace: "财帛", label: "Tài vận", en: "Wealth" },
+  { key: "career", palace: "官禄", label: "Sự nghiệp", en: "Career" },
+  { key: "love", palace: "夫妻", label: "Tình cảm", en: "Love" },
+  { key: "personality", palace: "命宫", label: "Tính cách", en: "Personality" },
+  { key: "health", palace: "疾厄", label: "Sức khỏe", en: "Health" },
+  { key: "siblings", palace: "兄弟", label: "Anh em, hùn hạp", en: "Siblings & partners" },
+  { key: "children", palace: "子女", label: "Con cái", en: "Children" },
+  { key: "travel", palace: "迁移", label: "Đi xa", en: "Travel" },
+  { key: "friends", palace: "仆役", label: "Bạn bè, quý nhân", en: "Friends & allies" },
+  { key: "property", palace: "田宅", label: "Nhà đất", en: "Home & property" },
+  { key: "fortune", palace: "福德", label: "Phúc đức", en: "Inner peace" },
+  { key: "parents", palace: "父母", label: "Cha mẹ, cấp trên", en: "Parents & superiors" },
 ] as const;
 export type TopicKey = (typeof TOPICS)[number]["key"];
 
