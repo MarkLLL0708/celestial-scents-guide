@@ -24,7 +24,7 @@ describe("approved consultation readings", () => {
   it("overview on that chart reads Tian Ji with Hua Quan", () => {
     const r = composeConsult(sample, "overview", YEAR, "en");
     expect(r.keys).toContain("STAR_天机_self");
-    expect(r.body).toMatch(/Hua Quan on Tian Ji/);
+    expect(r.body).toMatch(/Tian Ji carries Hua Quan/);
   });
   it("names only the current decade and the current year", () => {
     for (const t of TOPICS) for (const l of ["en", "vi"] as const) {
