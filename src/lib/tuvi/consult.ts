@@ -8,7 +8,6 @@ import { STARS_EN, PALACES_EN } from "./consult-en";
 import { STARS_VI, PALACES_VI } from "./consult-vi";
 import type { Section, StarText } from "./consult-types";
 import { palaceOf, rulers, nominalAge, TOPICS, type TopicKey } from "./reading";
-import { STAR_EN } from "./daily";
 import type { TuviChart, TuviPalace, TuviStar } from "./types";
 
 export type Lang = "en" | "vi";
@@ -17,6 +16,8 @@ export interface Consult extends Section { keys: string[] }
 const BRANCHES = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
 const BRIGHT_EN: Record<string, string> = { 庙: "Temple", 旺: "Prosperous", 得: "Gained", 利: "Favourable", 平: "Neutral", 不: "Weak", 陷: "Fallen" };
 const MINOR_EN: Record<string, string> = {
+  紫微: "Zi Wei", 天机: "Tian Ji", 太阳: "Tai Yang", 武曲: "Wu Qu", 天同: "Tian Tong", 廉贞: "Lian Zhen", 天府: "Tian Fu",
+  太阴: "Tai Yin", 贪狼: "Tan Lang", 巨门: "Ju Men", 天相: "Tian Xiang", 天梁: "Tian Liang", 七杀: "Qi Sha", 破军: "Po Jun",
   左辅: "Zuo Fu", 右弼: "You Bi", 文昌: "Wen Chang", 文曲: "Wen Qu", 天魁: "Tian Kui", 天钺: "Tian Yue",
   擎羊: "Qing Yang", 陀罗: "Tuo Luo", 火星: "Huo Xing", 铃星: "Ling Xing", 地空: "Di Kong", 地劫: "Di Jie", 禄存: "Lu Cun", 天马: "Tian Ma",
 };
@@ -40,7 +41,7 @@ const SECTION: Partial<Record<TopicKey, keyof Omit<StarText, "tone">>> = {
 
 const isBright = (b: string) => ["庙", "旺", "得"].includes(b);
 const isDim = (b: string) => ["不", "陷"].includes(b);
-const starName = (s: TuviStar, l: Lang) => (l === "vi" ? STAR_VI[s.name] : STAR_EN[s.name] ?? MINOR_EN[s.name]) ?? s.name;
+const starName = (s: TuviStar, l: Lang) => (l === "vi" ? STAR_VI[s.name] : MINOR_EN[s.name]) ?? s.name;
 const list = (xs: TuviStar[], l: Lang) => xs.map((s) => starName(s, l)).join(", ");
 const dom = (p: TuviPalace, l: Lang) => DOMAIN[p.name][l === "en" ? 0 : 1];
 const cap = (s: string) => s.replace(/(^|[.!?]\s+)(\p{Ll})/gu, (_, a: string, b: string) => a + b.toUpperCase());
