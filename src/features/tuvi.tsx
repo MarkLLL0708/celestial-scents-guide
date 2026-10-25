@@ -171,6 +171,12 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
             <h4>{t.tuviVerdict}</h4>
             <blockquote className="tuvi-verdict">{consult.verdict}</blockquote>
           </div>
+          {consult.glossary.length > 0 && (
+            <details open>
+              <summary>{t.tuviGlossary}</summary>
+              <dl className="tuvi-gloss">{consult.glossary.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+            </details>
+          )}
           <details lang="vi">
             <summary>{t.tuviCore}</summary>
             <ul>{reading.core.map((l) => <li key={l}>{l}</li>)}</ul>

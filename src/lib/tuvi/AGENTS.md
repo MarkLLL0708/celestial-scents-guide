@@ -1,0 +1,4 @@
+# Tử Vi rules
+- Tử Vi charts are computed in the browser by src/lib/tuvi/engine.ts (iztro, dynamically imported, Vietnam true solar time from provinces.ts); topic readings come from the pure bilingual composer src/lib/tuvi/consult.ts (star sections in consult-en/vi/extra, plus chart-derived modifiers and current-decade/current-year timing), while reading.ts keeps the Vietnamese deductions and glossary; no AI at render time, so every reading is traceable to block keys and tested.
+- Today and Ask read the browser-stored Tử Vi chart through the pure src/lib/tuvi/daily.ts composers (day stem-branch palace, question-to-palace routing), so answers are keyed, tested and never AI-written at render time.
+- Tử Vi star explanations live in src/lib/tuvi/star-meanings.ts (Hán-Việt name + everyday concept in Vietnamese, Pinyin + archetype in English) so readings explain each named star instead of inserting bare names.
