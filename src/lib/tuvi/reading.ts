@@ -98,13 +98,13 @@ export function composeReading(c: TuviChart, topic: TopicKey, year: number): Rea
   if (cur) {
     keys.push(`DECADE_${cur.name}`);
     diag.push(cur.name === p.name
-      ? `Đại hạn ${cur.decade[0]}–${cur.decade[1]} tuổi đang đi đúng cung ${info.vi}, nên mười năm này chuyện ${info.domain} là trục chính của đời mình.`
-      : `Đang đi đại hạn ${cur.decade[0]}–${cur.decade[1]} tuổi ở cung ${PALACE[cur.name].vi}, trọng tâm là ${PALACE[cur.name].domain}; chuyện ${info.domain} đi theo nhịp đó.`);
+      ? `Đại hạn ${cur.decade[0]}–${cur.decade[1]} tuổi đi đúng cung này. Mười năm này, đây là trục chính của đời mình.`
+      : `Đang đi đại hạn ${cur.decade[0]}–${cur.decade[1]} tuổi ở cung ${PALACE[cur.name].vi}. Chuyện này đi theo nhịp của mười năm đó.`);
   }
   keys.push(`YEAR_${yp.name}`);
   diag.push(yp.name === p.name
-    ? `Năm ${year} lưu niên rơi thẳng vào cung này, chuyện ${info.domain} sẽ có biến động rõ trong năm.`
-    : `Năm ${year} rơi vào cung ${PALACE[yp.name].vi}, nóng nhất là ${PALACE[yp.name].domain}, còn chuyện ${info.domain} cứ giữ nhịp đều.`);
+    ? `Năm ${year} lưu niên rơi thẳng vào cung này, trong năm sẽ có biến động rõ.`
+    : `Năm ${year} nóng nhất ở cung ${PALACE[yp.name].vi}. Chuyện này cứ giữ nhịp đều.`);
 
   const adviceParts = [block?.advice, info.advice, muts.some((s) => s.mutagen === "忌") ? LINES.kyAdvice : undefined].filter(Boolean) as string[];
   const [firstAdvice = "Đi từng bước chắc.", ...restAdvice] = adviceParts;
