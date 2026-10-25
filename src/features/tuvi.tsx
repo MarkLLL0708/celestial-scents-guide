@@ -162,12 +162,14 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
             <button key={x.key} role="tab" type="button" aria-selected={topic === x.key} onClick={() => setTopic(x.key)} lang="vi">{x.label}</button>
           ))}
         </div>
-        <article role="tabpanel" lang="vi" className="tuvi-article">
+        <article key={topic} role="tabpanel" lang="vi" className="tuvi-article">
           <h3>{TOPICS.find((x) => x.key === topic)!.label}</h3>
           <p><strong>{reading.diagHead}.</strong> {reading.diag}</p>
           <p><strong>{reading.adviceHead}.</strong> {reading.advice}</p>
-          <h4>{t.tuviVerdict}</h4>
-          <blockquote className="tuvi-verdict">{reading.verdict}</blockquote>
+          <div className="tuvi-verdict-wrap">
+            <h4>{t.tuviVerdict}</h4>
+            <blockquote className="tuvi-verdict">{reading.verdict}</blockquote>
+          </div>
           <details>
             <summary>{t.tuviCore}</summary>
             <ul>{reading.core.map((l) => <li key={l}>{l}</li>)}</ul>
