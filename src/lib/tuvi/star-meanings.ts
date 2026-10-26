@@ -34,72 +34,72 @@ export const MINOR_MEANING: Record<string, StarMeaning> = {
   天魁: {
     en: "the benefactor star", vi: "sao Quý Nhân",
     lineEn: "Tian Kui, the benefactor star, means elders or superiors notice and trust you, and open a door right when you are stuck.",
-    lineVi: "Được Thiên Khôi (sao Quý Nhân) tương trợ, bạn dễ được người lớn tuổi hoặc cấp trên chú ý, tin tưởng và mở đường giúp đỡ đúng những lúc bế tắc.",
+    lineVi: "Thiên Khôi (sao Quý Nhân) ở đây cho bạn cái duyên được người đi trước để mắt tới: người lớn tuổi hay cấp trên dễ tin bạn và thường chìa tay đúng lúc bạn đang bí.",
   },
   天钺: {
     en: "the hidden benefactor star", vi: "sao Quý Nhân ngầm",
     lineEn: "Tian Yue, the hidden benefactor, brings help quietly, often from a woman or someone behind the scenes, through introductions rather than open sponsorship.",
-    lineVi: "Có Thiên Việt (sao Quý Nhân ngầm), người giúp bạn thường âm thầm, hay là phụ nữ hoặc người đứng sau, giới thiệu mối này mối kia chứ không ra mặt đỡ đầu.",
+    lineVi: "Thiên Việt (sao Quý Nhân ngầm) thì giúp theo kiểu âm thầm: người nâng đỡ bạn hay là phụ nữ hoặc người đứng sau, giới thiệu mối này mối kia chứ ít khi ra mặt.",
   },
   左辅: {
     en: "the right-hand helper star", vi: "sao trợ thủ",
     lineEn: "Zuo Fu, the right-hand helper, gives you dependable people who carry part of the load, so you rarely have to do this alone.",
-    lineVi: "Có Tả Phù (sao trợ thủ), chuyện này bạn hiếm khi phải gánh một mình, luôn có người đáng tin chia bớt việc.",
+    lineVi: "Tả Phù (sao trợ thủ) khiến chuyện này bạn hiếm khi phải gánh một mình, thường có người đáng tin chia bớt việc.",
   },
   右弼: {
     en: "the supporting helper star", vi: "sao trợ thủ",
     lineEn: "You Bi, the supporting helper, brings flexible allies who smooth things over and fill the gaps you leave.",
-    lineVi: "Có Hữu Bật (sao trợ thủ), bạn có người khéo léo đỡ lời, lấp chỗ hổng giùm khi mình sơ suất.",
+    lineVi: "Hữu Bật (sao trợ thủ) đem tới những người khéo léo, biết đỡ lời và lấp giùm chỗ hở khi bạn sơ suất.",
   },
   文昌: {
     en: "the scholar star", vi: "sao học hành, giấy tờ",
     lineEn: "Wen Chang, the scholar star, makes you good with study, exams and paperwork, and written words work in your favour here.",
-    lineVi: "Có Văn Xương (sao học hành, giấy tờ), bạn học nhanh, thi cử và giấy tờ thường suôn, chữ nghĩa viết ra có lợi cho bạn.",
+    lineVi: "Văn Xương (sao học hành, giấy tờ) giúp bạn học nhanh, chuyện thi cử, giấy tờ thường suôn sẻ, chữ nghĩa viết ra hay có lợi cho mình.",
   },
   文曲: {
     en: "the eloquence star", vi: "sao ăn nói, nghệ thuật",
     lineEn: "Wen Qu, the eloquence star, gives you a persuasive tongue and an artistic touch that people remember.",
-    lineVi: "Có Văn Khúc (sao ăn nói, nghệ thuật), bạn nói chuyện có duyên, có khiếu nghệ thuật, người ta dễ nhớ tới bạn.",
+    lineVi: "Văn Khúc (sao ăn nói, nghệ thuật) cho bạn cái duyên ăn nói và chút khiếu nghệ thuật, nên người ta dễ nhớ tới bạn.",
   },
   禄存: {
     en: "the savings star", vi: "sao tích lộc",
     lineEn: "Lu Cun, the savings star, means money and resources build up slowly and steadily, though you can be cautious to the point of stingy.",
-    lineVi: "Có Lộc Tồn (sao tích lộc), tiền bạc và của cải tích từ từ mà chắc, chỉ là bạn dễ dè dặt quá hóa ra hơi chặt tay.",
+    lineVi: "Lộc Tồn (sao tích lộc) cho tiền bạc, của cải tích từ từ mà chắc; mặt trái là bạn dễ dè dặt quá, thành ra hơi chặt tay.",
   },
   天马: {
     en: "the travel star", vi: "sao di chuyển",
     lineEn: "Tian Ma, the travel star, keeps you moving: changes of place, trips and relocations push this area forward.",
-    lineVi: "Có Thiên Mã (sao di chuyển), bạn ít khi ngồi yên, đi lại, đổi chỗ, chuyển nơi lại chính là thứ đẩy chuyện này tiến lên.",
+    lineVi: "Thiên Mã (sao di chuyển) làm bạn ít khi ngồi yên; đi lại, đổi chỗ, chuyển nơi lại hay là thứ đẩy chuyện này tiến lên.",
   },
   擎羊: {
     en: "the blade star", vi: "sao hung, sắc bén",
     lineEn: "Qing Yang, the blade star, makes you blunt and combative here; you win fights head-on but leave cuts, and small injuries or surgery are worth watching.",
-    lineVi: "Gặp Kình Dương (sao hung, sắc như dao), ở chuyện này bạn dễ nói thẳng, cứng đầu, thích đối đầu; thắng thì thắng nhưng hay để lại vết, cũng nên cẩn thận va quẹt, dao kéo.",
+    lineVi: "Kình Dương (sao sắc như dao) làm bạn ở chuyện này dễ nói thẳng, cứng đầu, thích đối đầu; thắng được nhưng hay để lại vết, và cũng nên cẩn thận va quẹt, dao kéo.",
   },
   陀罗: {
     en: "the delay star", vi: "sao trì trệ",
     lineEn: "Tuo Luo, the delay star, drags things out: plans stall, you overthink, and problems resolve slowly rather than cleanly.",
-    lineVi: "Gặp Đà La (sao trì trệ), việc hay bị kéo dài, dây dưa, bạn nghĩ tới nghĩ lui mãi, chuyện gì cũng giải quyết chậm chứ không dứt khoát.",
+    lineVi: "Đà La (sao trì trệ) hay kéo việc dây dưa: bạn nghĩ tới nghĩ lui, chuyện gì cũng dễ giải quyết chậm chứ khó dứt khoát.",
   },
   火星: {
     en: "the fire star of impatience", vi: "sao nóng nảy",
     lineEn: "Huo Xing, the fire star, gives you a quick temper and no patience; you want results now, so you pile pressure on yourself or act rashly before things can ripen.",
-    lineVi: "Gặp sao Hỏa Tinh, tính khí dễ bốc hỏa, nóng vội và mất kiên nhẫn. Làm gì cũng muốn có kết quả ngay nên dễ tự tạo áp lực hoặc bốc đồng trước khi việc kịp thành.",
+    lineVi: "Hỏa Tinh (sao nóng nảy) làm tính bạn dễ bốc đồng, làm gì cũng muốn thấy kết quả ngay, nên hay tự dồn áp lực hoặc ra tay trước khi việc kịp chín.",
   },
   铃星: {
     en: "the bell star of hidden anxiety", vi: "sao bồn chồn ngầm",
     lineEn: "Ling Xing, the bell star, works quietly: you look calm but stew inside, and resentment builds until it rings out all at once.",
-    lineVi: "Gặp Linh Tinh, bề ngoài bạn có vẻ bình thản nhưng trong lòng bồn chồn, ấm ức dồn lâu rồi mới bùng ra một lần.",
+    lineVi: "Linh Tinh (sao bồn chồn ngầm) thì kín hơn: ngoài mặt bạn bình thản, trong bụng lại ấm ức, dồn lâu rồi mới bùng ra một lần.",
   },
   地空: {
     en: "the void star", vi: "sao hao hụt, ý tưởng viển vông",
     lineEn: "Di Kong, the void star, brings unusual ideas but also plans that evaporate; what looks certain can turn out empty.",
-    lineVi: "Gặp Địa Không, bạn có nhiều ý tưởng lạ nhưng cũng dễ trông vào chuyện viển vông; cái tưởng chắc ăn lại hóa ra rỗng.",
+    lineVi: "Địa Không (sao hao hụt, viển vông) cho bạn nhiều ý tưởng lạ, nhưng cũng dễ khiến bạn trông vào chuyện viển vông; cái tưởng chắc ăn có khi lại hóa rỗng.",
   },
   地劫: {
     en: "the robbery star", vi: "sao hao tán",
     lineEn: "Di Jie, the robbery star, means sudden losses: money, effort or opportunity slip away when you least expect it.",
-    lineVi: "Gặp Địa Kiếp, dễ có hao hụt bất ngờ: tiền, công sức hay cơ hội cứ trôi mất đúng lúc không ngờ nhất.",
+    lineVi: "Địa Kiếp (sao hao tán) nhắc bạn đề phòng hao hụt bất ngờ: tiền, công sức hay cơ hội có thể trôi mất đúng lúc không ngờ nhất.",
   },
 };
 
@@ -107,5 +107,5 @@ export const MUTAGEN_MEANING: Record<string, [string, string]> = {
   禄: ["Hua Lu (the abundance transformation)", "hóa Lộc (thêm lộc, thêm cơ hội)"],
   权: ["Hua Quan (the authority transformation)", "hóa Quyền (thêm quyền, thêm tiếng nói)"],
   科: ["Hua Ke (the reputation transformation)", "hóa Khoa (thêm danh tiếng)"],
-  忌: ["Hua Ji (the obstacle transformation)", "hóa Kỵ (vướng mắc, lo nghĩ)"],
+  忌: ["Hua Ji (the obstacle transformation)", "hóa Kỵ (chỗ dễ vướng, hay khiến bạn lo nghĩ)"],
 };
