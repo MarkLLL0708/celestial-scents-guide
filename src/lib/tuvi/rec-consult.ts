@@ -37,7 +37,7 @@ export function revealText(f: ChartFacts, l: Lang): string {
   const m = f.napAm.element, c = f.bureau.element, t = f.target;
   const na = l === "en" ? f.napAm.en : f.napAm.vi;
   const open = l === "en"
-    ? `Your birth chart is associated with ${na}, a ${W(m, l)} image of ${QUAL[m].en}.`
+    ? `Your birth chart is associated with ${na}, a ${W(m, l)} symbol of ${QUAL[m].en}.`
     : `Bản mệnh của bạn mang hình tượng ${na}, thuộc hành ${W(m, l)}, tượng trưng cho ${QUAL[m].vi}.`;
   const rel: Record<ChartFacts["relation"], { en: string; vi: string }> = {
     same: {
@@ -72,14 +72,14 @@ export function reasoningText(f: ChartFacts, l: Lang, kind: "perfume" | "lip"): 
   const t = W(f.target, l), g = W(generatorOf(f.target), l), x = W(controllerOf(f.target), l);
   return l === "en" ? [
     `Your year of birth gives your chart its core element (its Na Yin, or "sound" element): ${f.napAm.en}. The chart's structure, called the Bureau, belongs to ${W(f.bureau.element, l)}. How these two relate in the traditional nourishing and restraining cycles is the starting point of this reading.`,
-    `For your chart, Star Notes favours ${t}. A product can connect in two ways: directly, when it reflects ${t} itself, or supportively, when it reflects ${g}, which traditionally nourishes ${t}. Qualities linked to ${x}, which restrains ${t}, count against a product.`,
+    `For your chart, Star Notes favours ${t}. A product can connect in two ways: directly, when it reflects ${t} itself, or supportively, when it reflects ${g}, which traditionally nourishes ${t}. Qualities linked to ${x}, which restrains ${t}, make a product a weaker fit.`,
     kind === "perfume"
       ? "Which scent notes belong to which element is Star Notes' own guide, not classical doctrine."
       : "Shades follow the traditional five colours (green Wood, red Fire, yellow and brown Earth, white Metal, dark Water). The finish follows Star Notes' own convention, not classical doctrine.",
     "This is a symbolic way to choose what you wear. It does not change fate or guarantee outcomes.",
   ] : [
     `Năm sinh cho lá số hành gốc (nạp âm) là ${f.napAm.vi}. Cục của lá số thuộc hành ${W(f.bureau.element, l)}. Quan hệ sinh khắc giữa hai bên theo ngũ hành là điểm khởi đầu của bài luận này.`,
-    `Với lá số của bạn, Star Notes ưu tiên hành ${t}. Một món có thể hợp theo hai cách: trực tiếp, khi nó mang chính hành ${t}; hoặc nâng đỡ, khi nó mang hành ${g} — hành sinh ra ${t}. Những gì thuộc hành ${x}, hành khắc ${t}, sẽ bị trừ.`,
+    `Với lá số của bạn, Star Notes ưu tiên hành ${t}. Một món có thể hợp theo hai cách: trực tiếp, khi nó mang chính hành ${t}; hoặc nâng đỡ, khi nó mang hành ${g} — hành sinh ra ${t}. Những gì thuộc hành ${x}, hành khắc ${t}, sẽ khiến món đó kém hợp hơn.`,
     kind === "perfume"
       ? "Việc xếp nốt hương vào hành nào là quy ước riêng của Star Notes, không phải sách cổ."
       : "Màu son theo năm màu truyền thống (xanh Mộc, đỏ Hỏa, vàng nâu Thổ, trắng Kim, sẫm Thủy). Chất son theo quy ước riêng của Star Notes, không phải sách cổ.",
@@ -88,7 +88,7 @@ export function reasoningText(f: ChartFacts, l: Lang, kind: "perfume" | "lip"): 
 }
 
 /** Explains a product's link by role: direct, supportive, clashing. */
-export function linkText(name: string, direct: string[], support: string[], clash: string[], f: ChartFacts, l: Lang, noun: { en: string; vi: string }, mid = name): string {
+export function linkText(name: string, direct: string[], support: string[], clash: string[], f: ChartFacts, l: Lang, noun: { en: string; vi: string }, mid = name, by: "starnotes" | "plain" = "starnotes"): string {
   const t = W(f.target, l), g = W(generatorOf(f.target), l);
   const out: string[] = [];
   if (direct.length) out.push(l === "en"
@@ -97,23 +97,23 @@ export function linkText(name: string, direct: string[], support: string[], clas
   if (support.length) out.push(l === "en"
     ? direct.length
       ? `Its ${list(support, l)} ${support.length > 1 ? "add" : "adds"} ${g}, which nourishes ${t} — a supportive touch.`
-      : `${name} doesn't directly represent ${t}. Star Notes links its ${list(support, l)} with ${g}, which nourishes ${t}, so the connection is supportive rather than direct.`
+      : `${name} doesn't directly represent ${t}. ${by === "starnotes" ? `Star Notes links its ${list(support, l)} with ${g}` : `Its ${list(support, l)} ${support.length > 1 ? "are" : "is"} associated with ${g}`}, which nourishes ${t}, so the connection is supportive rather than direct.`
     : direct.length
       ? `${cap(list(support, l))} thêm chút hành ${g} — hành sinh ${t}, như một lớp nâng đỡ.`
-      : `${name} không mang trực tiếp hành ${t}. Star Notes xếp ${list(support, l)} vào hành ${g}, hành sinh ra ${t}, nên đây là mối liên hệ nâng đỡ, không phải trực tiếp.`);
+      : `${name} không mang trực tiếp hành ${t}. ${by === "starnotes" ? `Star Notes xếp ${list(support, l)} vào hành ${g}` : `${cap(list(support, l))} được xếp vào hành ${g}`}, hành sinh ra ${t}, nên đây là mối liên hệ nâng đỡ, không phải trực tiếp.`);
   if (!direct.length && !support.length) out.push(l === "en"
     ? `No ${noun.en} in the current collection reflects ${t} or the element that nourishes it, so ${name} is simply the least conflicting choice, not a true match.`
     : `Hiện chưa có ${noun.vi} nào mang hành ${t} hay hành sinh ra nó, nên ${mid} chỉ là lựa chọn ít xung nhất, chưa phải món thật sự hợp.`);
-  if (clash.length) out.push(l === "en" ? `Its ${list(clash, l)} pulls slightly the other way, which is why it is not a perfect fit.` : `Riêng ${list(clash, l)} hơi ngược hướng, nên đây chưa phải lựa chọn hoàn hảo.`);
+  if (clash.length) out.push(l === "en" ? `Its ${list(clash, l)} ${clash.length > 1 ? "pull" : "pulls"} slightly the other way, which is why it is not a perfect fit.` : `Riêng ${list(clash, l)} hơi ngược hướng, nên đây chưa phải lựa chọn hoàn hảo.`);
   return out.join(" ");
 }
 
-export const FINISH_FEEL: Record<string, { en: string; vi: string; label: { en: string; vi: string } }> = {
-  matte: { en: "Its matte finish gives your look a defined, composed quality.", vi: "Chất lì cho đôi môi nét gọn, điềm tĩnh.", label: { en: "matte finish", vi: "chất lì" } },
-  velvet: { en: "Its velvet finish feels soft yet composed.", vi: "Chất lì mịn cho cảm giác mềm mà vẫn chỉn chu.", label: { en: "velvet finish", vi: "chất lì mịn" } },
-  satin: { en: "Its satin finish looks smooth and polished without trying too hard.", vi: "Chất satin cho vẻ mượt, chỉn chu mà không cầu kỳ.", label: { en: "satin finish", vi: "chất satin" } },
-  shine: { en: "Its glossy finish keeps the look bright and easy.", vi: "Chất bóng giữ vẻ tươi tắn, dễ dùng.", label: { en: "glossy finish", vi: "chất bóng" } },
-  glow: { en: "Its sheer, glowing finish looks fresh and natural.", vi: "Chất dưỡng ánh cho vẻ tươi, tự nhiên.", label: { en: "sheer glow", vi: "dưỡng ánh trong" } },
+export const FINISH_FEEL: Record<string, { en: string; vi: string; label: { en: string; vi: string }; feel: { en: string; vi: string } }> = {
+  matte: { en: "Its matte finish gives your look a defined, composed quality.", vi: "Chất lì cho đôi môi nét gọn, điềm tĩnh.", label: { en: "matte finish", vi: "chất lì" }, feel: { en: "defined", vi: "nét gọn" } },
+  velvet: { en: "Its velvet finish feels soft yet composed.", vi: "Chất lì mịn cho cảm giác mềm mà vẫn chỉn chu.", label: { en: "velvet finish", vi: "chất lì mịn" }, feel: { en: "soft", vi: "mềm mại" } },
+  satin: { en: "Its satin finish looks smooth and polished without trying too hard.", vi: "Chất satin cho vẻ mượt, chỉn chu mà không cầu kỳ.", label: { en: "satin finish", vi: "chất satin" }, feel: { en: "polished", vi: "chỉn chu" } },
+  shine: { en: "Its glossy finish keeps the look bright and easy.", vi: "Chất bóng giữ vẻ tươi tắn, dễ dùng.", label: { en: "glossy finish", vi: "chất bóng" }, feel: { en: "bright", vi: "tươi tắn" } },
+  glow: { en: "Its sheer, glowing finish looks fresh and natural.", vi: "Chất dưỡng ánh cho vẻ tươi, tự nhiên.", label: { en: "sheer glow", vi: "dưỡng ánh trong" }, feel: { en: "fresh", vi: "tự nhiên" } },
 };
 
 export const INTENT: Record<Wx, { en: string; vi: string }> = {
