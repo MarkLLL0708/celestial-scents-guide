@@ -837,7 +837,7 @@ export const vi: Dictionary = {
   tuviUnknown: "Không rõ giờ sinh chính xác",
   tuviApprox: "Khoảng thời gian trong ngày",
   tuviApproxNote: "Năm sinh, Bản Mệnh và Cục vẫn chính xác; các cung phụ thuộc giờ sinh chỉ là ước tính.",
-  tuviRanges: ["Sáng sớm (3–7 giờ)", "Buổi sáng (7–11 giờ)", "Buổi trưa (11–13 giờ)", "Buổi chiều (13–17 giờ)", "Buổi tối (17–21 giờ)", "Ban đêm (21–3 giờ)", "Hoàn toàn không biết"],
+  tuviRanges: "Sáng sớm (3–7 giờ)|Buổi sáng (7–11 giờ)|Buổi trưa (11–13 giờ)|Buổi chiều (13–17 giờ)|Buổi tối (17–21 giờ)|Ban đêm (21–3 giờ)|Hoàn toàn không biết",
   tuviTime: "Giờ sinh (giờ địa phương)",
   tuviProvince: "Nơi sinh tại Việt Nam",
   tuviSubmit: "Khám Phá Lá Số Của Tôi",

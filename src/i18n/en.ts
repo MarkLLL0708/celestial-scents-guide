@@ -835,7 +835,7 @@ export const en = {
   tuviUnknown: "Unsure of my exact birth time",
   tuviApprox: "Approximate time of day",
   tuviApproxNote: "Your year, Bản Mệnh and Cục stay accurate; palaces that depend on the hour are an estimate.",
-  tuviRanges: ["Early morning (3–7am)", "Morning (7–11am)", "Midday (11am–1pm)", "Afternoon (1–5pm)", "Evening (5–9pm)", "Night (9pm–3am)", "I have no idea"],
+  tuviRanges: "Early morning (3–7am)|Morning (7–11am)|Midday (11am–1pm)|Afternoon (1–5pm)|Evening (5–9pm)|Night (9pm–3am)|I have no idea",
   tuviTime: "Birth time (local time)",
   tuviProvince: "Birthplace in Vietnam",
   tuviSubmit: "Unveil My Chart",
