@@ -3191,3 +3191,5 @@ h3 {
 .star-bright { box-shadow: 0 0 10px 2px color-mix(in oklab, var(--star) 75%, transparent) !important; }
 .tuvi-unknown { display: flex; gap: 8px; align-items: center; }
 @media (prefers-reduced-motion: reduce) { .star-twinkle { animation: none; } }
+.tuvi-form label.tuvi-unknown { display: flex; flex-direction: row; align-items: center; gap: 10px; color: var(--text); }
+.tuvi-form label.tuvi-unknown input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
