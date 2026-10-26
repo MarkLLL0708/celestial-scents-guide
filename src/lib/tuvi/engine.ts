@@ -20,6 +20,7 @@ export function buildChart(input: TuviInput): TuviChart {
     solar: ts,
     birthYear: Number(input.date.slice(0, 4)),
     lunarDate: a.lunarDate,
+    lunar: { year: a.rawDates.lunarDate.lunarYear, month: a.rawDates.lunarDate.lunarMonth, day: a.rawDates.lunarDate.lunarDay, leap: a.rawDates.lunarDate.isLeap },
     pillars: a.chineseDate,
     bureau: a.fiveElementsClass,
     soul: a.soul,

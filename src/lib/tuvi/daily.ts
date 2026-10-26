@@ -1,8 +1,9 @@
 /** Pure Tử Vi composers for Today and Ask. Keyed blocks only, no AI, no randomness. */
 import { chartBalance, variedRitual, type ElementCounts } from "@/lib/reading/balance";
-import { BRANCH_VI, PALACE, STARS, STAR_VI, STEM_VI, type Bucket } from "./blocks";
+import { BRANCH_VI, PALACE, STARS, STEM_VI, type Bucket } from "./blocks";
 import { palaceOf, rulers, TOPICS, type TopicKey } from "./reading";
 import type { TuviChart, TuviPalace } from "./types";
+import { ganZhiLabel, palaceDomain, palaceLabel, starLabel } from "./labels";
 import { SMELL_VI } from "@/lib/reading/fallback";
 
 type Lang = "en" | "vi";
@@ -51,15 +52,15 @@ export function dayGanZhi(iso: string) {
   const [y, m, d] = iso.split("-").map(Number);
   const jdn = Math.floor(Date.UTC(y, m - 1, d) / 86400000) + 2440588;
   const idx = (jdn + 49) % 60;
-  return { idx, stem: STEMS[idx % 10], branch: BRANCHES[idx % 12], label: `${STEM_VI[STEMS[idx % 10]]} ${BRANCH_VI[BRANCHES[idx % 12]]}` };
+  return { idx, stem: STEMS[idx % 10], branch: BRANCHES[idx % 12], label: `${STEM_VI[STEMS[idx % 10]]} ${BRANCH_VI[BRANCHES[idx % 12]]}`, labelEn: ganZhiLabel(STEMS[idx % 10] + BRANCHES[idx % 12], "en") };
 }
 
-const palaceName = (p: TuviPalace, lang: Lang) => (lang === "vi" ? PALACE[p.name]?.vi : PALACE_EN[p.name]?.name) ?? p.name;
-const domainOf = (p: TuviPalace, lang: Lang) => (lang === "vi" ? PALACE[p.name]?.domain : PALACE_EN[p.name]?.domain) ?? "";
+const palaceName = (p: TuviPalace, lang: Lang) => palaceLabel(p.name, lang);
+const domainOf = (p: TuviPalace, lang: Lang) => palaceDomain(p.name, lang);
 const adviceOf = (p: TuviPalace, lang: Lang) => (lang === "vi" ? PALACE[p.name]?.advice : PALACE_EN[p.name]?.advice) ?? "";
 function starText(c: TuviChart, p: TuviPalace, lang: Lang) {
   const { stars, borrowed } = rulers(c, p);
-  const names = stars.map((s) => STAR_VI[s.name] ?? s.name).join(" + ");
+  const names = stars.map((s) => starLabel(s.name, lang)).filter(Boolean).join(" + ");
   const main = stars[0];
   const core = main ? (lang === "vi" ? STARS[main.name]?.core : STAR_EN[main.name]) : undefined;
   return { names, core, borrowed };
@@ -89,12 +90,12 @@ export function composeToday(c: TuviChart, date: string, lang: Lang, elements: E
           weak ? `Lá số của bạn hơi thiếu hành ${elementWord(weak, lang)}, nên hôm nay chọn mùi hương và màu son bù vào phần đó.` : "Ngũ hành trong lá số khá cân, hôm nay chỉ cần giữ nhịp như thường.",
         ]
       : [
-          `Today is a ${day.label} day. Its branch lands on your ${palaceName(p, lang)} palace, so ${domainOf(p, lang)} is what comes up first.`,
+          `Today is a ${day.labelEn} day. Its branch lands on your ${palaceName(p, lang)} palace, so ${domainOf(p, lang)} is what comes up first.`,
           s.names ? `That palace holds ${s.names}${s.borrowed ? " (empty, so it borrows from the opposite palace)" : ""}. ${s.core}.` : "That palace has no major star, so the day follows whoever shows up on time.",
           `For today: ${adviceOf(p, lang)}`,
           weak ? `Your chart runs short on ${elementWord(weak, lang)}, so today's scent and lip colour fill that gap.` : "Your elements are fairly even, so today is about keeping the rhythm.",
         ];
-  return { date, ganZhi: day.label, palace: palaceName(p, lang), stars: s.names, lines, ritual: variedRitual(`${date}${c.pillars}`, lang, day.idx, weak) };
+  return { date, ganZhi: lang === "vi" ? day.label : day.labelEn, palace: palaceName(p, lang), stars: s.names, lines, ritual: variedRitual(`${date}${c.pillars}`, lang, day.idx, weak) };
 }
 
 const TOPIC_WORDS: [TopicKey, RegExp][] = [

@@ -7,21 +7,22 @@ import { getPerfumes, safeGet, safeSet } from "@/data/api";
 import type { Perfume } from "@/data/types";
 import { PROVINCES } from "@/lib/tuvi/provinces";
 import type { TuviChart, TuviInput, TuviPalace } from "@/lib/tuvi/types";
-import { composeHooks, composeReading, TOPICS, tuviElements, type TopicKey } from "@/lib/tuvi/reading";
+import { composeHookLines, composeReading, TOPICS, tuviElements, type TopicKey } from "@/lib/tuvi/reading";
 import { composeConsult } from "@/lib/tuvi/consult";
-import { BRANCH_VI, BRIGHT_VI, BUREAU_VI, LINES, MUTAGEN_VI, PALACE, STAR_VI, STEM_VI } from "@/lib/tuvi/blocks";
+import { branchLabel, brightLabel, bureauLabel, lunarLabel, mutagenLabel, noMajorLabel, palaceLabel, pillarsLabel, starLabel, stemLabel } from "@/lib/tuvi/labels";
 import { rankForBalance, variedRitual } from "@/lib/reading/balance";
 import { lipLine, lipName, pickLip } from "@/lib/lips";
 import { recommendLip, recommendPerfume, type Recommendation } from "@/lib/tuvi/recommendations";
 
-function RecCard({ rec, link }: { rec: Recommendation; link: ReactNode }) {
+function RecCard({ rec, link }: { rec: Recommendation; link: (x: { id: string; name: string }) => ReactNode }) {
   const { t } = useLanguage();
   return (
     <div className="rec-card">
-      <p className="rec-name">{link}</p>
+      <p className="rec-name" data-proper>{rec.ties.map((x, i) => <span key={x.id}>{i > 0 && " · "}{link(x)}</span>)}</p>
       <dl className="rec-facts">
-        <div><dt className="label">{t.recVerified}</dt><dd>{rec.evidence} {rec.tradition}</dd></div>
-        <div><dt className="label">{t.recStarNotes}</dt><dd>{rec.correspondence}</dd></div>
+        <div><dt className="label">{t.recVerified}</dt><dd>{rec.evidence}</dd></div>
+        <div><dt className="label">{t.recTradition}</dt><dd>{rec.tradition}</dd></div>
+        <div><dt className="label">{t.recStarNotes}</dt><dd>{rec.objective} {rec.correspondence}</dd></div>
         <div><dt className="label">{t.recRitual}</dt><dd>{rec.ritual}</dd></div>
       </dl>
       <details className="rec-more">
@@ -113,8 +114,8 @@ export function TuviChartPage({ state }: { state?: string }) {
 
 function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: TuviChart; year: number; topic: TopicKey; setTopic: (k: TopicKey) => void; perfumes: Perfume[]; lang: "en" | "vi" }) {
   const { t } = useLanguage();
-  const hooks = useMemo(() => composeHooks(chart, year), [chart, year]);
-  const reading = useMemo(() => composeReading(chart, topic, year), [chart, topic, year]);
+  const hooks = useMemo(() => composeHookLines(chart, year, lang), [chart, year, lang]);
+  const reading = useMemo(() => composeReading(chart, topic, year, lang), [chart, topic, year, lang]);
   const consult = useMemo(() => composeConsult(chart, topic, year, lang), [chart, topic, year, lang]);
   const elements = useMemo(() => tuviElements(chart), [chart]);
   const picks = useMemo(() => rankForBalance(perfumes, elements).slice(0, 3), [perfumes, elements]);
@@ -130,30 +131,30 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
   return (
     <div className="wide tuvi-page">
       <header className="tuvi-head">
-        <h1>{chart.input.name}</h1>
+        <h1 data-proper>{chart.input.name}</h1>
         <p className="muted">{t.chartIntro}</p>
         <dl className="tuvi-facts">
-          <div><dt>{t.tuviDate}</dt><dd>{chart.input.date} · {chart.input.time} · {p?.name}</dd></div>
+          <div><dt>{t.tuviDate}</dt><dd data-proper>{chart.input.date} · {chart.input.time} · {p?.name}</dd></div>
           <div><dt>{t.tuviSolar}</dt><dd>{chart.solar.date} {chart.solar.time} ({chart.solar.offset >= 0 ? "+" : ""}{chart.solar.offset}′)</dd></div>
-          <div><dt>{t.tuviLunar}</dt><dd lang="zh">{chart.lunarDate}</dd></div>
-          <div><dt>{t.tuviPillars}</dt><dd>{chart.pillars.split(" ").map((g) => `${STEM_VI[g[0]] ?? g[0]} ${BRANCH_VI[g[1]] ?? g[1]}`).join(" · ")}</dd></div>
-          <div><dt>{t.tuviBureau}</dt><dd>{BUREAU_VI[chart.bureau] ?? chart.bureau}</dd></div>
+          <div><dt>{t.tuviLunar}</dt><dd>{lunarLabel(chart, lang)}</dd></div>
+          <div><dt>{t.tuviPillars}</dt><dd>{pillarsLabel(chart.pillars, lang)}</dd></div>
+          <div><dt>{t.tuviBureau}</dt><dd>{bureauLabel(chart.bureau, lang)}</dd></div>
         </dl>
         <Link to="/tu-vi" className="quiet-link">{t.tuviEdit}</Link>
       </header>
 
       <section className="tuvi-hooks" aria-labelledby="tuvi-hooks-h">
         <h2 id="tuvi-hooks-h">{t.tuviHooks}</h2>
-        <p lang="vi">{LINES.decadeQ(hooks.decade.year, hooks.decade.age, hooks.decade.past)}</p>
-        {hooks.decade.past && (
+        <p>{hooks.question}</p>
+        {hooks.showAnswer && (
           <div className="tuvi-yesno">
             <Button variant={answer === "yes" ? "default" : "outline"} aria-pressed={answer === "yes"} onClick={() => setAnswer("yes")}>{t.tuviYes}</Button>
             <Button variant={answer === "no" ? "default" : "outline"} aria-pressed={answer === "no"} onClick={() => setAnswer("no")}>{t.tuviNo}</Button>
           </div>
         )}
-        {answer && <p lang="vi" aria-live="polite">{answer === "yes" ? LINES.decadeYes(hooks.decade.palace, hooks.decade.domain) : LINES.decadeNo(hooks.decade.domain)}</p>}
-        <p lang="vi">{hooks.contradiction}</p>
-        <p lang="vi">{LINES.yearLine(hooks.yearPalace.year, hooks.yearPalace.ganZhi, hooks.yearPalace.palace, hooks.yearPalace.domain)}</p>
+        {answer && <p aria-live="polite">{answer === "yes" ? hooks.yes : hooks.no}</p>}
+        <p>{hooks.contradiction}</p>
+        <p>{hooks.year}</p>
       </section>
 
       <section aria-label={t.tuviPalaceGrid} className="tuvi-grid">
@@ -163,22 +164,22 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
             <button key={pl.branch} type="button" className="tuvi-cell" data-active={pl.name === activePalace || undefined} style={{ gridRow: r, gridColumn: c }} onClick={() => pickPalace(pl)} aria-pressed={pl.name === activePalace}>
               <span className="tuvi-major">
                 {pl.major.length ? pl.major.map((s) => (
-                  <span key={s.name}>{STAR_VI[s.name]}{s.brightness && <small> {BRIGHT_VI[s.brightness]}</small>}{s.mutagen && <em> {MUTAGEN_VI[s.mutagen]}</em>}</span>
-                )) : <span className="muted">VCD</span>}
+                  <span key={s.name}>{starLabel(s.name, lang)}{s.brightness && <small> {brightLabel(s.brightness, lang)}</small>}{s.mutagen && <em> {mutagenLabel(s.mutagen, lang)}</em>}</span>
+                )) : <span className="muted">{noMajorLabel(lang)}</span>}
               </span>
-              <span className="tuvi-minor">{pl.minor.map((s) => STAR_VI[s.name] ?? s.name).join(" · ")}</span>
+              <span className="tuvi-minor">{pl.minor.map((s) => starLabel(s.name, lang)).filter(Boolean).join(" · ")}</span>
               <span className="tuvi-foot">
-                <strong>{PALACE[pl.name]?.vi}{pl.isBody ? ` · ${t.tuviBody}` : ""}</strong>
-                <span>{STEM_VI[pl.stem]} {BRANCH_VI[pl.branch]} · {pl.decade[0]}–{pl.decade[1]}</span>
+                <strong>{palaceLabel(pl.name, lang)}{pl.isBody ? ` · ${t.tuviBody}` : ""}</strong>
+                <span>{stemLabel(pl.stem, lang)} {branchLabel(pl.branch, lang)} · {pl.decade[0]}–{pl.decade[1]}</span>
               </span>
             </button>
           );
         })}
         <div className="tuvi-center" style={{ gridRow: "2 / 4", gridColumn: "2 / 4" }}>
-          <strong>{chart.input.name}</strong>
+          <strong data-proper>{chart.input.name}</strong>
           <span>{chart.input.gender === "male" ? t.tuviMale : t.tuviFemale}</span>
-          <span>{BUREAU_VI[chart.bureau]}</span>
-          <span>{chart.pillars.split(" ").map((g) => `${STEM_VI[g[0]]} ${BRANCH_VI[g[1]]}`).join(" · ")}</span>
+          <span>{bureauLabel(chart.bureau, lang)}</span>
+          <span>{pillarsLabel(chart.pillars, lang)}</span>
         </div>
       </section>
 
@@ -203,7 +204,7 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
               <dl className="tuvi-gloss">{consult.glossary.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
             </details>
           )}
-          <details lang="vi">
+          <details>
             <summary>{t.tuviCore}</summary>
             <ul>{reading.core.map((l) => <li key={l}>{l}</li>)}</ul>
           </details>
@@ -224,7 +225,7 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
         <p className="muted">{t.tuviBalanceLine}</p>
         <div className="archive-categories">
         <section className="archive-category"><h3>{t.tuviPerfumes}</h3>
-        {perfumeRec ? <RecCard rec={perfumeRec} link={<Link to="/shop/$id" params={{ id: perfumeRec.id }}>{perfumeRec.name}</Link>} /> : (
+        {perfumeRec ? <RecCard rec={perfumeRec} link={(x) => <Link to="/shop/$id" params={{ id: x.id }}>{x.name}</Link>} /> : (
         <ul className="tuvi-picks">
           {picks.map((pf) => (
             <li key={pf.id}>
@@ -235,7 +236,7 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
         </ul>)}
         <Button asChild variant="outline"><Link to="/shop">{t.fragranceCta}</Link></Button></section>
         <section className="archive-category"><h3>{t.tuviLip}</h3>
-        {lipRec ? <RecCard rec={lipRec} link={<strong>{lipRec.name}</strong>} /> : <>
+        {lipRec ? <RecCard rec={lipRec} link={(x) => <strong>{x.name}</strong>} /> : <>
         <p><strong>{lipName(lip)}</strong></p>
         <p>{lipLine(lang, elements, lip)}</p></>}
         <Button asChild variant="outline"><Link to="/shop" hash="lip-colour">{t.lipCta}</Link></Button></section>

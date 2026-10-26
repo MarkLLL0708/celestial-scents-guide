@@ -9,11 +9,10 @@ const shelf = [mk("P-001", ["clean laundry", "cold air"]), mk("P-003", ["bitter"
 
 describe("chart-driven recommendations", () => {
   it("Bính Tuất is Ốc Thượng Thổ", () => expect(napAm("丙戌")?.vi).toBe("Ốc Thượng Thổ"));
-  it("sample chart: Earth Mệnh controls Water Cục, so scent targets Metal and lip targets Earth", () => {
+  it("sample chart: Earth Mệnh controls Water Cục, so scent and shade share one Metal objective", () => {
     const f = chartFacts(sample)!;
     expect(f.relation).toBe("menh-khac-cuc");
-    expect(f.perfumeTarget).toBe("kim");
-    expect(f.lipTarget).toBe("tho");
+    expect(f.target).toBe("kim");
   });
   it("scores Fire smells negatively for a Metal target", () => expect(scorePerfume(mk("x", ["orange peel"]), "kim").score).toBe(-2));
   it("picks by score, not by product name: a renamed Metal perfume still wins", () => {
@@ -29,7 +28,7 @@ describe("chart-driven recommendations", () => {
       const p = recommendPerfume(sample, shelf, lang, "Apply lightly to one wrist.")!, l = recommendLip(sample, lang)!;
       expect(p.correspondence).toMatch(/Star Notes/);
       for (const r of [p, l]) {
-        const words = [r.name, r.evidence, r.tradition, r.correspondence, r.ritual].join(" ").split(/\s+/).length;
+        const words = [r.name, r.evidence, r.tradition, r.objective, r.correspondence, r.ritual].join(" ").split(/\s+/).length;
         expect(words).toBeLessThanOrEqual(120);
       }
     }
