@@ -1,6 +1,7 @@
 /** Pure composer: picks keyed blocks from a computed chart. No AI, no randomness. */
 import type { ElementCounts } from "@/lib/reading/balance";
 import { BRANCH_VI, BRIGHT_VI, GLOSSARY, LINES, LUCKY, MUTAGEN_VI, PALACE, RULES, SHA, STARS, STAR_VI, STEM_VI, type Bucket } from "./blocks";
+import { branchLabel, brightLabel, hookLines, mutagenLabel, palaceLabel, starLabel, stemLabel, type HookLines, type Lang } from "./labels";
 import type { TuviChart, TuviPalace, TuviStar } from "./types";
 
 export const TOPICS = [
@@ -53,7 +54,7 @@ function field(palace: string, topic: TopicKey): Field {
   return topic === "personality" ? "flaw" : FIELD[palace] ?? "people";
 }
 
-export function composeReading(c: TuviChart, topic: TopicKey, year: number): Reading {
+export function composeReading(c: TuviChart, topic: TopicKey, year: number, lang: Lang = "vi"): Reading {
   const t = TOPICS.find((x) => x.key === topic)!;
   const p = palaceOf(c, t.palace);
   const info = PALACE[p.name];
@@ -109,15 +110,27 @@ export function composeReading(c: TuviChart, topic: TopicKey, year: number): Rea
   const adviceParts = [block?.advice, info.advice, muts.some((s) => s.mutagen === "忌") ? LINES.kyAdvice : undefined].filter(Boolean) as string[];
   const [firstAdvice = "Đi từng bước chắc.", ...restAdvice] = adviceParts;
   const dim = main ? isDim(main.brightness) : false;
-  const core = [
-    `Cung ${info.vi} tại ${BRANCH_VI[p.branch]} (${STEM_VI[p.stem]} ${BRANCH_VI[p.branch]})`,
-    `Chính tinh: ${p.major.length ? p.major.map((s) => `${viStar(s)}${s.brightness ? ` (${BRIGHT_VI[s.brightness]})` : ""}`).join(" + ") : `vô chính diệu, mượn ${stars.map(viStar).join(" + ")}`}`,
-    `Cát tinh: ${lucky.length ? lucky.map(viStar).join(", ") : "không có"}`,
-    `Sát tinh: ${sha.length ? sha.map(viStar).join(", ") : "không gặp Tứ Sát"}`,
-    `Tứ Hóa: ${muts.length ? muts.map((s) => `${viStar(s)} ${MUTAGEN_VI[s.mutagen]}`).join(", ") : "không có"}`,
-    `Đại hạn của cung: ${p.decade[0]}–${p.decade[1]} tuổi`,
-  ];
+  const en = lang === "en";
+  const sl = (s: TuviStar) => starLabel(s.name, lang);
+  const core = en
+    ? [
+        `${palaceLabel(p.name, lang)} palace at ${branchLabel(p.branch, lang)} (${stemLabel(p.stem, lang)} ${branchLabel(p.branch, lang)})`,
+        `Major stars: ${p.major.length ? p.major.map((s) => `${sl(s)}${s.brightness ? ` (${brightLabel(s.brightness, lang)})` : ""}`).join(" + ") : `none; borrows ${stars.map(sl).join(" + ")}`}`,
+        `Helper stars: ${lucky.length ? lucky.map(sl).join(", ") : "none"}`,
+        `Malefic stars: ${sha.length ? sha.map(sl).join(", ") : "none of the Four Malefics"}`,
+        `Transformations: ${muts.length ? muts.map((s) => `${sl(s)} ${mutagenLabel(s.mutagen, lang)}`).join(", ") : "none"}`,
+        `This palace's major cycle: ages ${p.decade[0]}–${p.decade[1]}`,
+      ]
+    : [
+        `Cung ${info.vi} tại ${BRANCH_VI[p.branch]} (${STEM_VI[p.stem]} ${BRANCH_VI[p.branch]})`,
+        `Chính tinh: ${p.major.length ? p.major.map((s) => `${viStar(s)}${s.brightness ? ` (${BRIGHT_VI[s.brightness]})` : ""}`).join(" + ") : `vô chính diệu, mượn ${stars.map(viStar).join(" + ")}`}`,
+        `Cát tinh: ${lucky.length ? lucky.map(viStar).join(", ") : "không có"}`,
+        `Sát tinh: ${sha.length ? sha.map(viStar).join(", ") : "không gặp Tứ Sát"}`,
+        `Tứ Hóa: ${muts.length ? muts.map((s) => `${viStar(s)} ${MUTAGEN_VI[s.mutagen]}`).join(", ") : "không có"}`,
+        `Đại hạn của cung: ${p.decade[0]}–${p.decade[1]} tuổi`,
+      ];
   const hook = block ? block.core : `Cung ${info.vi} trống sao`;
+  const ruleKeys = [...new Set(rules)].map((r) => Object.keys(RULES).find((k) => RULES[k] === r)!).filter(Boolean);
   return {
     keys,
     diagHead: p.name === "命宫" || !block ? hook : `${hook} (${viStar(main!)} ở ${info.vi})`,
@@ -126,10 +139,36 @@ export function composeReading(c: TuviChart, topic: TopicKey, year: number): Rea
     advice: restAdvice.join(" "),
     verdict: block ? (dim ? block.verdictDim : block.verdict) : "Cung trống thì tự mình lấp, không ai lấp hộ.",
     core,
-    rules: [...new Set(rules)],
-    glossary: [...terms].map((k) => [k, GLOSSARY[k]] as [string, string]),
+    rules: en ? ruleKeys.map((k) => RULES_EN[k]) : [...new Set(rules)],
+    glossary: [...terms].map((k) => (en ? GLOSSARY_EN[k] : [k, GLOSSARY[k]]) as [string, string]),
   };
 }
+
+const RULES_EN: Record<string, string> = {
+  BRIGHT: "A major star at Temple or Prosperous strength leads with its good side; malefic stars cannot fully spoil it.",
+  DIM: "A major star at Weak or Fallen strength shows its difficult side first and needs helper stars to be used well.",
+  VCD: "A palace with no major star borrows the opposite palace's stars, at one degree less strength.",
+  LUCKY: "Wherever Zuo Fu, You Bi, Wen Chang, Wen Qu, Tian Kui, Tian Yue or Lu Cun gather, that area has people who help.",
+  SHA: "Wherever Qing Yang, Tuo Luo, Huo Xing, Ling Xing, Di Kong or Di Jie sit, that area has setbacks that come and go quickly.",
+  NO_SHA: "With none of the Four Malefics present, the palace keeps its good qualities intact.",
+  M_禄: "Hua Lu marks a place of gain: money and opportunity come easily there.",
+  M_权: "Hua Quan marks a place of control: you have a say there and carry the responsibility.",
+  M_科: "Hua Ke marks a place of reputation: recognition and support come there.",
+  M_忌: "Hua Ji marks a place of debt: it is paid for with effort or tears.",
+  PAIR: "Two major stars in one palace are read together, with the first one leading.",
+};
+const GLOSSARY_EN: Record<string, [string, string]> = {
+  "Chính tinh": ["Major stars", "The 14 main stars that set the character of a palace."],
+  "Miếu / Vượng / Đắc": ["Temple / Prosperous / Gained", "Bright strengths, where a star shows its good side."],
+  "Bình / Lợi": ["Neutral / Favourable", "Middle strength; good or bad depends on the stars beside it."],
+  "Bất / Hãm": ["Weak / Fallen", "Dim strengths, where a star's difficult side shows."],
+  "Vô chính diệu": ["Empty palace", "A palace with no major star, which borrows from the opposite palace."],
+  "Tứ Sát": ["Four Malefics", "Qing Yang, Tuo Luo, Huo Xing and Ling Xing, which bring friction and setbacks."],
+  "Không Kiếp": ["Di Kong and Di Jie", "Stars of sudden loss and depletion."],
+  "Tứ Hóa": ["Four Transformations", "Hua Lu, Hua Quan, Hua Ke and Hua Ji, set by the birth-year stem."],
+  "Đại hạn": ["Major cycle", "Each ten-year period, which moves through one palace."],
+  "Lưu niên": ["Annual palace", "The palace the current year falls on, the hottest spot of the year."],
+};
 
 export interface Hooks {
   decade: { age: number; year: number; palace: string; domain: string; past: boolean };
