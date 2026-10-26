@@ -48,3 +48,4 @@
 - [ ] Tử Vi: English reading text (waiting on owner go-ahead)
 - [ ] Tử Vi: chat panel, share image, time navigation (next turn)
 - [x] Convert Today and Ask to the Tử Vi chart in English and Vietnamese
+- [x] Chart-driven scent and lip recommendations with verified/traditional/Star Notes layers, concise mobile cards and expandable comparisons
