@@ -10,6 +10,6 @@ export const Route = createFileRoute("/shop/")({
   validateSearch: validatePreview,
   loader: ({ context }) =>
     context.queryClient.ensureQueryData(perfumeQuery({ family: "", style: "", maxPrice: 220 })),
-  head: () => metadata("Scent archive", "Explore Star Notes’ 40 named perfumes and discover your chart-matched scent capsule."),
+  head: () => metadata("Scent & Shade archive", "Explore fragrance and lip colour as personal expression, independently or inspired by your Star Notes reading."),
   component: Page,
 });

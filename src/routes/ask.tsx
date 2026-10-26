@@ -7,6 +7,6 @@ function Page() {
 }
 export const Route = createFileRoute("/ask")({
   validateSearch: validatePreview,
-  head: () => metadata("ask your tử vi chart", "Ask a question and get an answer from the palace it belongs to, with a scent, lip and ritual."),
+  head: () => metadata("Ask your birth chart", "Explore a personal question through the relevant palace and this year’s Tử Vi reading."),
   component: Page,
 });

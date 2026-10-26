@@ -8,6 +8,6 @@ function Page() {
 }
 export const Route = createFileRoute("/today")({
   validateSearch: validatePreview,
-  head: () => metadata("today's palace", "Today's stem and branch, the palace it lights on your Tử Vi chart, and a scent, lip and ritual for it."),
+  head: () => metadata("Your chart, today", "A daily perspective through your Tử Vi chart’s palace, with personal prompts for reflection."),
   component: Page,
 });

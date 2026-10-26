@@ -11,6 +11,6 @@ export const Route = createFileRoute("/shop/$id")({
   validateSearch: validatePreview,
   loader: ({ context, params }) => context.queryClient.ensureQueryData(productQuery(params.id)),
   head: ({ loaderData }) =>
-    metadata(loaderData?.name ?? "perfume not found", "One perfume, its notes and price."),
+    metadata(loaderData?.name ?? "Fragrance not found", "Explore this fragrance’s notes, story and confirmed product details in the Star Notes archive."),
   component: Page,
 });
