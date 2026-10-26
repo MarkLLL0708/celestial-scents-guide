@@ -125,8 +125,8 @@ function contribution(e: Wx | null | undefined, target: Wx, l: Lang) {
 }
 function limitation(direct: boolean, score: number, target: Wx, l: Lang) {
   const t = W(target, l), g = W(generatorOf(target), l);
-  if (score <= 0) return l === "en" ? ` No product in the catalogue supports ${t} under these rules; treat this as the least conflicting option, not a match.` : ` Trong danh mục chưa có món nào hợp ${t} theo quy tắc này; đây chỉ là lựa chọn ít xung nhất, không phải món hợp.`;
-  if (!direct) return l === "en" ? ` Nothing in the catalogue carries ${t} itself; this scores through ${g}, which produces ${t}.` : ` Danh mục chưa có món mang hành ${t} trực tiếp; món này được điểm nhờ hành ${g}, hành sinh ra ${t}.`;
+  if (score <= 0) return l === "en" ? ` No product in the catalogue supports ${t} under these rules; treat this as the least conflicting option, not a match.` : ` Danh mục chưa có món nào hợp ${t} theo quy tắc này; đây chỉ là lựa chọn ít xung nhất.`;
+  if (!direct) return l === "en" ? ` Nothing in the catalogue carries ${t} itself; this scores through ${g}, which produces ${t}.` : ` Danh mục chưa có món mang hành ${t}; món này được điểm nhờ ${g} sinh ${t}.`;
   return "";
 }
 
