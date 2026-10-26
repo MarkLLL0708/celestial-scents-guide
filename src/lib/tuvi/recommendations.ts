@@ -116,12 +116,12 @@ function objective(f: ChartFacts, l: Lang) {
 }
 /** Explains each attribute's contribution under the published weights. */
 function contribution(e: Wx | null | undefined, target: Wx, l: Lang) {
-  if (!e) return l === "en" ? "neutral, 0" : "trung tính, 0";
+  if (!e) return l === "en" ? "neutral 0" : "trung tính 0";
   const w = weight(e, target), n = W(e, l), t = W(target, l);
-  if (w === 2) return l === "en" ? `${n}, +2` : `${n}, +2`;
-  if (w === 1) return l === "en" ? `${n} produces ${t}, +1` : `${n} sinh ${t}, +1`;
-  if (w === -2) return l === "en" ? `${n} controls ${t}, −2` : `${n} khắc ${t}, −2`;
-  return l === "en" ? `${n}, 0` : `${n}, 0`;
+  if (w === 2) return `${n} +2`;
+  if (w === 1) return l === "en" ? `${n} produces ${t} +1` : `${n} sinh ${t} +1`;
+  if (w === -2) return l === "en" ? `${n} controls ${t} −2` : `${n} khắc ${t} −2`;
+  return `${n} 0`;
 }
 function limitation(direct: boolean, score: number, target: Wx, l: Lang) {
   const t = W(target, l), g = W(generatorOf(target), l);
@@ -190,7 +190,7 @@ export function recommendLip(chart: TuviChart, lang: Lang, lips: LipProduct[] = 
   const name = (l: LipProduct) => `${l.brand} ${l.line} ${l.shade}`;
   const tags = (l: LipProduct) => {
     const m = LIP_WX[l.id]; if (!m) return l.colour[lang];
-    const colour = m.colour.map((e, i) => `${contribution(e, f.target, lang)}${i === 0 ? " ×2" : ""}`).join(", ");
+    const colour = m.colour.map((e, i) => `${contribution(e, f.target, lang)}${i === 0 ? " ×2" : ""}`).join(" / ");
     const fin = lang === "vi" ? FINISH_VI[l.finish] ?? l.finish : l.finish;
     return `${l.colour[lang]} (${colour}); ${fin} (${contribution(m.finish, f.target, lang)})`;
   };
@@ -207,9 +207,9 @@ export function recommendLip(chart: TuviChart, lang: Lang, lips: LipProduct[] = 
     tradition: REL[f.relation][lang],
     objective: objective(f, lang),
     correspondence: (lang === "vi"
-      ? `Cách xếp màu son vào năm màu truyền thống (xanh Mộc, đỏ Hỏa, vàng nâu Thổ, trắng Kim, sẫm Thủy) và chất son là của Star Notes: ${tags(top.item)}. Tổng ${top.score}.`
-      : `Star Notes classification of the shade into the traditional five colours, and of the finish: ${tags(top.item)}. Total ${top.score}.`) + limitation(direct, top.score, f.target, lang),
+      ? `Cách xếp màu và chất son của Star Notes: ${tags(top.item)}. Tổng ${top.score}.`
+      : `Star Notes colour and finish classification: ${tags(top.item)}. Total ${top.score}.`) + limitation(direct, top.score, f.target, lang),
     ritual: lang === "vi" ? "Tô một lớp mỏng trước việc cần nói rõ ràng hôm nay." : "Wear one thin layer before the conversation you need to be clear in today.",
-    method: lang === "vi" ? `Màu chính ×2, màu phụ ×1, chất son ×1; mỗi phần +2 nếu là ${tgt}, +1 nếu sinh ra ${tgt}, −2 nếu khắc ${tgt}. Đây là gợi ý thẩm mỹ mang tính biểu tượng.` : `Main colour ×2, secondary ×1, finish ×1; each +2 if ${tgt}, +1 if it produces ${tgt}, −2 if it controls ${tgt}. A symbolic styling choice.`,
+    method: lang === "vi" ? `Màu xếp theo năm màu truyền thống (xanh Mộc, đỏ Hỏa, vàng nâu Thổ, trắng Kim, sẫm Thủy); chất son theo quy ước riêng của Star Notes. Màu chính ×2, màu phụ ×1, chất son ×1; mỗi phần +2 nếu là ${tgt}, +1 nếu sinh ra ${tgt}, −2 nếu khắc ${tgt}. Đây là gợi ý thẩm mỹ mang tính biểu tượng.` : `Shades follow the traditional five colours (green Wood, red Fire, yellow-brown Earth, white Metal, dark Water); finishes follow Star Notes' own convention. Main colour ×2, secondary ×1, finish ×1; each +2 if ${tgt}, +1 if it produces ${tgt}, −2 if it controls ${tgt}. A symbolic styling choice.`,
   };
 }
