@@ -86,7 +86,7 @@ export const STARS_VI: Record<string, StarText> = {
     },
     health: {
       hook: "Thần kinh bạn luôn căng, và giấc ngủ là thứ trả giá.",
-      body: "Nghĩ nhiều làm mất ngủ, ngủ kém thì gan, tay chân và sự tập trung đều đi xuống. Bạn mệt trong đầu từ rất lâu trước khi cơ thể kêu.",
+      body: "Bạn hay nghĩ nhiều tới mất ngủ, mà ngủ kém thì sức lực và sự tập trung đều đi xuống. Bạn mệt trong đầu từ rất lâu trước khi cơ thể kêu.",
       advHook: "Đặt giờ tắt máy cho đầu óc mỗi tối.",
       adv: "Một tiếng trước khi ngủ không màn hình, mỗi ngày đi bộ hoặc giãn cơ để xả căng thẳng. Mất ngủ quá hai tuần thì đi khám.",
       verdict: "Đầu óc được nghỉ thì thân thể tự khỏe.",
@@ -131,7 +131,7 @@ export const STARS_VI: Record<string, StarText> = {
     },
     health: {
       hook: "Mắt, đầu và huyết áp chịu trận khi bạn làm quá sức.",
-      body: "Bạn chạy bằng nhiệt huyết cho tới khi sập đột ngột. Đau đầu, mỏi mắt, tăng huyết áp là đèn báo của bạn.",
+      body: "Bạn chạy bằng nhiệt huyết cho tới khi sập đột ngột. Đau đầu, mỏi mắt, huyết áp lên xuống thường là những đèn báo cần để ý.",
       advHook: "Dừng trước khi kiệt, đừng đợi kiệt rồi mới dừng.",
       adv: "Mỗi năm đo huyết áp, khám mắt. Đêm trước ngày quan trọng phải ngủ đủ.",
       verdict: "Mặt trời cũng phải lặn; nghỉ ngơi cần có kế hoạch.",
@@ -156,7 +156,7 @@ export const STARS_VI: Record<string, StarText> = {
     partner: {
       hook: "Nửa kia của bạn phần lớn là {nam} độc lập, giỏi kiếm tiền nhưng vụng chuyện tình cảm; cưới muộn một chút thì bền hơn.",
       body: "{ng} thực tế, chịu khó, tự hào vì tự đứng được trên chân mình. {ng} thương bằng việc làm và tiền bạc hơn là lời nói, nên có lúc bạn thấy mình không được nhìn thấy. Cả hai đều cứng đầu, kiểu giận nhau quen thuộc là chiến tranh lạnh.",
-      advHook: "Đừng vội cưới trước tuổi hai mươi tám.",
+      advHook: "Chuyện cưới xin đừng vội, nhất là trước tuổi hai mươi tám.",
       adv: "Thống nhất chuyện tiền sớm: ai trả gì, cái gì là của chung. Cần nghe câu gì thì nói với {ng}, đừng chờ {ng} tự đoán.",
       verdict: "Nửa kia vững và đáng tin; kiên nhẫn thì gắn bó lâu.",
     },
@@ -176,7 +176,7 @@ export const STARS_VI: Record<string, StarText> = {
     },
     health: {
       hook: "Phổi, đường hô hấp và chấn thương do va chạm cần để ý.",
-      body: "Bạn dùng cơ thể như cỗ máy, đau nhỏ thì lờ đi. Va đập, đứt tay, ho kéo dài là điểm yếu quen thuộc.",
+      body: "Bạn dùng cơ thể như cỗ máy, đau nhỏ thì lờ đi. Theo lá số, va đập, đứt tay, ho kéo dài là những chuyện bạn nên đề phòng.",
       advHook: "Khởi động kỹ và đừng làm việc khi đang chấn thương.",
       adv: "Tránh khói thuốc, bụi bặm. Ho lâu không khỏi thì đi khám sớm.",
       verdict: "Người làm cật lực càng cần bảo dưỡng kỹ.",
@@ -221,7 +221,7 @@ export const STARS_VI: Record<string, StarText> = {
     },
     health: {
       hook: "Sự thoải mái chính là rủi ro sức khỏe của bạn.",
-      body: "Ăn ngon, uống ngọt, ít vận động làm cân nặng nhích dần và trao đổi chất chậm lại. Thận và đường tiết niệu cần chăm.",
+      body: "Ăn ngon, uống ngọt, ít vận động làm cân nặng nhích dần và trao đổi chất chậm lại. Lá số nhắc bạn để ý thêm thận và đường tiết niệu.",
       advHook: "Coi tập luyện là cuộc hẹn cố định.",
       adv: "Mỗi tuần vận động ít nhất bốn lần, bỏ nước ngọt. Xét nghiệm máu mỗi năm.",
       verdict: "Thân thể thư thái vẫn cần kỷ luật.",
@@ -266,7 +266,7 @@ export const STARS_VI: Record<string, StarText> = {
     },
     health: {
       hook: "Máu, tim và nội tiết chịu áp lực.",
-      body: "Nén giận và thức khuya hiện ra thành viêm, da xấu hoặc tuần hoàn kém.",
+      body: "Nén giận và thức khuya lâu ngày dễ hiện ra ở da dẻ, những đợt viêm vặt hoặc người uể oải.",
       advHook: "Đổ mồ hôi đều đặn để xả căng thẳng.",
       adv: "Tập mạnh hai lần mỗi tuần, xét nghiệm máu mỗi năm.",
       verdict: "Hạ lửa trước khi nó nung mình.",
@@ -356,7 +356,7 @@ export const STARS_VI: Record<string, StarText> = {
     },
     health: {
       hook: "Nội tiết, thủy dịch và giấc ngủ là chỗ nhạy của bạn.",
-      body: "Căng thẳng và thức khuya ảnh hưởng chu kỳ, tiêu hóa và thận. Bạn dễ lạnh.",
+      body: "Căng thẳng và thức khuya dễ làm chu kỳ, tiêu hóa thất thường. Người bạn cũng hay sợ lạnh.",
       advHook: "Giữ ấm và giữ giờ giấc đều.",
       adv: "Ngủ trước mười một giờ, ăn đồ ấm. Chu kỳ thay đổi thì đi kiểm tra nội tiết.",
       verdict: "Nhịp đều thì sức khỏe đều.",
@@ -401,7 +401,7 @@ export const STARS_VI: Record<string, StarText> = {
     },
     health: {
       hook: "Điểm yếu lớn nhất trên cơ thể bạn là nội tiết, thận và giấc ngủ do thói quen nghĩ ngợi về đêm.",
-      body: "Bạn nhiều năng lượng nhưng khí huyết dễ bị nhiệt ngầm. Bề ngoài da dẻ bình thường mà bên trong dễ nổi mụn, rối loạn chu kỳ nếu thức khuya liên tục hoặc ăn cay nóng. Áp lực tới là bạn giải tỏa bằng ăn vặt, uống ngọt hoặc lướt điện thoại tới nửa đêm, bắt gan thận làm việc quá tải đúng lúc cơ thể cần nghỉ.",
+      body: "Bạn nhiều năng lượng, nhưng theo cách nói của Tử Vi thì người dễ bị nóng trong. Bề ngoài da dẻ bình thường mà bên trong dễ nổi mụn, rối loạn chu kỳ nếu thức khuya liên tục hoặc ăn cay nóng. Áp lực tới là bạn giải tỏa bằng ăn vặt, uống ngọt hoặc lướt điện thoại tới nửa đêm, đúng lúc cơ thể cần được nghỉ.",
       advHook: "Siết giờ ngủ trước 11 giờ đêm.",
       adv: "Càng thức khuya hôm sau đầu càng mụ, da càng xỉn. Cắt nước ngọt, trà sữa, đồ chiên; uống nước ấm và trà thảo mộc mát như hoa cúc, kỷ tử. Mỗi tuần phải đổ mồ hôi bằng yoga, chạy nhẹ hoặc bơi.",
       verdict: "Giữ được giấc ngủ trước 11 giờ là giữ được nửa phần tuổi trẻ.",
@@ -446,7 +446,7 @@ export const STARS_VI: Record<string, StarText> = {
     },
     health: {
       hook: "Tiêu hóa và cổ họng gánh căng thẳng của bạn.",
-      body: "Lo âu hiện ra ở dạ dày, miệng và họng. Ăn vội, ăn muộn khi đang bực là thói quen hại nhất.",
+      body: "Hễ lo âu là dạ dày, miệng, họng của bạn thường lên tiếng trước. Ăn vội, ăn muộn khi đang bực là thói quen hại nhất.",
       advHook: "Ăn chậm và đúng bữa.",
       adv: "Khó chịu tiêu hóa kéo dài thì đi khám, đừng tự uống thuốc.",
       verdict: "Đầu óc yên thì dạ dày yên.",
@@ -491,7 +491,7 @@ export const STARS_VI: Record<string, StarText> = {
     },
     health: {
       hook: "Da và thận cần chăm.",
-      body: "Căng thẳng hiện ngay lên da. Ít uống nước và ngủ muộn là hai thủ phạm.",
+      body: "Căng thẳng hiện ngay lên da. Ít uống nước và ngủ muộn thường là hai nguyên nhân quen mặt.",
       advHook: "Uống đủ nước và ngủ đủ.",
       adv: "Da có vấn đề kéo dài thì đi khám da liễu.",
       verdict: "Chăm bên ngoài cũng là chăm bên trong.",
@@ -536,7 +536,7 @@ export const STARS_VI: Record<string, StarText> = {
     },
     health: {
       hook: "Sức khỏe được che chở, nhưng dạ dày và tiêu hóa cần chăm.",
-      body: "Bạn hồi phục tốt, có điều lo lắng đè lên tiêu hóa.",
+      body: "Bạn hồi phục khá nhanh, chỉ là hễ lo lắng thì bụng dạ dễ khó chịu.",
       advHook: "Khám định kỳ.",
       adv: "Ăn đúng bữa.",
       verdict: "Thân được che chở vẫn cần bảo dưỡng.",
@@ -561,14 +561,14 @@ export const STARS_VI: Record<string, StarText> = {
     partner: {
       hook: "Nửa kia của bạn phần lớn là {nam} cứng cỏi, và mối quan hệ có thể nhiều sóng gió.",
       body: "{ng} độc lập, nóng tính; va chạm là chuyện thường.",
-      advHook: "Cưới muộn.",
+      advHook: "Chuyện cưới xin cứ để chín muồi rồi hãy tính.",
       adv: "Cho nhau khoảng trời riêng.",
       verdict: "Hai người mạnh cần chỗ thở.",
     },
     work: {
       hook: "Bạn xuất sắc ở môi trường khắc nghiệt, cạnh tranh.",
       body: "Khởi nghiệp, quân đội, bán hàng, kỹ thuật đều hợp.",
-      advHook: "Cầm dự án.",
+      advHook: "Xin cầm hẳn một dự án.",
       adv: "Tránh sếp soi từng li.",
       verdict: "Một sự nghiệp ở tiền tuyến.",
     },
@@ -606,7 +606,7 @@ export const STARS_VI: Record<string, StarText> = {
     partner: {
       hook: "Nửa kia của bạn phần lớn là {nam} khác người, và mối quan hệ trải qua nhiều thay đổi lớn.",
       body: "Gặp nhau trong hoàn cảnh lạ hoặc chênh tuổi nhiều là chuyện thường.",
-      advHook: "Cưới muộn.",
+      advHook: "Chuyện cưới xin cứ để chín muồi rồi hãy tính.",
       adv: "Chấp nhận làm mới và cùng nhau thích nghi.",
       verdict: "Tình biết đổi thì tình mới sống.",
     },
