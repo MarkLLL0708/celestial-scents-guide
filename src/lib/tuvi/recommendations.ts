@@ -111,8 +111,8 @@ function objective(f: ChartFacts, l: Lang) {
   const t = W(f.target, l), m = W(f.napAm.element, l), c = W(f.bureau.element, l);
   const bridged = f.relation === "menh-khac-cuc" || f.relation === "cuc-khac-menh";
   return l === "en"
-    ? bridged ? `Star Notes objective: favour ${t}, the element that sits between ${m} and ${c} in the producing cycle, as a symbolic bridge.` : `Star Notes objective: keep your year element, ${t}, supported.`
-    : bridged ? `Mục tiêu của Star Notes: ưu tiên hành ${t}, hành đứng giữa ${m} và ${c} trong vòng tương sinh, như một cầu nối biểu tượng.` : `Mục tiêu của Star Notes: giữ cho hành ${t} của Bản Mệnh được nâng đỡ.`;
+    ? bridged ? `Star Notes objective: favour ${t}, which bridges ${m} and ${c} in the producing cycle.` : `Star Notes objective: keep your year element, ${t}, supported.`
+    : bridged ? `Mục tiêu của Star Notes: ưu tiên hành ${t}, cầu nối giữa ${m} và ${c} trong vòng tương sinh.` : `Mục tiêu của Star Notes: giữ cho hành ${t} của Bản Mệnh được nâng đỡ.`;
 }
 /** Explains each attribute's contribution under the published weights. */
 function contribution(e: Wx | null | undefined, target: Wx, l: Lang) {
