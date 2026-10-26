@@ -18,7 +18,7 @@ function RecCard({ rec, link }: { rec: Recommendation; link: (x: { id: string; n
   const { t } = useLanguage();
   return (
     <div className="rec-card">
-      <p className="rec-name">{rec.ties.map((x, i) => <span key={x.id}>{i > 0 && " · "}{link(x)}</span>)}</p>
+      <p className="rec-name" data-proper>{rec.ties.map((x, i) => <span key={x.id}>{i > 0 && " · "}{link(x)}</span>)}</p>
       <dl className="rec-facts">
         <div><dt className="label">{t.recVerified}</dt><dd>{rec.evidence}</dd></div>
         <div><dt className="label">{t.recTradition}</dt><dd>{rec.tradition}</dd></div>
@@ -131,10 +131,10 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
   return (
     <div className="wide tuvi-page">
       <header className="tuvi-head">
-        <h1>{chart.input.name}</h1>
+        <h1 data-proper>{chart.input.name}</h1>
         <p className="muted">{t.chartIntro}</p>
         <dl className="tuvi-facts">
-          <div><dt>{t.tuviDate}</dt><dd>{chart.input.date} · {chart.input.time} · {p?.name}</dd></div>
+          <div><dt>{t.tuviDate}</dt><dd data-proper>{chart.input.date} · {chart.input.time} · {p?.name}</dd></div>
           <div><dt>{t.tuviSolar}</dt><dd>{chart.solar.date} {chart.solar.time} ({chart.solar.offset >= 0 ? "+" : ""}{chart.solar.offset}′)</dd></div>
           <div><dt>{t.tuviLunar}</dt><dd>{lunarLabel(chart, lang)}</dd></div>
           <div><dt>{t.tuviPillars}</dt><dd>{pillarsLabel(chart.pillars, lang)}</dd></div>
@@ -176,7 +176,7 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
           );
         })}
         <div className="tuvi-center" style={{ gridRow: "2 / 4", gridColumn: "2 / 4" }}>
-          <strong>{chart.input.name}</strong>
+          <strong data-proper>{chart.input.name}</strong>
           <span>{chart.input.gender === "male" ? t.tuviMale : t.tuviFemale}</span>
           <span>{bureauLabel(chart.bureau, lang)}</span>
           <span>{pillarsLabel(chart.pillars, lang)}</span>
