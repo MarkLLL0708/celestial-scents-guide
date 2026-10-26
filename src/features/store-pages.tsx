@@ -22,6 +22,7 @@ import { useStore } from "@/data/context";
 import * as api from "@/data/api";
 import { perfumeQuery, productQuery, cartQuery, savedQuery } from "@/data/queries";
 import { ProductCard, Notes, AddButton } from "@/components/scent/product";
+import { LipArchive, LipArtwork } from "@/components/scent/lip-archive";
 import { Bottle, ChartWheel } from "@/components/scent/artwork";
 import { UnderlineInput, Skeleton, SectionHeader } from "@/components/scent/controls";
 import { ScentDialog } from "@/components/scent/dialog";
@@ -98,7 +99,7 @@ export function Landing({ state = "" }: { state?: string }) {
             <Button asChild variant="outline"><Link to="/shop">{t.fragranceCta}<ArrowRight size={16} /></Link></Button>
           </section>
           <section className="archive-category">
-            <ChartWheel />
+            <LipArtwork />
             <h3>{t.lipTitle}</h3><p className="muted">{t.lipIntro}</p>
             <Button asChild variant="outline"><Link to="/shop" hash="lip-colour">{t.lipCta}<ArrowRight size={16} /></Link></Button>
           </section>

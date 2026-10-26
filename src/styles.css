@@ -3145,3 +3145,33 @@ h3 {
 .tuvi-balance { display: grid; gap: 16px; border-top: var(--rule) solid var(--border); padding-top: 48px; max-width: 68ch; }
 .tuvi-picks { display: grid; gap: 12px; padding: 0; list-style: none; }
 @media (min-width: 900px) { .tuvi-cell { font-size: 12px; padding: 12px; } .tuvi-major { font-size: 15px; } .tuvi-grid { grid-template-rows: repeat(4, minmax(150px, auto)); } }
+
+/* Discovery-first archive: use existing celestial artwork and semantic tokens. */
+.archive-hero { grid-template-columns: 1fr; min-height: 580px; }
+.archive-hero .landing-intro { max-width: 820px; }
+.archive-hero .xl { max-width: 760px; line-height: 1.22; }
+.archive-hero .subline { max-width: 760px; line-height: 1.8; }
+.archive-hero .label, .archive-eyebrow { color: var(--accent); }
+.archive-body { max-width: 72ch; line-height: 1.8; margin-top: 20px; }
+.archive-section { display: grid; gap: 24px; border-top: var(--rule) solid var(--border); }
+.archive-section h2 { font-size: 32px; line-height: 1.4; }
+.archive-section > .nn-button { max-width: 420px; justify-content: space-between; }
+.archive-categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
+.archive-category { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; min-width: 0; }
+.archive-category > svg { height: 120px; width: 100px; color: var(--accent); }
+.archive-category > .nn-button { margin-top: auto; }
+.tuvi-balance { max-width: none; }
+.tuvi-balance > .nn-button { max-width: 420px; }
+.lip-archive { margin-top: 72px; padding-top: 48px; scroll-margin-top: 32px; }
+.lip-archive-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 24px; }
+.lip-archive-item { display: grid; align-content: start; gap: 12px; min-width: 0; border-top: var(--rule) solid var(--border); padding-top: 16px; }
+.lip-archive-item h3 { font-size: 16px; line-height: 1.6; }
+.lip-artwork { color: var(--accent); height: 160px; width: 100%; }
+@media (max-width: 767px) {
+  .archive-hero { min-height: 0; padding-top: 24px; padding-bottom: 32px; }
+  .archive-hero .xl { font-size: 32px; line-height: 1.3; }
+  .archive-hero .landing-intro { gap: 18px; }
+  .archive-section h2 { font-size: 26px; }
+  .archive-categories { gap: 32px; grid-template-columns: 1fr; }
+  .lip-archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
