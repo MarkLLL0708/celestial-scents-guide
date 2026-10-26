@@ -174,10 +174,11 @@ export function recommendPerfume(chart: TuviChart, perfumes: Perfume[], lang: La
   const tgt = W(f.target, lang);
   const tg = scorePerfume(top.item, f.target).tags;
   const role = (k: number) => tg.filter((t) => t.e && weight(t.e, f.target) === k).map((t) => smellWord(t.w, lang));
+  const notes = (ws: string[]) => ws.length ? [lang === "en" ? `${ws.join(" and ")} ${ws.length > 1 ? "notes" : "note"}` : `hương ${ws.join(" và ")}`] : [];
   const consult: Consultation = {
     descriptors: (top.item.smell_words ?? []).slice(0, 3).map((w) => smellWord(w, lang)),
     reveals: revealText(f, lang),
-    why: linkText(name(top.item), role(2).map((w) => lang === "en" ? `${w} note` : `nốt ${w}`), role(1).map((w) => lang === "en" ? `${w} note` : `nốt ${w}`), role(-2).map((w) => lang === "en" ? `${w} note` : `nốt ${w}`), f, lang, { en: "fragrance", vi: "mùi hương" }),
+    why: linkText(name(top.item), notes(role(2)), notes(role(1)), notes(role(-2)), f, lang, { en: "fragrance", vi: "mùi hương" }),
     ritual: lang === "en" ? `${ritual} Let it be a small reminder of ${INTENT[f.target].en}.` : `${ritual} Để mùi hương nhắc bạn về ${INTENT[f.target].vi}.`,
     reasoning: [...reasoningText(f, lang, "perfume"), ...alsoClose(alternatives.map((a) => a.name), lang)],
   };
@@ -221,9 +222,9 @@ export function recommendLip(chart: TuviChart, lang: Lang, lips: LipProduct[] = 
   const finWord = fin ? fin.label[lang] : lp.finish;
   const pick = (k: number) => [...(colourRole(k) ? [colourWord] : []), ...(finRole(k) ? [finWord] : [])];
   const consult: Consultation = {
-    descriptors: [lang === "en" ? lp.colour.en.replace(/^an? /, "") : lp.colour.vi, fin ? fin.label[lang] : lp.finish, lang === "en" ? `for ${INTENT[f.target].en}` : `cho ${INTENT[f.target].vi}`],
+    descriptors: [lang === "en" ? lp.colour.en.replace(/^an? /, "") : lp.colour.vi, fin ? fin.label[lang] : lp.finish, fin && !lp.colour[lang].includes(fin.feel[lang]) ? fin.feel[lang] : ""].filter(Boolean),
     reveals: revealText(f, lang),
-    why: `${linkText(lang === "vi" ? "Thỏi son này" : name(lp), pick(2), pick(1), pick(-2), f, lang, { en: "lip colour", vi: "màu son" }, lang === "vi" ? "thỏi son này" : name(lp))}${fin ? ` ${fin[lang]}` : ""}`,
+    why: `${linkText(lang === "vi" ? "Thỏi son này" : name(lp), pick(2), pick(1), pick(-2), f, lang, { en: "lip colour", vi: "màu son" }, lang === "vi" ? "thỏi son này" : name(lp), "plain")}${fin ? ` ${fin[lang]}` : ""}`,
     ritual: lang === "en" ? `Apply a light layer before a meeting or conversation that calls for ${INTENT[f.target].en}. It is a way to express yourself, not a way to change how others act.` : `Thoa một lớp mỏng trước buổi gặp hay cuộc trò chuyện cần ${INTENT[f.target].vi}. Đây là cách thể hiện bản thân, không phải cách thay đổi người khác.`,
     reasoning: [...reasoningText(f, lang, "lip"), ...alsoClose(alternatives.map((a) => a.name), lang)],
   };
