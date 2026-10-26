@@ -6,6 +6,7 @@ import { StateMessage } from "@/features/shared";
 import { getPerfumes, safeGet, safeSet } from "@/data/api";
 import type { Perfume } from "@/data/types";
 import { PROVINCES } from "@/lib/tuvi/provinces";
+import { COUNTRIES, findCity } from "@/lib/tuvi/places";
 import type { TuviChart, TuviInput, TuviPalace } from "@/lib/tuvi/types";
 import { composeHookLines, composeReading, TOPICS, tuviElements, type TopicKey } from "@/lib/tuvi/reading";
 import { composeConsult } from "@/lib/tuvi/consult";
@@ -54,22 +55,25 @@ const APPROX_VALUES = ["05:00", "09:00", "12:01", "15:00", "19:00", "00:00", "12
 const APPROX_TIMES = APPROX_VALUES;
 
 export function TuviForm() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const navigate = useNavigate();
   const [f, setF] = useState<Omit<TuviInput, "lon">>({ name: "", gender: "female", date: "", time: "", province: "ha-noi" });
   const [error, setError] = useState("");
   const [unknown, setUnknown] = useState(false);
   useEffect(() => {
     const raw = safeGet(KEY);
-    if (raw) try { const { lon: _lon, ...rest } = JSON.parse(raw) as TuviInput; setF(rest); } catch { /* ignore */ }
+    if (raw) try { const { lon: _lon, tz: _tz, ...rest } = JSON.parse(raw) as TuviInput; setF(rest); } catch { /* ignore */ }
   }, []);
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const p = PROVINCES.find((x) => x.id === f.province);
-    if (!f.name.trim() || !f.date || !f.time || !p) return setError(t.tuviMissing);
-    safeSet(KEY, JSON.stringify({ ...f, name: f.name.trim(), lon: p.lon }));
+    const vn = PROVINCES.find((x) => x.id === f.province);
+    const world = vn ? null : findCity(f.province);
+    if (!f.name.trim() || !f.date || !f.time || (!vn && !world)) return setError(t.tuviMissing);
+    const place = vn ? { lon: vn.lon } : { lon: world!.city.lon, tz: world!.city.tz ?? world!.country.tz };
+    safeSet(KEY, JSON.stringify({ ...f, name: f.name.trim(), ...place }));
     navigate({ to: "/tu-vi/la-so" });
   };
+  const country = findCity(f.province)?.country.id ?? "vn";
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
   return (
     <div className="page tuvi-page">
@@ -95,9 +99,17 @@ export function TuviForm() {
             <span className="small muted">{t.tuviApproxNote}</span>
           </label>
         )}
+        <label>{t.tuviCountry}
+          <select className="tuvi-input" value={country} onChange={(e) => { const c = COUNTRIES.find((x) => x.id === e.target.value); set("province", c ? c.cities[0].id : "ha-noi"); }}>
+            <option value="vn">{lang === "vi" ? "Việt Nam" : "Vietnam"}</option>
+            {COUNTRIES.map((c) => <option key={c.id} value={c.id}>{lang === "vi" ? c.vi : c.en}</option>)}
+          </select>
+        </label>
         <label>{t.tuviProvince}
           <select className="tuvi-input" value={f.province} onChange={(e) => set("province", e.target.value)}>
-            {PROVINCES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            {country === "vn"
+              ? PROVINCES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)
+              : COUNTRIES.find((c) => c.id === country)!.cities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </label>
         {error && <p role="alert" className="tuvi-error">{error}</p>}
@@ -147,7 +159,9 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
   const activeTopic = TOPICS.find((x) => x.key === topic) ?? TOPICS[0];
   const activePalace = activeTopic.palace;
   const pickPalace = (p: TuviPalace) => { const k = TOPICS.find((x) => x.palace === p.name)?.key; if (k) setTopic(k); };
-  const p = PROVINCES.find((x) => x.id === chart.input.province);
+  const vnPlace = PROVINCES.find((x) => x.id === chart.input.province);
+  const wPlace = findCity(chart.input.province);
+  const p = { name: vnPlace?.name ?? (wPlace ? `${wPlace.city.name}, ${lang === "vi" ? wPlace.country.vi : wPlace.country.en}` : "") };
 
   return (
     <div className="wide tuvi-page">

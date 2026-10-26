@@ -55,3 +55,17 @@ describe("tử vi engine and blocks", () => {
     for (const c of charts) expect(Object.values(tuviElements(c)).reduce((a, b) => a + b, 0)).toBeGreaterThan(2);
   });
 });
+
+import { zoneOffsetMinutes } from "@/lib/tuvi/places";
+describe("foreign birthplaces", () => {
+  it("Vietnam result unchanged when no zone given", () => {
+    expect(trueSolar("2006-11-01", "09:53", 105.85).hourIndex).toBe(5);
+  });
+  it("uses summer time for a New York July birth (UTC-4)", () => {
+    expect(zoneOffsetMinutes("America/New_York", 1995, 7, 1, 12, 0)).toBe(-240);
+    expect(zoneOffsetMinutes("America/New_York", 1995, 1, 1, 12, 0)).toBe(-300);
+  });
+  it("Sydney noon in January (summer time) falls in Tỵ hour", () => {
+    expect(trueSolar("2000-01-15", "12:00", 151.21, "Australia/Sydney").hourIndex).toBe(5);
+  });
+});

@@ -91,13 +91,6 @@ export function Header() {
         ))}
       </nav>
       <div className="header-tools">
-        <Link
-          to="/shop"
-          className="shop-link"
-          aria-current={path.startsWith("/shop") ? "page" : undefined}
-        >
-          {t.navShop}
-        </Link>
         <LanguageToggle />
         <Link to="/you" className="cart-link" aria-label={t.navYou}>
           <User size={19} />

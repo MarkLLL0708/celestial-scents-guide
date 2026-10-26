@@ -1,3 +1,4 @@
+import { zoneOffsetMinutes } from "./places";
 /** 63 Vietnamese provinces/cities (pre-2025 list) with the longitude of the provincial centre, for true solar time. */
 export interface Province { id: string; name: string; lon: number }
 const P = (id: string, name: string, lon: number): Province => ({ id, name, lon });
@@ -37,11 +38,13 @@ export function equationOfTime(date: Date): number {
  * Converts Vietnam clock time (UTC+7, 105°E) to local true solar time, then to the
  * iztro hour index: 0 = early Tý (00–01), 1..11 = Sửu..Hợi, 12 = late Tý (23–24).
  */
-export function trueSolar(dateISO: string, time: string, lon: number) {
+export function trueSolar(dateISO: string, time: string, lon: number, tz?: string) {
   const [y, m, d] = dateISO.split("-").map(Number);
   const [hh, mm] = time.split(":").map(Number);
   const clock = new Date(Date.UTC(y, m - 1, d, hh, mm));
-  const offset = (lon - 105) * 4 + equationOfTime(clock);
+  // Vietnam keeps its fixed UTC+7 clock; foreign births use that zone's offset on the birth date.
+  const zoneMinutes = tz ? zoneOffsetMinutes(tz, y, m, d, hh, mm) : 420;
+  const offset = lon * 4 - zoneMinutes + equationOfTime(clock);
   const solar = new Date(clock.getTime() + Math.round(offset) * 60000);
   const minutes = solar.getUTCHours() * 60 + solar.getUTCMinutes();
   const hourIndex = minutes >= 23 * 60 ? 12 : Math.floor((minutes + 60) / 120);

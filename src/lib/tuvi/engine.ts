@@ -4,7 +4,7 @@ import { trueSolar } from "./provinces";
 import type { TuviChart, TuviInput, TuviPalace } from "./types";
 
 export function buildChart(input: TuviInput): TuviChart {
-  const ts = trueSolar(input.date, input.time, input.lon);
+  const ts = trueSolar(input.date, input.time, input.lon, input.tz);
   const a = astro.bySolar(ts.date, ts.hourIndex, input.gender === "male" ? "男" : "女", true, "zh-CN");
   const palaces: TuviPalace[] = a.palaces.map((p) => ({
     name: p.name,
