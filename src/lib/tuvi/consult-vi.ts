@@ -109,7 +109,7 @@ export const STARS_VI: Record<string, StarText> = {
       verdict: "Hào phóng đẹp khi mình chọn, không phải khi bị chờ đợi.",
     },
     partner: {
-      hook: "Nửa kia của bạn gần như chắc chắn là {nam} lớn hơn bạn từ ba đến tám tuổi, chững chạc, có phong thái như một người thầy hoặc người anh lớn.",
+      hook: "Nửa kia của bạn nhiều khả năng là {nam} lớn hơn bạn từ ba đến tám tuổi, chững chạc, có phong thái như một người thầy hoặc người anh lớn.",
       body: "{ng} làm trong những lĩnh vực có tính danh giá, nề nếp: pháp lý, giáo dục, y tế, quản lý hoặc cơ quan nhà nước. Mẫu người có học thức, trọng đạo lý, thích gánh việc lớn và có uy tín xã hội. Ra ngoài nói một là một, được người khác nể. Điểm bạn thích nhất là sự vững chãi, cho bạn cảm giác an toàn; điểm làm bạn ngột ngạt nhất là {ng} thích dạy bảo, áp nguyên tắc lên bạn và đòi mọi thứ trong nhà phải theo trật tự. Nếu hai người nói chuyện kiểu tranh xem ai đúng ai sai thì hôn nhân dễ thành cuộc chiến lý lẽ.",
       advHook: "Chọn người lớn tuổi hơn hẳn và đừng bao giờ cãi lý tay đôi với {ng}.",
       adv: "{ng} như cây đại thụ, cần được tôn trọng và lắng nghe. Bạn nói mềm thì {ng} sẵn sàng gánh mọi sóng gió thay bạn, còn dùng lý lẽ sắc bén để đối đầu thì {ng} đóng chặt cửa lòng. Khi tìm hiểu, xem người ta có biết lắng nghe bạn lúc ở nhà không, đừng chỉ nhìn danh tiếng bên ngoài.",

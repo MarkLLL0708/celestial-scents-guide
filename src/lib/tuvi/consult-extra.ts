@@ -237,7 +237,7 @@ export const EXTRA_VI: Extra = {
     partner: {
       hook: "Nửa kia của bạn phần lớn là {nam} cứng cỏi, độc lập, và mối quan hệ có thể nhiều sóng gió trước khi yên.",
       body: "{ng} quyết đoán, nóng tính, không thích bị bảo phải làm gì. Sức hút mạnh nhưng va chạm cũng mạnh, những mối tình đầu dễ kết thúc đột ngột. Cưới khi cả hai đã tự đứng vững thì ổn định hơn nhiều.",
-      advHook: "Cưới muộn và cho nhau khoảng trời riêng.",
+      advHook: "Đừng vội chuyện cưới xin, và cho nhau khoảng trời riêng.",
       adv: "Giữ sở thích riêng và một phần độc lập tài chính. Nguội rồi hãy bàn chuyện quan trọng.",
       verdict: "Hai người mạnh cần chỗ thở mới ở được với nhau.",
     },
@@ -267,7 +267,7 @@ export const EXTRA_VI: Extra = {
     partner: {
       hook: "Nửa kia của bạn phần lớn là {nam} khác người, và mối quan hệ trải qua nhiều thay đổi lớn.",
       body: "Hai người có thể gặp nhau theo cách lạ, chênh tuổi rõ hoặc xuất thân rất khác. Mối quan hệ hiếm khi giữ nguyên lâu: chuyển nhà, đổi nghề, xa cách đều là phép thử. Nó sống được khi cả hai chấp nhận làm mới.",
-      advHook: "Cưới muộn và sẵn sàng cùng nhau xây lại.",
+      advHook: "Đừng vội chuyện cưới xin, và sẵn sàng cùng nhau xây lại.",
       adv: "Nói chuyện thẳng về thay đổi trước khi nó xảy ra. Đừng kết thúc trong lúc đang bực.",
       verdict: "Tình biết đổi thì tình mới sống.",
     },
