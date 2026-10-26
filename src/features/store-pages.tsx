@@ -45,8 +45,10 @@ export function Landing({ state = "" }: { state?: string }) {
           <LanguageToggle />
         </div>
         <section className="landing-intro">
+          <p className="label muted">{t.heroEyebrow}</p>
           <h1 className="xl">{t.hero}</h1>
           <p className="subline muted">{t.subline}</p>
+          <p className="small muted">{t.heroSupport}</p>
           <Button asChild>
             <Link to="/tu-vi">
               {t.readChart}

@@ -42,7 +42,7 @@ export const en = {
   how1: "Give us your birth date, time, and province. We calibrate true solar time for your exact meridian.",
   how2: "Explore your 12 palaces, star co-locations, and decade luck shifts across 13 consultation topics.",
   how3: "Receive your five-element balancing capsule: perfumes and lip textures matched to what your chart lacks.",
-  browse: "EXPLORE PERFUME ARCHIVE",
+  browse: "EXPLORE STAR NOTES",
   scroll: "SCROLL TO DISCOVER",
   nameQuestion: "What should I call you?",
   firstName: "First name",

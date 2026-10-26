@@ -43,7 +43,7 @@ export const vi: Dictionary = {
   how1: "Nhập ngày, giờ và tỉnh thành sinh. Hệ thống tự động hiệu chỉnh giờ sinh theo kinh độ thực.",
   how2: "Khám phá 12 cung, thế đứng các chính tinh và vận hạn qua 13 chuyên đề luận giải chi tiết.",
   how3: "Nhận bộ điều hòa ngũ hành: hương nước hoa và chất son chuẩn xác bù đắp năng lượng thiếu hụt.",
-  browse: "KHÁM PHÁ KHO HƯƠNG",
+  browse: "KHÁM PHÁ STAR NOTES",
   scroll: "CUỘN ĐỂ KHÁM PHÁ",
   nameQuestion: "Gọi bạn là gì nhỉ?",
   firstName: "Tên của bạn",
