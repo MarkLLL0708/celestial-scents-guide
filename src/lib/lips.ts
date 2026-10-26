@@ -85,14 +85,14 @@ export function lipLine(lang: Lang, elements: ElementCounts, lip: LipProduct): s
   const backs = strong && FINISH_ELEMENT[lip.finish] === strong;
   if (lang === "vi") {
     const why = weak && lip.element === weak
-      ? `Màu ${colour} để bù phần ${w[weak]} đang thiếu: ${COLOUR_JOB[weak].vi}.`
+      ? `Màu ${colour} gợi cảm hứng từ phần ${w[weak]} ít nổi bật trong cách ghép màu theo lá số: ${COLOUR_JOB[weak].vi}.`
       : `Màu ${colour}: ${COLOUR_JOB[lip.element].vi}.`;
-    return `Đi kèm là son ${name}. ${why} Còn ${finish}${backs && strong ? `, giữ đúng thế mạnh ${w[strong]} của mình` : ""}.`;
+    return `Gợi ý sắc son là ${name}. ${why} Còn ${finish}${backs && strong ? `, gợi liên tưởng đến phần ${w[strong]} nổi bật trong lá số` : ""}. Đây là cách thể hiện phong cách, không thay đổi vận mệnh.`;
   }
   const why = weak && lip.element === weak
-    ? `It's ${colour}, there to build the ${w[weak]} you're short on: ${COLOUR_JOB[weak].en}.`
+    ? `It's ${colour}, inspired by the less prominent ${w[weak]} in your chart's colour pairing: ${COLOUR_JOB[weak].en}.`
     : `It's ${colour}: ${COLOUR_JOB[lip.element].en}.`;
-  return `Pair it with ${name}. ${why} And ${finish}${backs && strong ? `, which plays up the ${w[strong]} you already lead with` : ""}.`;
+  return `Explore ${name}. ${why} And ${finish}${backs && strong ? `, echoing the ${w[strong]} your chart leads with` : ""}. This is personal expression, not a way to change fate.`;
 }
 
 /** Ties the lip and perfume into one pick so they read as a pair, not two add-ons. */
@@ -104,10 +104,10 @@ export function pairLine(lang: Lang, elements: ElementCounts, lip: LipProduct, p
   const name = lipName(lip);
   if (lang === "vi") {
     return weak && strong
-      ? `Đi chung thì ${perfume} lo phần ${w[strong]} mình vốn mạnh, còn ${name} kéo phần ${w[weak]} lên. Một cái giữ thế, một cái bù chỗ hụt, vậy là đủ một bộ.`
-      : `${perfume} với ${name} đi chung một bộ: không bù gì cả, chỉ để nhắc mình giữ nhịp đang ổn.`;
+      ? `Thử khám phá ${perfume} cùng ${name}. Cách ghép hương và sắc lấy cảm hứng từ phần ${w[strong]} nổi bật và phần ${w[weak]} ít nổi bật trong lá số. Đây là gợi ý phong cách, không thay đổi vận mệnh.`
+      : `${perfume} và ${name} là một gợi ý hương và sắc để thể hiện dấu ấn riêng, không phải cách thay đổi vận mệnh.`;
   }
   return weak && strong
-    ? `Worn together, ${perfume} handles the ${w[strong]} you already have and ${name} does the ${w[weak]} work. One keeps your edge, one covers the gap. That's the whole outfit.`
-    : `${perfume} and ${name} are one set here: nothing to fix, just a reminder to keep the balance you've got.`;
+    ? `Explore ${perfume} alongside ${name}. The pairing takes symbolic inspiration from your chart's prominent ${w[strong]} and less prominent ${w[weak]}. It expresses personal style, not a change in fate.`
+    : `${perfume} and ${name} offer a personal scent-and-shade pairing, not a way to change fate.`;
 }
