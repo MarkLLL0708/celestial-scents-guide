@@ -222,7 +222,7 @@ export function recommendLip(chart: TuviChart, lang: Lang, lips: LipProduct[] = 
   const finWord = fin ? fin.label[lang] : lp.finish;
   const pick = (k: number) => [...(colourRole(k) ? [colourWord] : []), ...(finRole(k) ? [finWord] : [])];
   const consult: Consultation = {
-    descriptors: [lang === "en" ? lp.colour.en.replace(/^an? /, "") : lp.colour.vi, fin ? fin.label[lang] : lp.finish, fin ? fin.feel[lang] : ""].filter(Boolean),
+    descriptors: [lang === "en" ? lp.colour.en.replace(/^an? /, "") : lp.colour.vi, fin ? fin.label[lang] : lp.finish, fin && !lp.colour[lang].includes(fin.feel[lang]) ? fin.feel[lang] : ""].filter(Boolean),
     reveals: revealText(f, lang),
     why: `${linkText(lang === "vi" ? "Thỏi son này" : name(lp), pick(2), pick(1), pick(-2), f, lang, { en: "lip colour", vi: "màu son" }, lang === "vi" ? "thỏi son này" : name(lp), "plain")}${fin ? ` ${fin[lang]}` : ""}`,
     ritual: lang === "en" ? `Apply a light layer before a meeting or conversation that calls for ${INTENT[f.target].en}. It is a way to express yourself, not a way to change how others act.` : `Thoa một lớp mỏng trước buổi gặp hay cuộc trò chuyện cần ${INTENT[f.target].vi}. Đây là cách thể hiện bản thân, không phải cách thay đổi người khác.`,
