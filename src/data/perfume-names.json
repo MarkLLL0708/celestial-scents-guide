@@ -26,7 +26,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Chiếc áo vừa là phẳng, khiến bạn thấy mình sẵn sàng cho mọi chuyện."
+    "story_vi": "Chiếc áo vừa là phẳng, khiến bạn thấy mình sẵn sàng cho mọi chuyện.",
+    "smell_words": [
+      "clean laundry",
+      "cold air"
+    ]
   },
   {
     "id": "P-002",
@@ -56,7 +60,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Khăn giấy mẹ luôn mang theo, đúng lúc bạn cần nhất."
+    "story_vi": "Khăn giấy mẹ luôn mang theo, đúng lúc bạn cần nhất.",
+    "smell_words": [
+      "clean laundry",
+      "warm blanket"
+    ]
   },
   {
     "id": "P-003",
@@ -85,7 +93,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Chén trà lúc chín giờ tối. Việc chưa xong, bạn cũng chưa muốn dừng."
+    "story_vi": "Chén trà lúc chín giờ tối. Việc chưa xong, bạn cũng chưa muốn dừng.",
+    "smell_words": [
+      "bitter",
+      "orange peel"
+    ]
   },
   {
     "id": "P-004",
@@ -114,7 +126,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Bình trà của ông trên bàn, tiếng radio khe khẽ."
+    "story_vi": "Bình trà của ông trên bàn, tiếng radio khe khẽ.",
+    "smell_words": [
+      "bitter",
+      "warm blanket"
+    ]
   },
   {
     "id": "P-005",
@@ -143,7 +159,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Ngụm nước đầu tiên giữa ngày nóng, trước cả một lời nói."
+    "story_vi": "Ngụm nước đầu tiên giữa ngày nóng, trước cả một lời nói.",
+    "smell_words": [
+      "cold air",
+      "clean laundry"
+    ]
   },
   {
     "id": "P-006",
@@ -172,7 +192,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Gõ cửa nhà bên với ấm trà, chẳng cần lý do gì."
+    "story_vi": "Gõ cửa nhà bên với ấm trà, chẳng cần lý do gì.",
+    "smell_words": [
+      "warm blanket",
+      "garden"
+    ]
   },
   {
     "id": "P-007",
@@ -202,7 +226,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Một chiều yên, một giờ dành riêng, cuốn sách mượn mãi chưa trả."
+    "story_vi": "Một chiều yên, một giờ dành riêng, cuốn sách mượn mãi chưa trả.",
+    "smell_words": [
+      "old library",
+      "warm blanket"
+    ]
   },
   {
     "id": "P-008",
@@ -232,7 +260,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Tối Chủ nhật, ga vừa giặt, tuần mới còn chưa bắt đầu."
+    "story_vi": "Tối Chủ nhật, ga vừa giặt, tuần mới còn chưa bắt đầu.",
+    "smell_words": [
+      "clean laundry",
+      "warm blanket"
+    ]
   },
   {
     "id": "P-009",
@@ -261,7 +293,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Cô gái chẳng cần lớn tiếng để được lắng nghe."
+    "story_vi": "Cô gái chẳng cần lớn tiếng để được lắng nghe.",
+    "smell_words": [
+      "garden",
+      "clean laundry"
+    ]
   },
   {
     "id": "P-010",
@@ -290,7 +326,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Dưa hấu cắt sẵn, quạt quay đều, cả nhà ngủ trưa."
+    "story_vi": "Dưa hấu cắt sẵn, quạt quay đều, cả nhà ngủ trưa.",
+    "smell_words": [
+      "warm blanket",
+      "cold air"
+    ]
   },
   {
     "id": "P-011",
@@ -320,7 +360,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Tay nắm còn vụng, kẹo bông đang tan, buổi hẹn lại rất vui."
+    "story_vi": "Tay nắm còn vụng, kẹo bông đang tan, buổi hẹn lại rất vui.",
+    "smell_words": [
+      "warm bread",
+      "garden"
+    ]
   },
   {
     "id": "P-012",
@@ -348,7 +392,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Hương nhài từ một cánh cổng, cuộc gọi bạn chẳng muốn kết thúc."
+    "story_vi": "Hương nhài từ một cánh cổng, cuộc gọi bạn chẳng muốn kết thúc.",
+    "smell_words": [
+      "garden",
+      "wet pavement"
+    ]
   },
   {
     "id": "P-013",
@@ -377,7 +425,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Vẫn dịu dàng. Chỉ là tối nay không dành cho bạn."
+    "story_vi": "Vẫn dịu dàng. Chỉ là tối nay không dành cho bạn.",
+    "smell_words": [
+      "cold air",
+      "garden"
+    ]
   },
   {
     "id": "P-014",
@@ -405,7 +457,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Thỏi son chỉ lấy ra khi bạn đã quyết định điều gì."
+    "story_vi": "Thỏi son chỉ lấy ra khi bạn đã quyết định điều gì.",
+    "smell_words": [
+      "garden",
+      "your skin but better"
+    ]
   },
   {
     "id": "P-015",
@@ -435,7 +491,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Bông hoa trong sách, nhiều năm sau mới thấy lại."
+    "story_vi": "Bông hoa trong sách, nhiều năm sau mới thấy lại.",
+    "smell_words": [
+      "old library",
+      "wet pavement"
+    ]
   },
   {
     "id": "P-016",
@@ -464,7 +524,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Tấm thảm, quá nhiều đồ ăn, không ai nhìn đồng hồ."
+    "story_vi": "Tấm thảm, quá nhiều đồ ăn, không ai nhìn đồng hồ.",
+    "smell_words": [
+      "garden",
+      "cut grass"
+    ]
   },
   {
     "id": "P-017",
@@ -493,7 +557,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Đến muộn, mặc đúng bộ, ngồi nhầm bàn."
+    "story_vi": "Đến muộn, mặc đúng bộ, ngồi nhầm bàn.",
+    "smell_words": [
+      "garden",
+      "clean laundry"
+    ]
   },
   {
     "id": "P-018",
@@ -522,7 +590,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Đóa hồng giữ lại sau chia tay: ngọt, chua và một chút gỗ."
+    "story_vi": "Đóa hồng giữ lại sau chia tay: ngọt, chua và một chút gỗ.",
+    "smell_words": [
+      "garden",
+      "old library"
+    ]
   },
   {
     "id": "P-019",
@@ -552,7 +624,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Cà phê lúc bình minh, giàn áo nhà bên, một quyết định lặng lẽ."
+    "story_vi": "Cà phê lúc bình minh, giàn áo nhà bên, một quyết định lặng lẽ.",
+    "smell_words": [
+      "garden",
+      "cold air"
+    ]
   },
   {
     "id": "P-020",
@@ -581,7 +657,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Bà bóc vỏ bưởi liền một dải, chia cho cả nhà."
+    "story_vi": "Bà bóc vỏ bưởi liền một dải, chia cho cả nhà.",
+    "smell_words": [
+      "orange peel",
+      "garden"
+    ]
   },
   {
     "id": "P-021",
@@ -610,7 +690,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Miếng đầu chua đến nhăn mặt. Vậy mà vẫn cắn thêm."
+    "story_vi": "Miếng đầu chua đến nhăn mặt. Vậy mà vẫn cắn thêm.",
+    "smell_words": [
+      "cut grass",
+      "cold air"
+    ]
   },
   {
     "id": "P-022",
@@ -638,7 +722,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Ly cam uống vội, nắng trên bàn, lại sắp trễ giờ."
+    "story_vi": "Ly cam uống vội, nắng trên bàn, lại sắp trễ giờ.",
+    "smell_words": [
+      "orange peel",
+      "warm bread"
+    ]
   },
   {
     "id": "P-023",
@@ -666,7 +754,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Mẹ gọt trái cây rồi giục ăn, bảo dạo này gầy quá."
+    "story_vi": "Mẹ gọt trái cây rồi giục ăn, bảo dạo này gầy quá.",
+    "smell_words": [
+      "orange peel",
+      "cold air"
+    ]
   },
   {
     "id": "P-024",
@@ -695,7 +787,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Điều duy nhất khiến bạn mềm lòng, lần nào cũng vậy."
+    "story_vi": "Điều duy nhất khiến bạn mềm lòng, lần nào cũng vậy.",
+    "smell_words": [
+      "warm blanket",
+      "your skin but better"
+    ]
   },
   {
     "id": "P-025",
@@ -724,7 +820,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Món quà tuổi thơ bạn vẫn mua, chẳng cần giải thích."
+    "story_vi": "Món quà tuổi thơ bạn vẫn mua, chẳng cần giải thích.",
+    "smell_words": [
+      "warm bread",
+      "your skin but better"
+    ]
   },
   {
     "id": "P-026",
@@ -753,7 +853,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Trời sầm xuống, cửa sổ khép lại, một nhịp thở chờ."
+    "story_vi": "Trời sầm xuống, cửa sổ khép lại, một nhịp thở chờ.",
+    "smell_words": [
+      "cold air",
+      "wet pavement"
+    ]
   },
   {
     "id": "P-027",
@@ -782,7 +886,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Mở cánh tủ của bà: gỗ đàn hương và một bộ váy cũ."
+    "story_vi": "Mở cánh tủ của bà: gỗ đàn hương và một bộ váy cũ.",
+    "smell_words": [
+      "warm blanket",
+      "old library"
+    ]
   },
   {
     "id": "P-028",
@@ -810,7 +918,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Gọt bút chì trong ngày đầu trở lại lớp."
+    "story_vi": "Gọt bút chì trong ngày đầu trở lại lớp.",
+    "smell_words": [
+      "old library",
+      "clean laundry"
+    ]
   },
   {
     "id": "P-029",
@@ -838,7 +950,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Nằm trên nền gạch mát giữa buổi chiều nóng."
+    "story_vi": "Nằm trên nền gạch mát giữa buổi chiều nóng.",
+    "smell_words": [
+      "cold air",
+      "wet pavement"
+    ]
   },
   {
     "id": "P-030",
@@ -867,7 +983,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Mùi nhang hơi đắng, một điều ước giữ trong lòng."
+    "story_vi": "Mùi nhang hơi đắng, một điều ước giữ trong lòng.",
+    "smell_words": [
+      "smoke",
+      "bitter"
+    ]
   },
   {
     "id": "P-031",
@@ -896,7 +1016,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Những ngăn kéo đầy thảo mộc, người chủ biết từng vị thuốc."
+    "story_vi": "Những ngăn kéo đầy thảo mộc, người chủ biết từng vị thuốc.",
+    "smell_words": [
+      "bitter",
+      "old library"
+    ]
   },
   {
     "id": "P-032",
@@ -926,7 +1050,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Người ở cuối quầy rượu luôn có chuyện hay để kể."
+    "story_vi": "Người ở cuối quầy rượu luôn có chuyện hay để kể.",
+    "smell_words": [
+      "smoke",
+      "spicy kitchen"
+    ]
   },
   {
     "id": "P-033",
@@ -956,7 +1084,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Viết, gấp, cất vào ngăn kéo. Chưa bao giờ gửi."
+    "story_vi": "Viết, gấp, cất vào ngăn kéo. Chưa bao giờ gửi.",
+    "smell_words": [
+      "old library",
+      "smoke"
+    ]
   },
   {
     "id": "P-034",
@@ -985,7 +1117,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Mưa ngoài cửa, thuốc trên bàn, hôm nay được phép nghỉ."
+    "story_vi": "Mưa ngoài cửa, thuốc trên bàn, hôm nay được phép nghỉ.",
+    "smell_words": [
+      "wet pavement",
+      "bitter"
+    ]
   },
   {
     "id": "P-035",
@@ -1013,7 +1149,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Không cần gây ấn tượng. Chỉ là mùi da quen thuộc của bạn."
+    "story_vi": "Không cần gây ấn tượng. Chỉ là mùi da quen thuộc của bạn.",
+    "smell_words": [
+      "your skin but better",
+      "clean laundry"
+    ]
   },
   {
     "id": "P-036",
@@ -1043,7 +1183,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Sáng sớm, đất ướt, vừa tưới vừa nói chuyện với cây."
+    "story_vi": "Sáng sớm, đất ướt, vừa tưới vừa nói chuyện với cây.",
+    "smell_words": [
+      "cut grass",
+      "wet pavement"
+    ]
   },
   {
     "id": "P-037",
@@ -1072,7 +1216,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Cỏ vừa cắt, kẹo bạc hà, trận bóng trước giờ cơm."
+    "story_vi": "Cỏ vừa cắt, kẹo bạc hà, trận bóng trước giờ cơm.",
+    "smell_words": [
+      "cut grass",
+      "cold air"
+    ]
   },
   {
     "id": "P-038",
@@ -1100,7 +1248,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Phòng tắm lạ, thành phố mới, bắt đầu lại."
+    "story_vi": "Phòng tắm lạ, thành phố mới, bắt đầu lại.",
+    "smell_words": [
+      "clean laundry",
+      "cold air"
+    ]
   },
   {
     "id": "P-039",
@@ -1130,7 +1282,11 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Em bé đã ngủ. Cả căn phòng cũng dịu xuống."
+    "story_vi": "Em bé đã ngủ. Cả căn phòng cũng dịu xuống.",
+    "smell_words": [
+      "your skin but better",
+      "warm blanket"
+    ]
   },
   {
     "id": "P-040",
@@ -1160,6 +1316,10 @@
     "base_notes": [],
     "sold_out": false,
     "details_pending": true,
-    "story_vi": "Da còn mặn, bắp nướng bơ, cát theo về trong xe."
+    "story_vi": "Da còn mặn, bắp nướng bơ, cát theo về trong xe.",
+    "smell_words": [
+      "sea",
+      "warm blanket"
+    ]
   }
 ]
