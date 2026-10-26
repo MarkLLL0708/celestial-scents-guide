@@ -10,8 +10,29 @@ import type { TuviChart, TuviInput, TuviPalace } from "@/lib/tuvi/types";
 import { composeHooks, composeReading, TOPICS, tuviElements, type TopicKey } from "@/lib/tuvi/reading";
 import { composeConsult } from "@/lib/tuvi/consult";
 import { BRANCH_VI, BRIGHT_VI, BUREAU_VI, LINES, MUTAGEN_VI, PALACE, STAR_VI, STEM_VI } from "@/lib/tuvi/blocks";
-import { rankForBalance } from "@/lib/reading/balance";
+import { rankForBalance, variedRitual } from "@/lib/reading/balance";
 import { lipLine, lipName, pickLip } from "@/lib/lips";
+import { recommendLip, recommendPerfume, type Recommendation } from "@/lib/tuvi/recommendations";
+
+function RecCard({ rec, link }: { rec: Recommendation; link: React.ReactNode }) {
+  const { t } = useLanguage();
+  return (
+    <div className="rec-card">
+      <p className="rec-name">{link}</p>
+      <dl className="rec-facts">
+        <div><dt className="label">{t.recVerified}</dt><dd>{rec.evidence} {rec.tradition}</dd></div>
+        <div><dt className="label">{t.recStarNotes}</dt><dd>{rec.correspondence}</dd></div>
+        <div><dt className="label">{t.recRitual}</dt><dd>{rec.ritual}</dd></div>
+      </dl>
+      <details className="rec-more">
+        <summary>{t.recWhy}</summary>
+        {rec.tied && <p className="muted">{t.recTie}</p>}
+        <ul>{rec.alternatives.map((a) => <li key={a.name}><strong>{a.name}</strong> — {a.why}</li>)}</ul>
+        <p><span className="label">{t.recMethod}</span> {rec.method}</p>
+      </details>
+    </div>
+  );
+}
 
 export const TUVI_KEY = "natal-notes:tuvi";
 const KEY = TUVI_KEY;
@@ -98,6 +119,8 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
   const elements = useMemo(() => tuviElements(chart), [chart]);
   const picks = useMemo(() => rankForBalance(perfumes, elements).slice(0, 3), [perfumes, elements]);
   const lip = useMemo(() => pickLip(elements, chart.pillars + topic), [elements, chart.pillars, topic]);
+  const perfumeRec = useMemo(() => recommendPerfume(chart, perfumes, lang, variedRitual(chart.pillars + topic, lang).action), [chart, perfumes, lang, topic]);
+  const lipRec = useMemo(() => recommendLip(chart, lang), [chart, lang]);
   const [answer, setAnswer] = useState<"yes" | "no" | null>(null);
   const activeTopic = TOPICS.find((x) => x.key === topic) ?? TOPICS[0];
   const activePalace = activeTopic.palace;
@@ -201,6 +224,7 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
         <p className="muted">{t.tuviBalanceLine}</p>
         <div className="archive-categories">
         <section className="archive-category"><h3>{t.tuviPerfumes}</h3>
+        {perfumeRec ? <RecCard rec={perfumeRec} link={<Link to="/shop/$id" params={{ id: perfumeRec.id }}>{perfumeRec.name}</Link>} /> : (
         <ul className="tuvi-picks">
           {picks.map((pf) => (
             <li key={pf.id}>
@@ -208,11 +232,12 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
                <span className="muted"> — {[...pf.top_notes, ...pf.heart_notes].slice(0, 3).map((note) => t[note as keyof typeof t] ?? note).join(", ")}</span>
             </li>
           ))}
-        </ul>
+        </ul>)}
         <Button asChild variant="outline"><Link to="/shop">{t.fragranceCta}</Link></Button></section>
         <section className="archive-category"><h3>{t.tuviLip}</h3>
+        {lipRec ? <RecCard rec={lipRec} link={<strong>{lipRec.name}</strong>} /> : <>
         <p><strong>{lipName(lip)}</strong></p>
-        <p>{lipLine(lang, elements, lip)}</p>
+        <p>{lipLine(lang, elements, lip)}</p></>}
         <Button asChild variant="outline"><Link to="/shop" hash="lip-colour">{t.lipCta}</Link></Button></section>
         </div>
         <Button asChild><Link to="/ask">{t.askCta}</Link></Button>
