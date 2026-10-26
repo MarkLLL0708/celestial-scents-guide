@@ -21,6 +21,8 @@ export interface TuviChart {
   solar: { date: string; time: string; offset: number; hourIndex: number };
   birthYear: number;
   lunarDate: string;
+  /** Numeric lunar date for display; lunarDate is the engine's Chinese string and must not be shown. */
+  lunar?: { year: number; month: number; day: number; leap: boolean };
   pillars: string;
   bureau: string;
   soul: string;
