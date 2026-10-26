@@ -28,7 +28,7 @@ describe("chart-driven recommendations", () => {
       const p = recommendPerfume(sample, shelf, lang, "Apply lightly to one wrist.")!, l = recommendLip(sample, lang)!;
       expect(p.correspondence).toMatch(/Star Notes/);
       for (const r of [p, l]) {
-        const words = [r.name, r.evidence, r.tradition, r.correspondence, r.ritual].join(" ").split(/\s+/).length;
+        const words = [r.name, r.evidence, r.tradition, r.objective, r.correspondence, r.ritual].join(" ").split(/\s+/).length;
         expect(words).toBeLessThanOrEqual(120);
       }
     }

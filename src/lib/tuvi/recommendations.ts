@@ -11,7 +11,6 @@ import { LIP_PRODUCTS, type LipProduct } from "@/lib/lips";
 import { BUREAU_VI } from "./blocks";
 import { SMELL_VI } from "@/lib/reading/fallback";
 import { bureauLabel, ganZhiLabel, mutagenLabel, starLabel } from "./labels";
-import { MAJOR_ARCHETYPE } from "./star-meanings";
 
 type Lang = "en" | "vi";
 export type Wx = "kim" | "moc" | "thuy" | "hoa" | "tho";
@@ -150,10 +149,9 @@ export interface Recommendation {
 
 function evidence(f: ChartFacts, l: Lang) {
   const stars = f.lifeStars.map((s) => `${starLabel(s.name, l)}${s.mutagen ? ` ${mutagenLabel(s.mutagen, l)}` : ""}`).join(", ");
-  const arche = f.lifeStars.map((s) => MAJOR_ARCHETYPE[s.name]?.[l === "en" ? 0 : 1]).filter(Boolean).join("; ");
   return l === "en"
-    ? `Year pillar ${f.napAm.pillarEn}: Na Yin ${f.napAm.en} (${W(f.napAm.element, l)}). ${bureauLabel(f.bureau.han, l)} (${W(f.bureau.element, l)}).${stars ? ` Life palace: ${stars}${arche ? ` (${arche})` : ""}; these shape the reading above but do not change the score.` : ""}`
-    : `Năm ${f.napAm.pillarVi}: Bản Mệnh ${f.napAm.vi} (${W(f.napAm.element, l)}). ${f.bureau.vi} (${W(f.bureau.element, l)}).${stars ? ` Cung Mệnh: ${stars}${arche ? ` (${arche})` : ""}; phần này dùng cho bài luận ở trên, không tính vào điểm.` : ""}`;
+    ? `Year pillar ${f.napAm.pillarEn}: Na Yin ${f.napAm.en} (${W(f.napAm.element, l)}). ${bureauLabel(f.bureau.han, l)} (${W(f.bureau.element, l)}).${stars ? ` Life palace: ${stars} (used in the reading, not in the score).` : ""}`
+    : `Năm ${f.napAm.pillarVi}: Bản Mệnh ${f.napAm.vi} (${W(f.napAm.element, l)}). ${f.bureau.vi} (${W(f.bureau.element, l)}).${stars ? ` Cung Mệnh: ${stars} (dùng cho bài luận, không tính điểm).` : ""}`;
 }
 const smellWord = (w: string, l: Lang) => (l === "vi" ? SMELL_VI[w] ?? w : w);
 const tieNote = (r: Ranked<unknown>, top: number, l: Lang) => (r.score === top ? (l === "en" ? ", an equal score" : ", ngang điểm") : "");
