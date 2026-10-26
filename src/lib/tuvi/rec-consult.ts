@@ -117,7 +117,7 @@ export const FINISH_FEEL: Record<string, { en: string; vi: string; label: { en: 
 };
 
 export const INTENT: Record<Wx, { en: string; vi: string }> = {
-  moc: { en: "patience and steady focus", vi: "kiên nhẫn và tập trung bền bỉ" },
+  moc: { en: "patience and steady focus", vi: "sự kiên nhẫn và tập trung bền bỉ" },
   hoa: { en: "warmth and openness", vi: "sự ấm áp và cởi mở" },
   tho: { en: "calm and steadiness", vi: "sự bình tĩnh và vững vàng" },
   kim: { en: "clarity and clean decisions", vi: "sự rõ ràng và dứt khoát" },
