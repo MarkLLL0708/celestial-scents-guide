@@ -12,24 +12,31 @@ import { composeConsult } from "@/lib/tuvi/consult";
 import { branchLabel, brightLabel, bureauLabel, lunarLabel, mutagenLabel, noMajorLabel, palaceLabel, pillarsLabel, starLabel, stemLabel } from "@/lib/tuvi/labels";
 import { rankForBalance, variedRitual } from "@/lib/reading/balance";
 import { lipLine, lipName, pickLip } from "@/lib/lips";
+import { Bottle } from "@/components/scent/artwork";
+import { LipArtwork } from "@/components/scent/lip-archive";
 import { recommendLip, recommendPerfume, type Recommendation } from "@/lib/tuvi/recommendations";
 
-function RecCard({ rec, link }: { rec: Recommendation; link: (x: { id: string; name: string }) => ReactNode }) {
+function RecCard({ rec, link, art }: { rec: Recommendation; link: (x: { id: string; name: string }) => ReactNode; art: ReactNode }) {
   const { t } = useLanguage();
+  const c = rec.consult;
   return (
     <div className="rec-card">
-      <p className="rec-name" data-proper>{rec.ties.map((x, i) => <span key={x.id}>{i > 0 && " · "}{link(x)}</span>)}</p>
+      <div className="rec-head">
+        <div className="rec-art">{art}</div>
+        <div>
+          <p className="rec-name" data-proper>{rec.ties.map((x, i) => <span key={x.id}>{i > 0 && " · "}{link(x)}</span>)}</p>
+          <p className="rec-desc muted">{c.descriptors.join(" · ")}</p>
+        </div>
+      </div>
       <dl className="rec-facts">
-        <div><dt className="label">{t.recVerified}</dt><dd>{rec.evidence}</dd></div>
-        <div><dt className="label">{t.recTradition}</dt><dd>{rec.tradition}</dd></div>
-        <div><dt className="label">{t.recStarNotes}</dt><dd>{rec.objective} {rec.correspondence}</dd></div>
-        <div><dt className="label">{t.recRitual}</dt><dd>{rec.ritual}</dd></div>
+        <div><dt className="label">{t.recReveals}</dt><dd>{c.reveals}</dd></div>
+        <div><dt className="label">{rec.kind === "lip" ? t.recWhyLip : t.recWhyScent}</dt><dd>{c.why}</dd></div>
+        <div><dt className="label">{t.recYourRitual}</dt><dd>{c.ritual}</dd></div>
       </dl>
       <details className="rec-more">
-        <summary>{t.recWhy}</summary>
+        <summary>{t.recExplore}</summary>
         {rec.tied && <p className="muted">{t.recTie}</p>}
-        <ul>{rec.alternatives.map((a) => <li key={a.name}><strong>{a.name}</strong> — {a.why}</li>)}</ul>
-        <p><span className="label">{t.recMethod}</span> {rec.method}</p>
+        {c.reasoning.map((r) => <p key={r}>{r}</p>)}
       </details>
     </div>
   );
@@ -225,7 +232,7 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
         <p className="muted">{t.tuviBalanceLine}</p>
         <div className="archive-categories">
         <section className="archive-category"><h3>{t.tuviPerfumes}</h3>
-        {perfumeRec ? <RecCard rec={perfumeRec} link={(x) => <Link to="/shop/$id" params={{ id: x.id }}>{x.name}</Link>} /> : (
+        {perfumeRec ? <RecCard rec={perfumeRec} art={<Bottle family={perfumes.find((x) => x.id === perfumeRec.id)?.scent_family ?? ""} name={perfumeRec.name} />} link={(x) => <Link to="/shop/$id" params={{ id: x.id }}>{x.name}</Link>} /> : (
         <ul className="tuvi-picks">
           {picks.map((pf) => (
             <li key={pf.id}>
@@ -236,7 +243,7 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
         </ul>)}
         <Button asChild variant="outline"><Link to="/shop">{t.fragranceCta}</Link></Button></section>
         <section className="archive-category"><h3>{t.tuviLip}</h3>
-        {lipRec ? <RecCard rec={lipRec} link={(x) => <strong>{x.name}</strong>} /> : <>
+        {lipRec ? <RecCard rec={lipRec} art={<LipArtwork />} link={(x) => <strong>{x.name}</strong>} /> : <>
         <p><strong>{lipName(lip)}</strong></p>
         <p>{lipLine(lang, elements, lip)}</p></>}
         <Button asChild variant="outline"><Link to="/shop" hash="lip-colour">{t.lipCta}</Link></Button></section>
