@@ -5,6 +5,8 @@ export interface TuviInput {
   time: string; // HH:mm Vietnam clock time
   province: string;
   lon: number;
+  /** IANA time zone for births outside Vietnam; absent = Vietnam clock (UTC+7). */
+  tz?: string;
 }
 export interface TuviStar { name: string; brightness: string; mutagen: string }
 export interface TuviPalace {
