@@ -43,7 +43,7 @@ const SECTION: Partial<Record<TopicKey, keyof Omit<StarText, "tone">>> = {
 
 const isBright = (b: string) => ["庙", "旺", "得"].includes(b);
 const isDim = (b: string) => ["不", "陷"].includes(b);
-const starName = (s: TuviStar, l: Lang) => (l === "vi" ? STAR_VI[s.name] : MINOR_EN[s.name]) ?? s.name;
+const starName = (s: TuviStar, l: Lang) => (l === "vi" ? STAR_VI[s.name] : MINOR_EN[s.name]) ?? "";
 const dom = (p: TuviPalace, l: Lang) => DOMAIN[p.name][l === "en" ? 0 : 1];
 const cap = (s: string) => s.replace(/(^|[.!?]\s+)(\p{Ll})/gu, (_, a: string, b: string) => a + b.toUpperCase());
 

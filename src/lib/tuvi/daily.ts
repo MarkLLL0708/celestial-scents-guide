@@ -1,6 +1,6 @@
 /** Pure Tử Vi composers for Today and Ask. Keyed blocks only, no AI, no randomness. */
 import { chartBalance, variedRitual, type ElementCounts } from "@/lib/reading/balance";
-import { BRANCH_VI, PALACE, STARS, STAR_VI, STEM_VI, type Bucket } from "./blocks";
+import { BRANCH_VI, PALACE, STARS, STEM_VI, type Bucket } from "./blocks";
 import { palaceOf, rulers, TOPICS, type TopicKey } from "./reading";
 import type { TuviChart, TuviPalace } from "./types";
 import { ganZhiLabel, palaceDomain, palaceLabel, starLabel } from "./labels";
