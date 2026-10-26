@@ -92,7 +92,7 @@ export function hookLines(f: HookFacts, l: Lang): HookLines {
       contradiction: f.menh && f.phu
         ? `Your Life palace says ${SELF_EN[f.menh] ?? ""} (${starLabel(f.menh, l)}), yet your Spouse palace points to ${MATE_EN[f.phu] ?? ""} (${starLabel(f.phu, l)}).`
         : "Your Life and Spouse palaces follow circumstance: whoever arrives at the right time stays.",
-      year: `${f.year} (${gz}) falls on your ${yp} palace: ${yd} is where this year runs hottest.`,
+      year: `${f.year} (${gz}) falls on your ${yp} palace, so this year runs hottest around ${yd}.`,
     };
   }
   return {
