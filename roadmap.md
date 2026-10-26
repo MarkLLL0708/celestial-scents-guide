@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Reposition all customer-facing copy: chart discovery → available deeper interpretation → scent and shade
+- [ ] Verify bilingual chart-to-products journey, mobile/desktop layouts, tests and protected-file diffs
+- [ ] Subscription upgrade: verify availability; do not invent unavailable payments or traditions
+
 - [x] Manually compare 14 Ask backup questions in English/Vietnamese and report examples and issues
 - [x] Fix Ask backup issues: ritual text matches button, same perfume in answer and card, question-specific chart lines, first-date scent intent, paragraph spacing
 - [x] Repair all 24 generated ritual destinations; verify bilingual pages and Ask navigation
