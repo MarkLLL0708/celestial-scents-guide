@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/provider";
@@ -14,7 +14,7 @@ import { rankForBalance, variedRitual } from "@/lib/reading/balance";
 import { lipLine, lipName, pickLip } from "@/lib/lips";
 import { recommendLip, recommendPerfume, type Recommendation } from "@/lib/tuvi/recommendations";
 
-function RecCard({ rec, link }: { rec: Recommendation; link: React.ReactNode }) {
+function RecCard({ rec, link }: { rec: Recommendation; link: ReactNode }) {
   const { t } = useLanguage();
   return (
     <div className="rec-card">

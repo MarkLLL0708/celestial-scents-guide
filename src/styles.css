@@ -3175,3 +3175,10 @@ h3 {
   .archive-categories { gap: 32px; grid-template-columns: 1fr; }
   .lip-archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.rec-card { display: grid; gap: 12px; min-width: 0; width: 100%; }
+.rec-name { font-size: 1.125rem; }
+.rec-facts { display: grid; gap: 10px; margin: 0; }
+.rec-facts dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.rec-more { border-top: 1px solid var(--border); padding-top: 10px; overflow-wrap: anywhere; }
+.rec-more summary { cursor: pointer; }
+.rec-more ul { display: grid; gap: 8px; padding-left: 18px; margin: 10px 0; }
