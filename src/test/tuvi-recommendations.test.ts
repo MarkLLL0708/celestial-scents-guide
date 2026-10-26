@@ -33,4 +33,13 @@ describe("chart-driven recommendations", () => {
       }
     }
   });
+  it("customer consultation shows no scores or formulas and says when a link is indirect", () => {
+    const male = buildChart({ name: "N", gender: "male", date: "1990-01-05", time: "23:05", province: "ha-noi", lon: 105.85 });
+    for (const lang of ["en", "vi"] as const) {
+      const l = recommendLip(male, lang)!, c = l.consult;
+      const text = [c.reveals, c.why, c.ritual, ...c.descriptors].join(" ");
+      expect(text).not.toMatch(/[+\u2212×]\s?\d|\d\s?vs|Total|Tổng/);
+      expect(c.why).toMatch(lang === "en" ? /doesn't directly represent Wood/ : /không mang trực tiếp hành Mộc/);
+    }
+  });
 });

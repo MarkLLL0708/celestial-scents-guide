@@ -28,7 +28,7 @@ function allText(c: (typeof charts)[number], lang: "en" | "vi") {
   }
   const today = composeToday(c, "2026-10-26", lang, elements); out.push(today.ganZhi, today.palace, today.stars, ...today.lines);
   out.push(...composeAsk(c, lang === "en" ? "what about my love life" : "tình cảm của tôi thế nào", lang, 2026, elements, null, "").paragraphs);
-  for (const r of [recommendPerfume(c, perfumes, lang, "r")!, recommendLip(c, lang)!]) out.push(r.evidence, r.tradition, r.objective, r.correspondence, r.method, ...r.alternatives.map((a) => a.why));
+  for (const r of [recommendPerfume(c, perfumes, lang, "r")!, recommendLip(c, lang)!]) out.push(r.evidence, r.tradition, r.objective, r.correspondence, r.method, ...r.alternatives.map((a) => a.why), ...r.consult.descriptors, r.consult.reveals, r.consult.why, r.consult.ritual, ...r.consult.reasoning);
   return out.join("\n");
 }
 
