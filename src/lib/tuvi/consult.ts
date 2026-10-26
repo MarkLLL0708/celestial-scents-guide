@@ -84,11 +84,19 @@ function modifiers(c: TuviChart, p: TuviPalace, l: Lang, keys: string[], gloss: 
   if (second && secondText) { keys.push(`PAIR_${second.name}`); out.push(secondText.tone); }
   const lucky = p.minor.filter((s) => LUCKY.includes(s.name));
   const sha = p.minor.filter((s) => SHA.includes(s.name));
+  let luckySaid = 0;
+  let shaSaid = 0;
   for (const s of [...lucky, ...sha]) {
     const m = MINOR_MEANING[s.name];
     if (!m) continue;
     keys.push(`MINOR_${s.name}`);
-    out.push(en ? m.lineEn : m.lineVi);
+    const isSha = SHA.includes(s.name);
+    // Vietnamese: link helper and malefic stars into one explanation instead of stacking separate sentences.
+    const lead = isSha
+      ? (shaSaid ? "Bên cạnh đó, " : luckySaid ? "Ngược lại, " : "")
+      : (luckySaid ? "Thêm vào đó, " : "");
+    if (isSha) shaSaid++; else luckySaid++;
+    out.push(en ? m.lineEn : `${lead}${m.lineVi}`);
     gloss.set(starName(s, l), en ? m.en : m.vi);
   }
   if (lucky.length) keys.push("LUCKY");

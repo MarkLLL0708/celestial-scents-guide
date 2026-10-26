@@ -83,10 +83,10 @@ export function composeToday(c: TuviChart, date: string, lang: Lang, elements: E
   const lines =
     lang === "vi"
       ? [
-          `Hôm nay là ngày ${day.label}. Chi ngày rơi vào cung ${palaceName(p, lang)} của mình, nên chuyện ${domainOf(p, lang)} sẽ là chuyện nổi lên trước.`,
-          s.names ? `Cung này có ${s.names}${s.borrowed ? " (cung trống, mượn sao cung đối)" : ""}. ${s.core}.` : "Cung này trống chính tinh, ai đến đúng lúc thì việc chạy theo người đó.",
-          `Lời khuyên cho hôm nay: ${adviceOf(p, lang)}`,
-          weak ? `Lá số mình thiếu ${elementWord(weak, lang)}, nên hôm nay dùng mùi hương và màu son bù phần đó.` : "Ngũ hành lá số khá cân, hôm nay chỉ cần giữ nhịp.",
+          `Hôm nay là ngày ${day.label}. Chi ngày rơi vào cung ${palaceName(p, lang)} của bạn, nên chuyện ${domainOf(p, lang)} dễ nổi lên trước tiên.`,
+          s.names ? `Cung này có ${s.names}${s.borrowed ? " (cung trống, mượn sao cung đối)" : ""}. ${s.core}.` : "Cung này không có chính tinh, nên hôm nay việc hay xoay theo người xuất hiện đúng lúc.",
+          `Việc nên làm hôm nay: ${adviceOf(p, lang)}`,
+          weak ? `Lá số của bạn hơi thiếu hành ${elementWord(weak, lang)}, nên hôm nay chọn mùi hương và màu son bù vào phần đó.` : "Ngũ hành trong lá số khá cân, hôm nay chỉ cần giữ nhịp như thường.",
         ]
       : [
           `Today is a ${day.label} day. Its branch lands on your ${palaceName(p, lang)} palace, so ${domainOf(p, lang)} is what comes up first.`,
@@ -122,14 +122,14 @@ export function composeAsk(c: TuviChart, question: string, lang: Lang, year: num
   const sensitive = SENSITIVE.test(question);
   const vi = lang === "vi";
   const opening = vi
-    ? `${sensitive ? "Chuyện này cần người có chuyên môn, lá số không thay được bác sĩ hay luật sư. Nhưng nhìn cách mình xử lý thì: " : "Nói thẳng: "}câu này nằm ở cung ${palaceName(p, lang)}. ${s.names ? `Ở đó có ${s.names}${s.borrowed ? ", cung trống nên mượn sao cung đối" : ""}. ${s.core}.` : "Cung này trống chính tinh, nên kết quả phụ thuộc người đi cùng mình."}`
+    ? `${sensitive ? "Chuyện này nên hỏi người có chuyên môn, lá số không thay được bác sĩ hay luật sư. Còn xét về cách bạn xoay xở thì: " : "Nói thẳng nhé: "}câu này nằm ở cung ${palaceName(p, lang)}. ${s.names ? `Ở đó có ${s.names}${s.borrowed ? ", cung trống nên mượn sao cung đối" : ""}. ${s.core}.` : "Cung này không có chính tinh, nên kết quả phụ thuộc nhiều vào người đi cùng bạn."}`
     : `${sensitive ? "That one needs a professional, a chart can't replace a doctor or a lawyer. But on how you handle it: " : "Straight answer: "}this sits in your ${palaceName(p, lang)} palace. ${s.names ? `It holds ${s.names}${s.borrowed ? ", borrowed from the opposite palace because it's empty" : ""}. ${s.core}.` : "It has no major star, so the outcome depends on who you bring along."}`;
   const yearLine = vi
-    ? `Năm ${year} tiểu hạn đi qua cung ${palaceName(yp, lang)}, nên chuyện ${domainOf(yp, lang)} động trước. Việc nên làm: ${adviceOf(p, lang)}`
+    ? `Năm ${year}, tiểu hạn đi qua cung ${palaceName(yp, lang)}, nên chuyện ${domainOf(yp, lang)} thường chuyển động trước. Việc nên làm: ${adviceOf(p, lang)}`
     : `In ${year} the year passes through your ${palaceName(yp, lang)} palace, so ${domainOf(yp, lang)} is where things move first. What to do: ${adviceOf(p, lang)}`;
   const scent = perfume
     ? vi
-      ? `${weak ? `Lá số mình thiếu ${elementWord(weak, lang)}. ` : ""}${perfume.name} có mùi ${perfume.smells.slice(0, 3).map((w) => SMELL_VI[w] ?? w).join(", ")}, ${perfume.matched ? "chính là phần đang hụt" : "là chai gần nhất với phần đang hụt mà kệ đang có"}. ${pair}`
+      ? `${weak ? `Lá số của bạn hơi thiếu hành ${elementWord(weak, lang)}. ` : ""}${perfume.name} có mùi ${perfume.smells.slice(0, 3).map((w) => SMELL_VI[w] ?? w).join(", ")}, ${perfume.matched ? "đúng phần bạn đang thiếu" : "là chai gần nhất với phần đang thiếu trong số đang có"}. ${pair}`
       : `${weak ? `Your chart runs short on ${elementWord(weak, lang)}. ` : ""}${perfume.name} smells of ${perfume.smells.slice(0, 3).join(", ")}, ${perfume.matched ? "which is exactly the missing piece" : "the closest thing to the missing piece on the shelf right now"}. ${pair}`
     : pair;
   const ritual = variedRitual(`${question}${c.pillars}`, lang, 0, weak);
