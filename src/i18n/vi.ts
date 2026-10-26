@@ -864,7 +864,7 @@ export const vi: Dictionary = {
   recRitual: "Cách dùng",
   recWhy: "Vì sao chọn món này",
   recMethod: "Cách tính điểm",
-  recTie: "Ngang điểm với sản phẩm khác; hiển thị theo thứ tự mã sản phẩm.",
+  recTie: "Các món này ngang điểm cao nhất nên được xếp ngang nhau.",
   tuviViOnly: "Bài luận Tử Vi hiện viết bằng tiếng Việt.",
   tuviBody: "Thân",
   tuviEdit: "Sửa ngày giờ sinh",

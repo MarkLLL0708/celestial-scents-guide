@@ -862,7 +862,7 @@ export const en = {
   recRitual: "How to wear it",
   recWhy: "Why this, not the others",
   recMethod: "Scoring",
-  recTie: "True tie with another product; shown by product code order.",
+  recTie: "These products share the top score and are shown as equals.",
   tuviViOnly: "Tử Vi readings are written in Vietnamese for now.",
   tuviBody: "Body",
   tuviEdit: "Change birth details",
