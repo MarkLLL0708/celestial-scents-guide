@@ -8,7 +8,10 @@
 import type { Perfume } from "@/data/types";
 import type { TuviChart } from "./types";
 import { LIP_PRODUCTS, type LipProduct } from "@/lib/lips";
-import { BUREAU_VI, MUTAGEN_VI, STAR_VI } from "./blocks";
+import { BUREAU_VI } from "./blocks";
+import { SMELL_VI } from "@/lib/reading/fallback";
+import { bureauLabel, ganZhiLabel, mutagenLabel, starLabel } from "./labels";
+import { MAJOR_ARCHETYPE } from "./star-meanings";
 
 type Lang = "en" | "vi";
 export type Wx = "kim" | "moc" | "thuy" | "hoa" | "tho";
@@ -30,12 +33,13 @@ const NAYIN_VI = ["Hải Trung Kim", "Lư Trung Hỏa", "Đại Lâm Mộc", "L�
 const STEM_VI = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
 const BRANCH_VI = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
 
+const NAYIN_EN = ["Gold in the Sea", "Fire in the Furnace", "Great Forest Wood", "Roadside Earth", "Sword-edge Metal", "Mountain-top Fire", "Stream Water", "City-wall Earth", "White Wax Metal", "Willow Wood", "Spring Water", "Rooftop Earth", "Thunderbolt Fire", "Pine and Cypress Wood", "Long-flowing Water", "Sand Metal", "Fire below the Mountain", "Flatland Wood", "Wall Earth", "Gold Foil Metal", "Lamp Fire", "Heavenly River Water", "Great Post-road Earth", "Hairpin Metal", "Mulberry Wood", "Great Stream Water", "Sand Earth", "Heavenly Fire", "Pomegranate Wood", "Great Sea Water"];
 export function napAm(yearPillar: string) {
   const s = STEMS.indexOf(yearPillar[0]), b = BRANCHES.indexOf(yearPillar[1]);
   if (s < 0 || b < 0) return null;
   let i = 0; while (i % 10 !== s || i % 12 !== b) i++;
   const k = i >> 1;
-  return { pillarVi: `${STEM_VI[s]} ${BRANCH_VI[b]}`, han: NAYIN[k], vi: NAYIN_VI[k], element: HAN[NAYIN[k].slice(-1)] };
+  return { pillarVi: `${STEM_VI[s]} ${BRANCH_VI[b]}`, pillarEn: ganZhiLabel(yearPillar, "en"), han: NAYIN[k], vi: NAYIN_VI[k], en: NAYIN_EN[k], element: HAN[NAYIN[k].slice(-1)] };
 }
 
 /** Star Notes correspondence: catalogue smell words to elements. Unlisted words are neutral. */
@@ -46,7 +50,7 @@ export const SMELL_WX: Record<string, Wx> = {
   "orange peel": "hoa", "spicy kitchen": "hoa", smoke: "hoa",
   "warm bread": "tho", "old library": "tho", bitter: "tho", "warm blanket": "tho",
 };
-/** Star Notes correspondence: traditional colour families (red/pink Fire, brown/nude Earth, deep berry Water) and finishes. */
+/** Star Notes classification of each shade into the traditional five colours (green Wood, red Fire, yellow-brown Earth, white Metal, dark Water), plus our own finish-to-element convention. */
 export const LIP_WX: Record<string, { colour: Wx[]; finish: Wx | null }> = {
   "dior-rouge-999": { colour: ["hoa"], finish: "tho" }, "dior-rouge-720": { colour: ["tho", "hoa"], finish: null }, "dior-rouge-100": { colour: ["tho"], finish: "tho" },
   "dior-glow-001": { colour: ["hoa"], finish: "thuy" }, "dior-glow-004": { colour: ["hoa"], finish: "thuy" }, "dior-maximizer-001": { colour: ["hoa"], finish: "thuy" },
@@ -71,9 +75,9 @@ export interface ChartFacts {
   napAm: NonNullable<ReturnType<typeof napAm>>;
   bureau: { han: string; vi: string; element: Wx };
   relation: "same" | "menh-sinh-cuc" | "cuc-sinh-menh" | "menh-khac-cuc" | "cuc-khac-menh";
-  lifeStars: string[]; // Hán-Việt, with transformations
-  perfumeTarget: Wx;
-  lipTarget: Wx;
+  lifeStars: { name: string; mutagen: string }[];
+  /** One symbolic objective for both scent and shade, so the two cards never argue. */
+  target: Wx;
 }
 export function chartFacts(chart: TuviChart): ChartFacts | null {
   const na = napAm(chart.pillars.split(" ")[0] ?? "");
@@ -81,28 +85,51 @@ export function chartFacts(chart: TuviChart): ChartFacts | null {
   if (!na || !be) return null;
   const m = na.element;
   const relation: ChartFacts["relation"] = m === be ? "same" : GENERATES[m] === be ? "menh-sinh-cuc" : GENERATES[be] === m ? "cuc-sinh-menh" : CONTROLS[m] === be ? "menh-khac-cuc" : "cuc-khac-menh";
-  // Star Notes rule: under a controlling relation, aim scent at the bridging element (A produces X, X produces B); otherwise at Bản Mệnh.
-  const perfumeTarget = relation === "menh-khac-cuc" ? GENERATES[m] : relation === "cuc-khac-menh" ? GENERATES[be] : m;
+  // Star Notes rule: under a controlling relation, aim at the bridging element (A produces X, X produces B); otherwise support Bản Mệnh.
+  const target = relation === "menh-khac-cuc" ? GENERATES[m] : relation === "cuc-khac-menh" ? GENERATES[be] : m;
   const life = chart.palaces.find((p) => p.name === "命宫");
-  const lifeStars = (life ? [...life.major, ...life.minor] : []).filter((s) => STAR_VI[s.name]).slice(0, 4)
-    .map((s) => STAR_VI[s.name] + (s.mutagen ? ` ${MUTAGEN_VI[s.mutagen] ?? ""}`.trimEnd() : ""));
-  return { napAm: na, bureau: { han: chart.bureau, vi: BUREAU_VI[chart.bureau] ?? chart.bureau, element: be }, relation, lifeStars, perfumeTarget, lipTarget: m };
+  const lifeStars = (life ? life.major : []).map((s) => ({ name: s.name, mutagen: s.mutagen }));
+  return { napAm: na, bureau: { han: chart.bureau, vi: BUREAU_VI[chart.bureau] ?? chart.bureau, element: be }, relation, lifeStars, target };
 }
 
 export interface Ranked<T> { item: T; score: number; tied: boolean }
+/** Sorted by score; equal scores stay equal (id order is display order only, never a tie-breaker in the explanation). */
 function rank<T extends { id: string }>(items: T[], score: (x: T) => number): Ranked<T>[] {
   const r = items.map((item) => ({ item, score: score(item) })).sort((a, b) => b.score - a.score || a.item.id.localeCompare(b.item.id));
   return r.map((x) => ({ ...x, tied: r.filter((y) => y.score === x.score).length > 1 }));
 }
 
 const W = (e: Wx, l: Lang) => WX_NAME[e][l];
+/** Traditional reading of the Bản Mệnh–Cục relation (five-element cycles), kept to what the relation itself says. */
 const REL: Record<ChartFacts["relation"], { en: string; vi: string }> = {
-  same: { en: "same element as the Cục", vi: "cùng hành với Cục" },
-  "menh-sinh-cuc": { en: "Mệnh produces Cục", vi: "Mệnh sinh Cục" },
-  "cuc-sinh-menh": { en: "Cục produces Mệnh", vi: "Cục sinh Mệnh" },
-  "menh-khac-cuc": { en: "Mệnh controls Cục", vi: "Mệnh khắc Cục" },
-  "cuc-khac-menh": { en: "Cục controls Mệnh", vi: "Cục khắc Mệnh" },
+  same: { en: "Year element and Bureau are the same element; traditionally read as a consistent structure with no inner clash.", vi: "Bản Mệnh và Cục cùng hành; theo truyền thống là thế đồng khí, không có xung khắc bên trong." },
+  "menh-sinh-cuc": { en: "The year element produces the Bureau; traditionally read as a chart that spends its own energy to feed its structure.", vi: "Mệnh sinh Cục; theo truyền thống là thế mình bỏ sức nuôi Cục, dễ hao." },
+  "cuc-sinh-menh": { en: "The Bureau produces the year element; traditionally read as a supportive structure that feeds the person.", vi: "Cục sinh Mệnh; theo truyền thống là thế được nâng đỡ, Cục nuôi Mệnh." },
+  "menh-khac-cuc": { en: "The year element controls the Bureau; traditionally read as tension between the person and the chart's structure.", vi: "Mệnh khắc Cục; theo truyền thống là thế có giằng co giữa người và Cục." },
+  "cuc-khac-menh": { en: "The Bureau controls the year element; traditionally read as the structure pressing on the person.", vi: "Cục khắc Mệnh; theo truyền thống là thế Cục đè lên Mệnh." },
 };
+function objective(f: ChartFacts, l: Lang) {
+  const t = W(f.target, l), m = W(f.napAm.element, l), c = W(f.bureau.element, l);
+  const bridged = f.relation === "menh-khac-cuc" || f.relation === "cuc-khac-menh";
+  return l === "en"
+    ? bridged ? `Star Notes objective: favour ${t}, the element that sits between ${m} and ${c} in the producing cycle, as a symbolic bridge.` : `Star Notes objective: keep your year element, ${t}, supported.`
+    : bridged ? `Mục tiêu của Star Notes: ưu tiên hành ${t}, hành đứng giữa ${m} và ${c} trong vòng tương sinh, như một cầu nối biểu tượng.` : `Mục tiêu của Star Notes: giữ cho hành ${t} của Bản Mệnh được nâng đỡ.`;
+}
+/** Explains each attribute's contribution under the published weights. */
+function contribution(e: Wx | null | undefined, target: Wx, l: Lang) {
+  if (!e) return l === "en" ? "neutral, 0" : "trung tính, 0";
+  const w = weight(e, target), n = W(e, l), t = W(target, l);
+  if (w === 2) return l === "en" ? `${n}, +2` : `${n}, +2`;
+  if (w === 1) return l === "en" ? `${n} produces ${t}, +1` : `${n} sinh ${t}, +1`;
+  if (w === -2) return l === "en" ? `${n} controls ${t}, −2` : `${n} khắc ${t}, −2`;
+  return l === "en" ? `${n}, 0` : `${n}, 0`;
+}
+function limitation(direct: boolean, score: number, target: Wx, l: Lang) {
+  const t = W(target, l), g = W(generatorOf(target), l);
+  if (score <= 0) return l === "en" ? ` No product in the catalogue supports ${t} under these rules; treat this as the least conflicting option, not a match.` : ` Trong danh mục chưa có món nào hợp ${t} theo quy tắc này; đây chỉ là lựa chọn ít xung nhất, không phải món hợp.`;
+  if (!direct) return l === "en" ? ` Nothing in the catalogue carries ${t} itself; this scores through ${g}, which produces ${t}.` : ` Danh mục chưa có món mang hành ${t} trực tiếp; món này được điểm nhờ hành ${g}, hành sinh ra ${t}.`;
+  return "";
+}
 
 export interface Recommendation {
   kind: "perfume" | "lip";
@@ -110,52 +137,81 @@ export interface Recommendation {
   name: string;
   score: number;
   tied: boolean;
+  /** Every product sharing the top score, shown as equals. */
+  ties: { id: string; name: string }[];
   evidence: string; // verified chart data
   tradition: string; // traditional rule
-  correspondence: string; // Star Notes rule, labelled
+  objective: string; // Star Notes symbolic objective
+  correspondence: string; // Star Notes product attributes, labelled
   ritual: string;
   alternatives: { name: string; score: number; why: string }[];
   method: string;
 }
 
+function evidence(f: ChartFacts, l: Lang) {
+  const stars = f.lifeStars.map((s) => `${starLabel(s.name, l)}${s.mutagen ? ` ${mutagenLabel(s.mutagen, l)}` : ""}`).join(", ");
+  const arche = f.lifeStars.map((s) => MAJOR_ARCHETYPE[s.name]?.[l === "en" ? 0 : 1]).filter(Boolean).join("; ");
+  return l === "en"
+    ? `Year pillar ${f.napAm.pillarEn}: Na Yin ${f.napAm.en} (${W(f.napAm.element, l)}). ${bureauLabel(f.bureau.han, l)} (${W(f.bureau.element, l)}).${stars ? ` Life palace: ${stars}${arche ? ` (${arche})` : ""}; these shape the reading above but do not change the score.` : ""}`
+    : `Năm ${f.napAm.pillarVi}: Bản Mệnh ${f.napAm.vi} (${W(f.napAm.element, l)}). ${f.bureau.vi} (${W(f.bureau.element, l)}).${stars ? ` Cung Mệnh: ${stars}${arche ? ` (${arche})` : ""}; phần này dùng cho bài luận ở trên, không tính vào điểm.` : ""}`;
+}
+const smellWord = (w: string, l: Lang) => (l === "vi" ? SMELL_VI[w] ?? w : w);
+const tieNote = (r: Ranked<unknown>, top: number, l: Lang) => (r.score === top ? (l === "en" ? ", an equal score" : ", ngang điểm") : "");
+
 export function recommendPerfume(chart: TuviChart, perfumes: Perfume[], lang: Lang, ritual: string): Recommendation | null {
   const f = chartFacts(chart); if (!f) return null;
   const pool = perfumes.filter((p) => !p.sold_out && (p.smell_words?.length ?? 0) > 0);
-  const ranked = rank(pool, (p) => scorePerfume(p, f.perfumeTarget).score);
+  const ranked = rank(pool, (p) => scorePerfume(p, f.target).score);
   const top = ranked[0]; if (!top) return null;
   const name = (p: Perfume) => (lang === "vi" && p.name_vi ? p.name_vi : p.name);
-  const tagLine = (p: Perfume) => scorePerfume(p, f.perfumeTarget).tags.map((t) => `${t.w} (${t.e ? W(t.e, lang) : lang === "vi" ? "trung tính" : "neutral"})`).join(", ");
-  const tgt = W(f.perfumeTarget, lang), m = W(f.napAm.element, lang), c = W(f.bureau.element, lang);
-  const bridged = f.relation === "menh-khac-cuc" || f.relation === "cuc-khac-menh";
-  const alternatives = ranked.slice(1, 3).map((r) => ({ name: name(r.item), score: r.score,
-    why: lang === "vi" ? `${tagLine(r.item)}. Điểm ${r.score} so với ${top.score}${r.score === top.score ? ", ngang điểm; xếp sau theo mã sản phẩm" : ""}.` : `${tagLine(r.item)}. Score ${r.score} vs ${top.score}${r.score === top.score ? ", a true tie; ordered by product code" : ""}.` }));
+  const tagLine = (p: Perfume) => scorePerfume(p, f.target).tags.map((t) => `${smellWord(t.w, lang)} (${contribution(t.e, f.target, lang)})`).join("; ");
+  const ties = ranked.filter((r) => r.score === top.score);
+  const direct = scorePerfume(top.item, f.target).tags.some((t) => t.e === f.target);
+  const alternatives = ranked.filter((r) => r.score < top.score).slice(0, 2).map((r) => ({ name: name(r.item), score: r.score,
+    why: lang === "vi" ? `${tagLine(r.item)}. Tổng ${r.score} so với ${top.score}.` : `${tagLine(r.item)}. Total ${r.score} vs ${top.score}.` }));
+  const tgt = W(f.target, lang);
   return {
-    kind: "perfume", id: top.item.id, name: name(top.item), score: top.score, tied: top.tied, alternatives,
-    evidence: lang === "vi" ? `Năm ${f.napAm.pillarVi}, Bản Mệnh ${f.napAm.vi} (${m}); ${f.bureau.vi} (${c}).` : `Year ${f.napAm.pillarVi}, Bản Mệnh ${f.napAm.vi} (${m}); ${f.bureau.vi} (${c}).`,
-    tradition: lang === "vi" ? `Theo ngũ hành: ${REL[f.relation].vi}.` : `By the five-element cycles: ${REL[f.relation].en}.`,
-    correspondence: lang === "vi"
-      ? `Quy ước của Star Notes: ${bridged ? `hành ${tgt} đứng giữa nối ${m} với ${c}` : `ưu tiên hành ${tgt} của Bản Mệnh`}. Mùi ${tagLine(top.item)}. Đây là cách chúng tôi ghép mùi với hành, không phải phép thay đổi vận mệnh.`
-      : `Star Notes convention: ${bridged ? `${tgt} sits between ${m} and ${c} in the producing cycle` : `favour your Bản Mệnh element, ${tgt}`}. Smells: ${tagLine(top.item)}. This is our own scent-to-element pairing, not a way to change fate.`,
+    kind: "perfume", id: top.item.id, name: name(top.item), score: top.score, tied: ties.length > 1,
+    ties: ties.map((r) => ({ id: r.item.id, name: name(r.item) })), alternatives,
+    evidence: evidence(f, lang),
+    tradition: REL[f.relation][lang],
+    objective: objective(f, lang),
+    correspondence: (lang === "vi"
+      ? `Cách ghép mùi với hành của Star Notes: ${tagLine(top.item)}. Tổng ${top.score}.`
+      : `Star Notes scent-to-element pairing: ${tagLine(top.item)}. Total ${top.score}.`) + limitation(direct, top.score, f.target, lang),
     ritual,
-    method: lang === "vi" ? `Mỗi mùi: +2 nếu là ${tgt}, +1 nếu là hành sinh ra ${tgt} (${W(generatorOf(f.perfumeTarget), lang)}), −2 nếu là hành khắc ${tgt} (${W(controllerOf(f.perfumeTarget), lang)}).` : `Each smell: +2 if ${tgt}, +1 if it produces ${tgt} (${W(generatorOf(f.perfumeTarget), lang)}), −2 if it controls ${tgt} (${W(controllerOf(f.perfumeTarget), lang)}).`,
+    method: lang === "vi" ? `Mỗi mùi: +2 nếu là ${tgt}, +1 nếu là hành sinh ra ${tgt} (${W(generatorOf(f.target), lang)}), −2 nếu là hành khắc ${tgt} (${W(controllerOf(f.target), lang)}), còn lại 0. Đây là quy ước biểu tượng, không thay đổi vận mệnh.` : `Each smell: +2 if ${tgt}, +1 if it produces ${tgt} (${W(generatorOf(f.target), lang)}), −2 if it controls ${tgt} (${W(controllerOf(f.target), lang)}), otherwise 0. A symbolic convention, not a way to change fate.`,
   };
 }
 
+const FINISH_VI: Record<string, string> = { velvet: "lì mịn", satin: "satin", matte: "lì", shine: "bóng", glow: "dưỡng ánh" };
 export function recommendLip(chart: TuviChart, lang: Lang, lips: LipProduct[] = LIP_PRODUCTS): Recommendation | null {
   const f = chartFacts(chart); if (!f) return null;
-  const ranked = rank(lips, (l) => scoreLip(l, f.lipTarget).score);
+  const ranked = rank(lips, (l) => scoreLip(l, f.target).score);
   const top = ranked[0]; if (!top) return null;
   const name = (l: LipProduct) => `${l.brand} ${l.line} ${l.shade}`;
-  const tags = (l: LipProduct) => { const m = LIP_WX[l.id]; return m ? `${l.colour[lang]} → ${m.colour.map((e) => W(e, lang)).join("/")}${m.finish ? `; ${l.finish} → ${W(m.finish, lang)}` : ""}` : l.colour[lang]; };
-  const tgt = W(f.lipTarget, lang);
-  const alternatives = ranked.slice(1, 3).map((r) => ({ name: name(r.item), score: r.score,
-    why: lang === "vi" ? `${tags(r.item)}. Điểm ${r.score} so với ${top.score}${r.score === top.score ? ", ngang điểm; xếp sau theo mã sản phẩm" : ""}.` : `${tags(r.item)}. Score ${r.score} vs ${top.score}${r.score === top.score ? ", a true tie; ordered by product code" : ""}.` }));
+  const tags = (l: LipProduct) => {
+    const m = LIP_WX[l.id]; if (!m) return l.colour[lang];
+    const colour = m.colour.map((e, i) => `${contribution(e, f.target, lang)}${i === 0 ? " ×2" : ""}`).join(", ");
+    const fin = lang === "vi" ? FINISH_VI[l.finish] ?? l.finish : l.finish;
+    return `${l.colour[lang]} (${colour}); ${fin} (${contribution(m.finish, f.target, lang)})`;
+  };
+  const ties = ranked.filter((r) => r.score === top.score);
+  const tm = LIP_WX[top.item.id];
+  const direct = !!tm && (tm.colour.includes(f.target) || tm.finish === f.target);
+  const alternatives = ranked.filter((r) => r.score < top.score).slice(0, 2).map((r) => ({ name: name(r.item), score: r.score,
+    why: lang === "vi" ? `${tags(r.item)}. Tổng ${r.score} so với ${top.score}.` : `${tags(r.item)}. Total ${r.score} vs ${top.score}.` }));
+  const tgt = W(f.target, lang);
   return {
-    kind: "lip", id: top.item.id, name: name(top.item), score: top.score, tied: top.tied, alternatives,
-    evidence: lang === "vi" ? `Bản Mệnh ${f.napAm.vi} (${tgt})${f.lifeStars.length ? `; cung Mệnh có ${f.lifeStars.join(", ")}` : ""}.` : `Bản Mệnh ${f.napAm.vi} (${tgt})${f.lifeStars.length ? `; Life palace holds ${f.lifeStars.join(", ")}` : ""}.`,
-    tradition: lang === "vi" ? `Màu theo ngũ hành truyền thống: đỏ, hồng thuộc Hỏa; nâu, vàng đất thuộc Thổ; sẫm thuộc Thủy.` : `Traditional colour correspondences: red and pink are Fire, brown and earth tones Earth, deep shades Water.`,
-    correspondence: lang === "vi" ? `Quy ước của Star Notes: son theo hành Bản Mệnh (${tgt}). ${tags(top.item)}. Đây là gợi ý thẩm mỹ mang tính biểu tượng.` : `Star Notes convention: lip colour follows your Bản Mệnh element (${tgt}). ${tags(top.item)}. A symbolic styling choice.`,
+    kind: "lip", id: top.item.id, name: name(top.item), score: top.score, tied: ties.length > 1,
+    ties: ties.map((r) => ({ id: r.item.id, name: name(r.item) })), alternatives,
+    evidence: evidence(f, lang),
+    tradition: REL[f.relation][lang],
+    objective: objective(f, lang),
+    correspondence: (lang === "vi"
+      ? `Cách xếp màu son vào năm màu truyền thống (xanh Mộc, đỏ Hỏa, vàng nâu Thổ, trắng Kim, sẫm Thủy) và chất son là của Star Notes: ${tags(top.item)}. Tổng ${top.score}.`
+      : `Star Notes classification of the shade into the traditional five colours, and of the finish: ${tags(top.item)}. Total ${top.score}.`) + limitation(direct, top.score, f.target, lang),
     ritual: lang === "vi" ? "Tô một lớp mỏng trước việc cần nói rõ ràng hôm nay." : "Wear one thin layer before the conversation you need to be clear in today.",
-    method: lang === "vi" ? `Màu chính ×2, màu phụ ×1, chất son ×1; mỗi phần +2 nếu là ${tgt}, +1 nếu sinh ra ${tgt}, −2 nếu khắc ${tgt}.` : `Main colour ×2, secondary ×1, finish ×1; each +2 if ${tgt}, +1 if it produces ${tgt}, −2 if it controls ${tgt}.`,
+    method: lang === "vi" ? `Màu chính ×2, màu phụ ×1, chất son ×1; mỗi phần +2 nếu là ${tgt}, +1 nếu sinh ra ${tgt}, −2 nếu khắc ${tgt}. Đây là gợi ý thẩm mỹ mang tính biểu tượng.` : `Main colour ×2, secondary ×1, finish ×1; each +2 if ${tgt}, +1 if it produces ${tgt}, −2 if it controls ${tgt}. A symbolic styling choice.`,
   };
 }
