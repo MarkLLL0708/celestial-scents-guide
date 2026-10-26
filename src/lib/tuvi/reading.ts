@@ -197,6 +197,22 @@ export function composeHooks(c: TuviChart, year: number): Hooks {
   };
 }
 
+/** Localised hook lines for the chart page; same facts as composeHooks, in the selected language. */
+export function composeHookLines(c: TuviChart, year: number, lang: Lang): HookLines {
+  const age = nominalAge(c, year);
+  const sorted = [...c.palaces].sort((a, b) => a.decade[0] - b.decade[0]);
+  const cur = sorted.find((q) => age >= q.decade[0] && age <= q.decade[1]) ?? sorted[0];
+  const menh = rulers(c, palaceOf(c, "命宫")).stars[0];
+  const phu = rulers(c, palaceOf(c, "夫妻")).stars[0];
+  const yp = c.palaces.find((q) => q.branch === BRANCHES[(year - 4) % 12])!;
+  return hookLines({
+    decade: { start: cur.decade[0], end: cur.decade[1], year: c.birthYear + cur.decade[0] - 1, palace: cur.name, past: age >= cur.decade[0] },
+    menh: menh && STARS[menh.name] ? menh.name : undefined, phu: phu && STARS[phu.name] ? phu.name : undefined,
+    menhCoreVi: menh && STARS[menh.name]?.core, phuMateVi: phu && STARS[phu.name]?.mate,
+    year, yearPalace: yp.name,
+  }, lang);
+}
+
 const BUREAU_BUCKET: Record<string, Bucket> = { 水二局: "water", 木三局: "air", 金四局: "air", 土五局: "earth", 火六局: "fire" };
 const STEM_BUCKET: Record<string, Bucket> = { 甲: "air", 乙: "air", 丙: "fire", 丁: "fire", 戊: "earth", 己: "earth", 庚: "air", 辛: "air", 壬: "water", 癸: "water" };
 /** Element weight: bureau ×2, year stem ×1, rulers of Mệnh and its three linked palaces ×1 each. */
