@@ -65,7 +65,7 @@ describe("foreign birthplaces", () => {
     expect(zoneOffsetMinutes("America/New_York", 1995, 7, 1, 12, 0)).toBe(-240);
     expect(zoneOffsetMinutes("America/New_York", 1995, 1, 1, 12, 0)).toBe(-300);
   });
-  it("Sydney noon in January is close to solar noon (Ngọ hour)", () => {
-    expect(trueSolar("2000-01-15", "12:00", 151.21, "Australia/Sydney").hourIndex).toBe(6);
+  it("Sydney noon in January (summer time) falls in Tỵ hour", () => {
+    expect(trueSolar("2000-01-15", "12:00", 151.21, "Australia/Sydney").hourIndex).toBe(5);
   });
 });
