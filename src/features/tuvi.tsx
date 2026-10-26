@@ -41,6 +41,7 @@ export function TuviForm() {
     <div className="page tuvi-page">
       <h1>{t.tuviTitle}</h1>
       <p className="muted">{t.tuviIntro}</p>
+      <p className="small muted">{t.birthHelper}</p>
       <form className="tuvi-form" onSubmit={submit} noValidate>
         <label>{t.tuviName}<input className="tuvi-input" value={f.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" /></label>
         <fieldset className="tuvi-gender">
@@ -98,7 +99,8 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
   const picks = useMemo(() => rankForBalance(perfumes, elements).slice(0, 3), [perfumes, elements]);
   const lip = useMemo(() => pickLip(elements, chart.pillars + topic), [elements, chart.pillars, topic]);
   const [answer, setAnswer] = useState<"yes" | "no" | null>(null);
-  const activePalace = TOPICS.find((x) => x.key === topic)!.palace;
+  const activeTopic = TOPICS.find((x) => x.key === topic) ?? TOPICS[0];
+  const activePalace = activeTopic.palace;
   const pickPalace = (p: TuviPalace) => { const k = TOPICS.find((x) => x.palace === p.name)?.key; if (k) setTopic(k); };
   const p = PROVINCES.find((x) => x.id === chart.input.province);
 
@@ -106,6 +108,7 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
     <div className="wide tuvi-page">
       <header className="tuvi-head">
         <h1>{chart.input.name}</h1>
+        <p className="muted">{t.chartIntro}</p>
         <dl className="tuvi-facts">
           <div><dt>{t.tuviDate}</dt><dd>{chart.input.date} · {chart.input.time} · {p?.name}</dd></div>
           <div><dt>{t.tuviSolar}</dt><dd>{chart.solar.date} {chart.solar.time} ({chart.solar.offset >= 0 ? "+" : ""}{chart.solar.offset}′)</dd></div>
@@ -157,14 +160,14 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
       </section>
 
       <section className="tuvi-reading">
-        <h2 className="sr-only">{t.tuviTopics}</h2>
+        <div className="stack"><h2>{t.tuviTopics}</h2><p className="muted">{t.readingIntro}</p></div>
         <div role="tablist" aria-label={t.tuviTopics} className="tuvi-tabs">
           {TOPICS.map((x) => (
             <button key={x.key} role="tab" type="button" aria-selected={topic === x.key} onClick={() => setTopic(x.key)}>{lang === "en" ? x.en : x.label}</button>
           ))}
         </div>
         <article key={topic} role="tabpanel" lang={lang} className="tuvi-article">
-          <h3>{lang === "en" ? TOPICS.find((x) => x.key === topic)!.en : TOPICS.find((x) => x.key === topic)!.label}</h3>
+          <h3>{lang === "en" ? activeTopic.en : activeTopic.label}</h3>
           <p><strong>{consult.hook}</strong> {consult.body}</p>
           <p><strong>{consult.advHook}</strong> {consult.adv}</p>
           <div className="tuvi-verdict-wrap">
@@ -193,20 +196,26 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
       </section>
 
       <section className="tuvi-balance" aria-labelledby="tuvi-bal-h">
+        <p className="label archive-eyebrow">{t.scentEyebrow}</p>
         <h2 id="tuvi-bal-h">{t.tuviBalance}</h2>
         <p className="muted">{t.tuviBalanceLine}</p>
-        <h3>{t.tuviPerfumes}</h3>
+        <div className="archive-categories">
+        <section className="archive-category"><h3>{t.tuviPerfumes}</h3>
         <ul className="tuvi-picks">
           {picks.map((pf) => (
             <li key={pf.id}>
               <Link to="/shop/$id" params={{ id: pf.id }}>{lang === "vi" && pf.name_vi ? pf.name_vi : pf.name}</Link>
-              <span className="muted"> — {[...pf.top_notes, ...pf.heart_notes].slice(0, 3).join(", ")}</span>
+               <span className="muted"> — {[...pf.top_notes, ...pf.heart_notes].slice(0, 3).map((note) => t[note as keyof typeof t] ?? note).join(", ")}</span>
             </li>
           ))}
         </ul>
-        <h3>{t.tuviLip}</h3>
+        <Button asChild variant="outline"><Link to="/shop">{t.fragranceCta}</Link></Button></section>
+        <section className="archive-category"><h3>{t.tuviLip}</h3>
         <p><strong>{lipName(lip)}</strong></p>
         <p>{lipLine(lang, elements, lip)}</p>
+        <Button asChild variant="outline"><Link to="/shop" hash="lip-colour">{t.lipCta}</Link></Button></section>
+        </div>
+        <Button asChild><Link to="/ask">{t.askCta}</Link></Button>
       </section>
     </div>
   );

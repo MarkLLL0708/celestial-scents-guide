@@ -5,8 +5,8 @@ export const Route = createFileRoute("/")({
   validateSearch: validatePreview,
   head: () =>
     metadata(
-      "lá số tử vi, scent and shade",
-      "Your Tử Vi chart across 12 palaces, balanced with perfume and lip picks for what it lacks.",
+       "Your Birth Chart Holds a Story",
+       "Enter the Star Notes celestial archive. Unveil your Zi Wei Dou Shu chart, explore twelve palaces and discover your personal reading.",
     ),
   component: Page,
 });
