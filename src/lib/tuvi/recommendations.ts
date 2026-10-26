@@ -11,6 +11,7 @@ import { LIP_PRODUCTS, type LipProduct } from "@/lib/lips";
 import { BUREAU_VI } from "./blocks";
 import { SMELL_VI } from "@/lib/reading/fallback";
 import { bureauLabel, ganZhiLabel, mutagenLabel, starLabel } from "./labels";
+import { FINISH_FEEL, INTENT, linkText, reasoningText, revealText, type Consultation } from "./rec-consult";
 
 type Lang = "en" | "vi";
 export type Wx = "kim" | "moc" | "thuy" | "hoa" | "tho";
@@ -22,8 +23,8 @@ export const WX_NAME: Record<Wx, { en: string; vi: string }> = {
 const GENERATES: Record<Wx, Wx> = { moc: "hoa", hoa: "tho", tho: "kim", kim: "thuy", thuy: "moc" };
 /** Traditional controlling cycle. */
 const CONTROLS: Record<Wx, Wx> = { moc: "tho", tho: "thuy", thuy: "hoa", hoa: "kim", kim: "moc" };
-const generatorOf = (e: Wx) => (Object.keys(GENERATES) as Wx[]).find((k) => GENERATES[k] === e)!;
-const controllerOf = (e: Wx) => (Object.keys(CONTROLS) as Wx[]).find((k) => CONTROLS[k] === e)!;
+export const generatorOf = (e: Wx) => (Object.keys(GENERATES) as Wx[]).find((k) => GENERATES[k] === e)!;
+export const controllerOf = (e: Wx) => (Object.keys(CONTROLS) as Wx[]).find((k) => CONTROLS[k] === e)!;
 
 const STEMS = "甲乙丙丁戊己庚辛壬癸";
 const BRANCHES = "子丑寅卯辰巳午未申酉戌亥";
@@ -145,6 +146,8 @@ export interface Recommendation {
   ritual: string;
   alternatives: { name: string; score: number; why: string }[];
   method: string;
+  /** Customer-facing consultation; no scores or formulas. */
+  consult: Consultation;
 }
 
 function evidence(f: ChartFacts, l: Lang) {
@@ -153,6 +156,7 @@ function evidence(f: ChartFacts, l: Lang) {
     ? `Year pillar ${f.napAm.pillarEn}: Na Yin ${f.napAm.en} (${W(f.napAm.element, l)}). ${bureauLabel(f.bureau.han, l)} (${W(f.bureau.element, l)}).${stars ? ` Life palace: ${stars} (used in the reading, not in the score).` : ""}`
     : `Năm ${f.napAm.pillarVi}: Bản Mệnh ${f.napAm.vi} (${W(f.napAm.element, l)}). ${f.bureau.vi} (${W(f.bureau.element, l)}).${stars ? ` Cung Mệnh: ${stars} (dùng cho bài luận, không tính điểm).` : ""}`;
 }
+const alsoClose = (names: string[], l: Lang) => names.length ? [l === "en" ? `Also close for your chart: ${names.join(", ")}.` : `Cũng khá hợp với lá số của bạn: ${names.join(", ")}.`] : [];
 const smellWord = (w: string, l: Lang) => (l === "vi" ? SMELL_VI[w] ?? w : w);
 const tieNote = (r: Ranked<unknown>, top: number, l: Lang) => (r.score === top ? (l === "en" ? ", an equal score" : ", ngang điểm") : "");
 
@@ -168,7 +172,17 @@ export function recommendPerfume(chart: TuviChart, perfumes: Perfume[], lang: La
   const alternatives = ranked.filter((r) => r.score < top.score).slice(0, 2).map((r) => ({ name: name(r.item), score: r.score,
     why: lang === "vi" ? `${tagLine(r.item)}. Tổng ${r.score} so với ${top.score}.` : `${tagLine(r.item)}. Total ${r.score} vs ${top.score}.` }));
   const tgt = W(f.target, lang);
+  const tg = scorePerfume(top.item, f.target).tags;
+  const role = (k: number) => tg.filter((t) => t.e && weight(t.e, f.target) === k).map((t) => smellWord(t.w, lang));
+  const consult: Consultation = {
+    descriptors: (top.item.smell_words ?? []).slice(0, 3).map((w) => smellWord(w, lang)),
+    reveals: revealText(f, lang),
+    why: linkText(name(top.item), role(2).map((w) => lang === "en" ? `${w} note` : `nốt ${w}`), role(1).map((w) => lang === "en" ? `${w} note` : `nốt ${w}`), role(-2).map((w) => lang === "en" ? `${w} note` : `nốt ${w}`), f, lang, { en: "fragrance", vi: "mùi hương" }),
+    ritual: lang === "en" ? `${ritual} Let it be a small reminder of ${INTENT[f.target].en}.` : `${ritual} Để mùi hương nhắc bạn về ${INTENT[f.target].vi}.`,
+    reasoning: [...reasoningText(f, lang, "perfume"), ...alsoClose(alternatives.map((a) => a.name), lang)],
+  };
   return {
+    consult,
     kind: "perfume", id: top.item.id, name: name(top.item), score: top.score, tied: ties.length > 1,
     ties: ties.map((r) => ({ id: r.item.id, name: name(r.item) })), alternatives,
     evidence: evidence(f, lang),
@@ -200,7 +214,21 @@ export function recommendLip(chart: TuviChart, lang: Lang, lips: LipProduct[] = 
   const alternatives = ranked.filter((r) => r.score < top.score).slice(0, 2).map((r) => ({ name: name(r.item), score: r.score,
     why: lang === "vi" ? `${tags(r.item)}. Tổng ${r.score} so với ${top.score}.` : `${tags(r.item)}. Total ${r.score} vs ${top.score}.` }));
   const tgt = W(f.target, lang);
+  const lp = top.item, fin = FINISH_FEEL[lp.finish];
+  const colourRole = (k: number) => (tm?.colour ?? []).some((e) => weight(e, f.target) === k);
+  const finRole = (k: number) => !!tm?.finish && weight(tm.finish, f.target) === k;
+  const colourWord = lang === "en" ? `${lp.colour.en} colour` : `sắc ${lp.colour.vi}`;
+  const finWord = fin ? fin.label[lang] : lp.finish;
+  const pick = (k: number) => [...(colourRole(k) ? [colourWord] : []), ...(finRole(k) ? [finWord] : [])];
+  const consult: Consultation = {
+    descriptors: [lp.colour[lang], fin ? fin.label[lang] : lp.finish, lang === "en" ? `for ${INTENT[f.target].en}` : `cho ${INTENT[f.target].vi}`],
+    reveals: revealText(f, lang),
+    why: `${linkText(name(lp), pick(2), pick(1), pick(-2), f, lang, { en: "lip colour", vi: "màu son" })}${fin ? ` ${fin[lang]}` : ""}`,
+    ritual: lang === "en" ? `Apply a light layer before a meeting or conversation that calls for ${INTENT[f.target].en}. It is a way to express yourself, not a way to change how others act.` : `Thoa một lớp mỏng trước buổi gặp hay cuộc trò chuyện cần ${INTENT[f.target].vi}. Đây là cách thể hiện bản thân, không phải cách thay đổi người khác.`,
+    reasoning: [...reasoningText(f, lang, "lip"), ...alsoClose(alternatives.map((a) => a.name), lang)],
+  };
   return {
+    consult,
     kind: "lip", id: top.item.id, name: name(top.item), score: top.score, tied: ties.length > 1,
     ties: ties.map((r) => ({ id: r.item.id, name: name(r.item) })), alternatives,
     evidence: evidence(f, lang),
