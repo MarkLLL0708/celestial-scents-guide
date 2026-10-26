@@ -23,7 +23,7 @@ import * as api from "@/data/api";
 import { perfumeQuery, productQuery, cartQuery, savedQuery } from "@/data/queries";
 import { ProductCard, Notes, AddButton } from "@/components/scent/product";
 import { LipArchive, LipArtwork } from "@/components/scent/lip-archive";
-import { Bottle, ChartWheel } from "@/components/scent/artwork";
+import { Bottle } from "@/components/scent/artwork";
 import { UnderlineInput, Skeleton, SectionHeader } from "@/components/scent/controls";
 import { ScentDialog } from "@/components/scent/dialog";
 import { StateMessage, ProductSkeletons } from "./shared";
@@ -77,7 +77,6 @@ export function Landing({ state = "" }: { state?: string }) {
               ))}
             </ol>
           </div>
-          <ChartWheel />
         </div>
       </section>
 
