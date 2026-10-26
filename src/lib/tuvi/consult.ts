@@ -70,14 +70,14 @@ function modifiers(c: TuviChart, p: TuviPalace, l: Lang, keys: string[], gloss: 
     keys.push("VCD_BORROW");
     out.push(en
       ? `This palace has no major star of its own, so it borrows ${stars.map((s) => named(s, l)).join(", ") || "the opposite palace"} from across the chart; the effect is real but arrives indirectly, often through other people.`
-      : `Cung này không có chính tinh (vô chính diệu), phải mượn ${stars.map((s) => named(s, l)).join(", ") || "sao cung đối"} chiếu sang, nên ảnh hưởng vẫn có nhưng đến gián tiếp, thường qua người khác.`);
+      : `Cung này không có chính tinh (vô chính diệu) nên phải mượn ${stars.map((s) => named(s, l)).join(", ") || "sao cung đối"} chiếu sang; ảnh hưởng vẫn có, chỉ là đến vòng hơn, thường thông qua người khác.`);
   }
   if (main && isBright(main.brightness)) {
     keys.push(`BRIGHT_${main.name}`);
-    out.push(en ? `${named(main, l)} sits at ${BRIGHT_EN[main.brightness]} strength here, so these traits show at full force.` : `${named(main, l)} ở thế mạnh (${BRIGHT_VI[main.brightness]} địa), nên những nét trên hiện ra rất rõ.`);
+    out.push(en ? `${named(main, l)} sits at ${BRIGHT_EN[main.brightness]} strength here, so these traits show at full force.` : `${named(main, l)} ở thế mạnh (${BRIGHT_VI[main.brightness]} địa), nên những nét kể trên thường thể hiện khá rõ.`);
   } else if (main && isDim(main.brightness)) {
     keys.push(`DIM_${main.name}`);
-    out.push(en ? `${named(main, l)} is ${BRIGHT_EN[main.brightness]} here, so the weak side tends to show first and the good side has to be earned.` : `${named(main, l)} ở thế yếu (${BRIGHT_VI[main.brightness]} địa), nên mặt xấu thường lộ trước, mặt tốt phải tự rèn mới có.`);
+    out.push(en ? `${named(main, l)} is ${BRIGHT_EN[main.brightness]} here, so the weak side tends to show first and the good side has to be earned.` : `${named(main, l)} ở thế yếu (${BRIGHT_VI[main.brightness]} địa), nên mặt chưa hay dễ lộ ra trước, còn mặt tốt thì phải tự rèn mới thấy.`);
   }
   const second = stars[1];
   const secondText = second && (en ? STARS_EN : STARS_VI)[second.name];
@@ -106,10 +106,10 @@ function modifiers(c: TuviChart, p: TuviPalace, l: Lang, keys: string[], gloss: 
     const n = starName(s, l);
     const d = dom(p, l);
     const lines: Record<string, [string, string]> = {
-      禄: [`${n} carries Hua Lu, the abundance transformation, so opportunity keeps flowing into ${d}.`, `${n} hóa Lộc giúp chuyện ${d} có lộc: cơ hội, tiền bạc, người tốt cứ lần lượt tìm tới.`],
-      权: [`${n} carries Hua Quan, the authority transformation, so you hold the initiative in ${d}: your words carry weight and people naturally follow your arrangements.`, `${n} hóa Quyền giúp bạn nắm thế chủ động trong chuyện ${d}: nói có trọng lượng và người khác tự nhiên nghe theo sự sắp xếp của bạn.`],
-      科: [`${n} carries Hua Ke, the reputation transformation, so ${d} brings recognition and a good name.`, `${n} hóa Khoa giúp chuyện ${d} mang lại tiếng thơm, được người ta công nhận và nể.`],
-      忌: [`${n} carries Hua Ji, the obstacle transformation, which marks the knot of this chart: ${d} is where worry and repeated trouble gather.`, `${n} gặp hóa Kỵ, tức là chỗ vướng của lá số: chuyện ${d} là nơi bạn hay lo nghĩ và rắc rối cứ lặp lại.`],
+      禄: [`${n} carries Hua Lu, the abundance transformation, so opportunity keeps flowing into ${d}.`, `${n} hóa Lộc khiến chuyện ${d} có duyên lộc: cơ hội, tiền bạc, người tốt thường lần lượt tìm tới.`],
+      权: [`${n} carries Hua Quan, the authority transformation, so you hold the initiative in ${d}: your words carry weight and people naturally follow your arrangements.`, `${n} hóa Quyền cho bạn thế chủ động trong chuyện ${d}: bạn nói có trọng lượng, người khác dễ nghe theo cách bạn sắp xếp.`],
+      科: [`${n} carries Hua Ke, the reputation transformation, so ${d} brings recognition and a good name.`, `${n} hóa Khoa giúp bạn có tiếng tốt trong chuyện ${d}, dễ được người ta công nhận và nể.`],
+      忌: [`${n} carries Hua Ji, the obstacle transformation, which marks the knot of this chart: ${d} is where worry and repeated trouble gather.`, `${n} hóa Kỵ đánh dấu chỗ vướng của lá số: chuyện ${d} là nơi bạn dễ lo nghĩ, và rắc rối hay quay lại nếu không gỡ tận gốc.`],
     };
     if (lines[s.mutagen]) {
       out.push(lines[s.mutagen][en ? 0 : 1]);
@@ -131,20 +131,20 @@ function timing(c: TuviChart, p: TuviPalace, year: number, l: Lang, keys: string
     const [a, b] = cur.decade;
     const rough = cur.minor.some((s) => SHA.includes(s.name)) || [...cur.major, ...cur.minor].some((s) => s.mutagen === "忌");
     out.push(en ? `You are currently in the ${a}–${b} major cycle, centred on ${dom(cur, l)}.` : `Hiện tại bạn đang đi đại hạn ${a}–${b} tuổi, trọng tâm ở ${dom(cur, l)}.`);
-    if (age === b) out.push(en ? "This year is the final year of this decade." : "Năm nay là năm cuối của mười năm này.");
-    else if (age === a) out.push(en ? "This year opens the new decade." : "Năm nay mở đầu mười năm mới.");
-    if (cur.name === p.name) out.push(en ? "This decade sits right on this palace, so it is the main thread of these ten years." : "Đại hạn đi đúng cung này, nên đây là trục chính của mười năm.");
+    if (age === b) out.push(en ? "This year is the final year of this decade." : "Năm nay cũng là năm cuối của vận mười năm này.");
+    else if (age === a) out.push(en ? "This year opens the new decade." : "Năm nay mở ra vận mười năm mới.");
+    if (cur.name === p.name) out.push(en ? "This decade sits right on this palace, so it is the main thread of these ten years." : "Đại hạn đóng ngay cung này, nên đây là chuyện chính của cả mười năm.");
     out.push(rough
-      ? (en ? "This decade carries some friction, so progress comes through persistence." : "Mười năm này có va chạm, phải bền mới đi được.")
-      : (en ? "This decade runs steadily without major interference." : "Mười năm này ít bị quấy, đi khá vững."));
+      ? (en ? "This decade carries some friction, so progress comes through persistence." : "Vận này có chút va vấp, cứ bền bỉ thì mới đi xa được.")
+      : (en ? "This decade runs steadily without major interference." : "Vận này khá êm, ít bị xáo trộn, cứ thế mà đi."));
   }
   keys.push(`YEAR_${yp.name}`);
   out.push(yp.name === p.name
-    ? (en ? `This year (${year}) the weight falls right on this area, so expect clear movement here.` : `Năm nay (${year}) trọng tâm rơi thẳng vào chuyện này, sẽ có chuyển động rõ.`)
-    : (en ? `This year (${year}) the focus is on ${dom(yp, l)}, so this area moves at a steady pace.` : `Năm nay (${year}) trọng tâm ở ${dom(yp, l)}, chuyện này cứ đi đều.`));
+    ? (en ? `This year (${year}) the weight falls right on this area, so expect clear movement here.` : `Riêng năm nay (${year}), trọng tâm rơi thẳng vào chuyện này, nên nhiều khả năng sẽ có chuyển động rõ.`)
+    : (en ? `This year (${year}) the focus is on ${dom(yp, l)}, so this area moves at a steady pace.` : `Riêng năm nay (${year}), trọng tâm nằm ở ${dom(yp, l)}, còn chuyện này cứ đi đều.`));
   const close = yp.name === p.name
-    ? (en ? "This year is the right time to act on this." : "Năm nay là lúc nên ra tay với chuyện này.")
-    : (en ? "For these ten years, move at your own pace on this." : "Mười năm này cứ đi đúng nhịp của mình là ổn.");
+    ? (en ? "This year is the right time to act on this." : "Năm nay là thời điểm tốt để bắt tay vào việc.")
+    : (en ? "For these ten years, move at your own pace on this." : "Trong vận này, cứ giữ đúng nhịp của mình là ổn.");
   return { lines: out, close };
 }
 
@@ -172,7 +172,7 @@ export function composeConsult(c: TuviChart, topic: TopicKey, year: number, l: L
   const mods = modifiers(c, p, l, keys, gloss);
   const time = timing(c, p, year, l, keys);
   const ky = [...p.major, ...p.minor].some((s) => s.mutagen === "忌");
-  const kyAdv = ky ? (l === "en" ? "Wherever Hua Ji sits, slow down and double-check before you commit." : "Chỗ nào có hóa Kỵ thì chậm lại, kiểm tra kỹ rồi hãy quyết.") : "";
+  const kyAdv = ky ? (l === "en" ? "Wherever Hua Ji sits, slow down and double-check before you commit." : "Chuyện gì dính tới hóa Kỵ thì chậm lại một nhịp, xem kỹ rồi hãy quyết.") : "";
   const f = (s: string) => fill(s, l, partnerMale);
   return {
     keys,
