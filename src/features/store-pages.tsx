@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import * as cloud from "@/data/cloud.functions";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient, useQuery } from "@tanstack/react-query";
-import { StarField, SolarSystem, ShootingStar } from "@/components/scent/cosmos";
+import { StarField, ShootingStar } from "@/components/scent/cosmos";
 import {
   ArrowRight,
   ChevronDown,
@@ -22,6 +22,7 @@ import { useStore } from "@/data/context";
 import * as api from "@/data/api";
 import { perfumeQuery, productQuery, cartQuery, savedQuery } from "@/data/queries";
 import { ProductCard, Notes, AddButton } from "@/components/scent/product";
+import { LipArchive, LipArtwork } from "@/components/scent/lip-archive";
 import { Bottle, ChartWheel } from "@/components/scent/artwork";
 import { UnderlineInput, Skeleton, SectionHeader } from "@/components/scent/controls";
 import { ScentDialog } from "@/components/scent/dialog";
@@ -40,7 +41,7 @@ export function Landing({ state = "" }: { state?: string }) {
       <StarField parallax />
       <ShootingStar className="shooting-star-1" />
       <ShootingStar className="shooting-star-2" />
-      <div className="wide landing-hero">
+      <div className="wide landing-hero archive-hero">
         <div className="landing-lang">
           <LanguageToggle />
         </div>
@@ -48,14 +49,14 @@ export function Landing({ state = "" }: { state?: string }) {
           <p className="label muted">{t.heroEyebrow}</p>
           <h1 className="xl">{t.hero}</h1>
           <p className="subline muted">{t.subline}</p>
-          <p className="small muted">{t.heroSupport}</p>
+          <p className="subline muted">{t.heroSupport}</p>
           <Button asChild>
             <Link to="/tu-vi">
               {t.readChart}
               <ArrowRight size={16} />
             </Link>
           </Button>
-          <Link to="/shop" className="quiet-link">{t.browse}</Link>
+          <p className="small muted">{t.heroMicro}</p>
         </section>
       </div>
       </div>
@@ -66,6 +67,7 @@ export function Landing({ state = "" }: { state?: string }) {
         <div className="wide landing-how">
           <div>
             <h2 className="question">{t.how}</h2>
+            <p className="archive-body muted">{t.palacesIntro}</p>
             <ol className="how-list">
               {[t.how1, t.how2, t.how3].map((text, i) => (
                 <li key={text}>
@@ -75,7 +77,32 @@ export function Landing({ state = "" }: { state?: string }) {
               ))}
             </ol>
           </div>
-          <SolarSystem />
+          <ChartWheel />
+        </div>
+      </section>
+
+      <section className="wide archive-section">
+        <p className="label archive-eyebrow">{t.depthEyebrow}</p>
+        <h2>{t.depthTitle}</h2>
+        <p className="archive-body muted">{t.depthIntro}</p>
+        <Button asChild variant="outline"><Link to="/tu-vi/la-so">{t.depthCta}<ArrowRight size={16} /></Link></Button>
+      </section>
+
+      <section className="wide archive-section">
+        <p className="label archive-eyebrow">{t.scentEyebrow}</p>
+        <h2>{t.scentTitle}</h2>
+        <p className="archive-body muted">{t.scentIntro}</p>
+        <div className="archive-categories">
+          <section className="archive-category">
+            <Bottle family="Woody" name={t.fragranceTitle} />
+            <h3>{t.fragranceTitle}</h3><p className="muted">{t.fragranceIntro}</p>
+            <Button asChild variant="outline"><Link to="/shop">{t.fragranceCta}<ArrowRight size={16} /></Link></Button>
+          </section>
+          <section className="archive-category">
+            <LipArtwork />
+            <h3>{t.lipTitle}</h3><p className="muted">{t.lipIntro}</p>
+            <Button asChild variant="outline"><Link to="/shop" hash="lip-colour">{t.lipCta}<ArrowRight size={16} /></Link></Button>
+          </section>
         </div>
       </section>
 
@@ -95,6 +122,7 @@ export function Shop({ state = "" }: { state?: string }) {
   return (
     <div className="wide">
       <h1 className="xl">{t.shop}</h1>
+      <p className="archive-body muted">{t.shopIntro}</p>
       <div className="shop-layout">
         <aside>
           <Button
@@ -204,6 +232,7 @@ export function Shop({ state = "" }: { state?: string }) {
           )}
         </section>
       </div>
+      <LipArchive />
     </div>
   );
 }
@@ -257,6 +286,7 @@ export function ProductDetail({ id, state = "" }: { id: string; state?: string }
             {word(p.scent_family)} / {word(p.style)}
           </p>
           <PerfumeStory perfume={p} />
+          <p className="small muted">{t.productIntro}</p>
           <Notes perfume={p} />
           <div className="chips">
             {p.mood_tags.map((m) => (

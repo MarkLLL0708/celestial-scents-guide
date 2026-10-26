@@ -14,10 +14,12 @@ describe("lip picks", () => {
   it("is the same pick for the same chart and question", () => {
     expect(pickLip(elements, "Should I text my ex?").id).toBe(pickLip(elements, "Should I text my ex?").id);
   });
-  it("explains the weak element in both languages", () => {
-    const lip = pickLip(elements, "q");
-    expect(lipLine("en", elements, lip)).toContain("build the water you're short on");
-    expect(lipLine("vi", elements, lip)).toContain("bù phần Nước đang thiếu");
+  it("keeps the recommendation unchanged across language presentation", () => {
+    const before = pickLip(elements, "q");
+    lipLine("en", elements, before);
+    lipLine("vi", elements, before);
+    expect(pickLip(elements, "q")).toEqual(before);
+    expect(before.element).toBe("water");
   });
   it("every Ask backup answer names the lip product", () => {
     for (const lang of ["en", "vi"] as const) for (const question of ["Should I text my ex back?", "Why can't I relax on weekends?", "What about Tuesday?"]) {

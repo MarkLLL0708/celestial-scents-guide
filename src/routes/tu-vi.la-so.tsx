@@ -8,6 +8,6 @@ function Page() {
 }
 export const Route = createFileRoute("/tu-vi/la-so")({
   validateSearch: validatePreview,
-  head: () => metadata("lá số mười hai cung", "Mười hai cung, mười ba mặt đời sống, cùng nước hoa và son hợp mệnh."),
+  head: () => metadata("Your twelve palaces", "Explore your personal Tử Vi chart, its star meanings and life themes, with your current ten-year cycle and this year’s reading."),
   component: Page,
 });

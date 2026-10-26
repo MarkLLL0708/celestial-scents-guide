@@ -80,13 +80,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Star Notes — Tử Vi chart, scent and shade" },
+      { title: "Star Notes — A Personal Celestial Archive" },
       {
         name: "description",
-        content: "A small perfume store with a different starting point: your Tử Vi chart.",
+        content: "Explore your Zi Wei Dou Shu birth chart, twelve palaces and personal interpretation in the Star Notes celestial archive.",
       },
       { property: "og:title", content: "Star Notes" },
-      { property: "og:description", content: "Perfumes, written in your stars." },
+      { property: "og:description", content: "Enter through the stars. Discover the deeper patterns. Express your story through scent and shade." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

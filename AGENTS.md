@@ -39,3 +39,4 @@
 - Lip picks come from the pure src/lib/lips.ts (deterministic by chart balance + context, shade builds weakest element, finish backs strongest) so reading text, Ask text and cards always name the same product.
 - src/lib/tuvi has its own AGENTS.md; read it before changing Tử Vi code.
 - Uploaded upstream Zi Wei Next.js files live in /reference/ziwei as read-only source material outside src, because they depend on Next-only modules and are not part of the app.
+- Discovery sections use the bilingual dictionary; the shop displays the existing lip starter shelf through LipArchive without adding purchase logic, so discovery never implies unavailable billing or new interpretation systems.
