@@ -32,9 +32,13 @@ export const vi: Dictionary = {
   menu: "Trình đơn",
   close: "Đóng",
   language: "Ngôn ngữ",
-  hero: "Lá số Tử Vi Đẩu Số. Cân bằng mệnh cách qua ngũ hành hương và sắc son.",
-  subline: "Nhập chính xác giờ sinh theo kinh độ thực. Lập lá số chuẩn 12 cung, luận giải vận trình và chọn công thức hương thơm cùng sắc son bù khuyết ngũ hành.",
-  readChart: "LẬP LÁ SỐ TỬ VI",
+  heroEyebrow: "TỬ VI · HUYỀN HỌC PHƯƠNG ĐÔNG",
+  hero: "Vận mệnh mang hương riêng.",
+  subline:
+    "Khám phá lá số Tử Vi của bạn, tìm hiểu những tầng ý nghĩa sâu hơn của huyền học phương Đông, và tìm ra hương thơm cùng sắc son mang dấu ấn riêng.",
+  heroSupport:
+    "Nhập ngày, giờ và nơi sinh để lập lá số, khám phá 12 cung và nhận luận giải cá nhân. Từ những bí ẩn của lá số đến nghệ thuật chọn hương và sắc son — hành trình khám phá bản thân bắt đầu từ đây.",
+  readChart: "MỞ LÁ SỐ TỬ VI",
   how: "cách thức hoạt động",
   how1: "Nhập ngày, giờ và tỉnh thành sinh. Hệ thống tự động hiệu chỉnh giờ sinh theo kinh độ thực.",
   how2: "Khám phá 12 cung, thế đứng các chính tinh và vận hạn qua 13 chuyên đề luận giải chi tiết.",
