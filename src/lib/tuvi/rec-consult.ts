@@ -88,12 +88,12 @@ export function reasoningText(f: ChartFacts, l: Lang, kind: "perfume" | "lip"): 
 }
 
 /** Explains a product's link by role: direct, supportive, clashing. */
-export function linkText(name: string, direct: string[], support: string[], clash: string[], f: ChartFacts, l: Lang, noun: { en: string; vi: string }): string {
+export function linkText(name: string, direct: string[], support: string[], clash: string[], f: ChartFacts, l: Lang, noun: { en: string; vi: string }, mid = name): string {
   const t = W(f.target, l), g = W(generatorOf(f.target), l);
   const out: string[] = [];
   if (direct.length) out.push(l === "en"
     ? `${name}'s ${list(direct, l)} ${direct.length > 1 ? "reflect" : "reflects"} the ${t} qualities in your reading — a direct match.`
-    : `${cap(list(direct, l))} của ${name} phản ánh trực tiếp hành ${t} trong bài luận của bạn.`);
+    : `${cap(list(direct, l))} của ${mid} phản ánh trực tiếp hành ${t} trong bài luận của bạn.`);
   if (support.length) out.push(l === "en"
     ? direct.length
       ? `Its ${list(support, l)} ${support.length > 1 ? "add" : "adds"} ${g}, which nourishes ${t} — a supportive touch.`
@@ -103,7 +103,7 @@ export function linkText(name: string, direct: string[], support: string[], clas
       : `${name} không mang trực tiếp hành ${t}. Star Notes xếp ${list(support, l)} vào hành ${g}, hành sinh ra ${t}, nên đây là mối liên hệ nâng đỡ, không phải trực tiếp.`);
   if (!direct.length && !support.length) out.push(l === "en"
     ? `No ${noun.en} in the current collection reflects ${t} or the element that nourishes it, so ${name} is simply the least conflicting choice, not a true match.`
-    : `Hiện chưa có ${noun.vi} nào mang hành ${t} hay hành sinh ra nó, nên ${name} chỉ là lựa chọn ít xung nhất, chưa phải món thật sự hợp.`);
+    : `Hiện chưa có ${noun.vi} nào mang hành ${t} hay hành sinh ra nó, nên ${mid} chỉ là lựa chọn ít xung nhất, chưa phải món thật sự hợp.`);
   if (clash.length) out.push(l === "en" ? `Its ${list(clash, l)} pulls slightly the other way, which is why it is not a perfect fit.` : `Riêng ${list(clash, l)} hơi ngược hướng, nên đây chưa phải lựa chọn hoàn hảo.`);
   return out.join(" ");
 }

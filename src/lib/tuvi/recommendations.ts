@@ -223,7 +223,7 @@ export function recommendLip(chart: TuviChart, lang: Lang, lips: LipProduct[] = 
   const consult: Consultation = {
     descriptors: [lang === "en" ? lp.colour.en.replace(/^an? /, "") : lp.colour.vi, fin ? fin.label[lang] : lp.finish, lang === "en" ? `for ${INTENT[f.target].en}` : `cho ${INTENT[f.target].vi}`],
     reveals: revealText(f, lang),
-    why: `${linkText(name(lp), pick(2), pick(1), pick(-2), f, lang, { en: "lip colour", vi: "màu son" })}${fin ? ` ${fin[lang]}` : ""}`,
+    why: `${linkText(lang === "vi" ? "Thỏi son này" : name(lp), pick(2), pick(1), pick(-2), f, lang, { en: "lip colour", vi: "màu son" }, lang === "vi" ? "thỏi son này" : name(lp))}${fin ? ` ${fin[lang]}` : ""}`,
     ritual: lang === "en" ? `Apply a light layer before a meeting or conversation that calls for ${INTENT[f.target].en}. It is a way to express yourself, not a way to change how others act.` : `Thoa một lớp mỏng trước buổi gặp hay cuộc trò chuyện cần ${INTENT[f.target].vi}. Đây là cách thể hiện bản thân, không phải cách thay đổi người khác.`,
     reasoning: [...reasoningText(f, lang, "lip"), ...alsoClose(alternatives.map((a) => a.name), lang)],
   };
