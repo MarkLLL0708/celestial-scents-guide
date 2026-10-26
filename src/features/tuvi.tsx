@@ -49,11 +49,16 @@ const POS: Record<string, [number, number]> = {
   卯: [3, 1], 戌: [3, 4], 寅: [4, 1], 丑: [4, 2], 子: [4, 3], 亥: [4, 4],
 };
 
+// Midpoints of each approximate range; the last ("no idea") uses noon as a neutral baseline.
+const APPROX_VALUES = ["05:00", "09:00", "12:01", "15:00", "19:00", "00:00", "12:00"];
+const APPROX_TIMES = APPROX_VALUES;
+
 export function TuviForm() {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const [f, setF] = useState<Omit<TuviInput, "lon">>({ name: "", gender: "female", date: "", time: "", province: "ha-noi" });
   const [error, setError] = useState("");
+  const [unknown, setUnknown] = useState(false);
   useEffect(() => {
     const raw = safeGet(KEY);
     if (raw) try { const { lon: _lon, ...rest } = JSON.parse(raw) as TuviInput; setF(rest); } catch { /* ignore */ }
@@ -80,7 +85,16 @@ export function TuviForm() {
           ))}
         </fieldset>
         <label>{t.tuviDate}<input className="tuvi-input" type="date" min="1900-01-01" max="2100-12-31" value={f.date} onChange={(e) => set("date", e.target.value)} /></label>
-        <label>{t.tuviTime}<input className="tuvi-input" type="time" value={f.time} onChange={(e) => set("time", e.target.value)} /></label>
+        {!unknown && <label>{t.tuviTime}<input className="tuvi-input" type="time" value={f.time} onChange={(e) => set("time", e.target.value)} /></label>}
+        <label className="tuvi-unknown"><input type="checkbox" checked={unknown} onChange={(e) => { setUnknown(e.target.checked); if (e.target.checked && !APPROX_TIMES.includes(f.time)) set("time", "12:00"); }} />{t.tuviUnknown}</label>
+        {unknown && (
+          <label>{t.tuviApprox}
+            <select className="tuvi-input" value={f.time} onChange={(e) => set("time", e.target.value)}>
+              {t.tuviRanges.split("|").map((r, i) => <option key={r} value={APPROX_VALUES[i]}>{r}</option>)}
+            </select>
+            <span className="small muted">{t.tuviApproxNote}</span>
+          </label>
+        )}
         <label>{t.tuviProvince}
           <select className="tuvi-input" value={f.province} onChange={(e) => set("province", e.target.value)}>
             {PROVINCES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}

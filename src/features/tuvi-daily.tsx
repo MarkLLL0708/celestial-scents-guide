@@ -44,8 +44,8 @@ const pname = (p: Perfume, lang: "en" | "vi") => (lang === "vi" && p.name_vi ? p
 function Gate({ status, title, children }: { status: Status; title: string; children: (c: TuviChart) => React.ReactNode }) {
   const { t } = useLanguage();
   if (status.kind === "loading") return <div className="page tuvi-page"><h1>{title}</h1><p className="muted" role="status">{t.tuviLoading}</p></div>;
-  if (status.kind === "error") return <div className="page tuvi-page"><h1>{title}</h1><StateMessage message={t.tuviError}><Link to="/tu-vi">{t.tuviEdit}</Link></StateMessage></div>;
-  if (status.kind === "none") return <div className="page tuvi-page"><h1>{title}</h1><StateMessage message={t.tvNeedChart}><Link to="/tu-vi">{t.readChart}</Link></StateMessage></div>;
+  if (status.kind === "error") return <div className="page tuvi-page"><h1>{title}</h1><StateMessage message={t.tuviError}><Button asChild variant="outline"><Link to="/tu-vi">{t.tuviEdit}</Link></Button></StateMessage></div>;
+  if (status.kind === "none") return <div className="page tuvi-page"><h1>{title}</h1><StateMessage message={t.tvNeedChart}><Button asChild variant="outline"><Link to="/tu-vi">{t.readChart}</Link></Button></StateMessage></div>;
   return <>{children(status.chart)}</>;
 }
 
