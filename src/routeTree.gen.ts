@@ -14,6 +14,7 @@ import { Route as AskRouteImport } from './routes/ask'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as DesignRouteImport } from './routes/design'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as QaRouteImport } from './routes/qa'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as TodayRouteImport } from './routes/today'
@@ -61,6 +62,11 @@ const DesignRoute = DesignRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QaRoute = QaRouteImport.update({
+  id: '/qa',
+  path: '/qa',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SavedRoute = SavedRouteImport.update({
@@ -185,6 +191,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/design': typeof DesignRoute
   '/login': typeof LoginRoute
+  '/qa': typeof QaRoute
   '/saved': typeof SavedRoute
   '/shop': typeof ShopRouteWithChildren
   '/today': typeof TodayRoute
@@ -215,6 +222,7 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/design': typeof DesignRoute
   '/login': typeof LoginRoute
+  '/qa': typeof QaRoute
   '/saved': typeof SavedRoute
   '/today': typeof TodayRoute
   '/you': typeof YouRoute
@@ -245,6 +253,7 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/design': typeof DesignRoute
   '/login': typeof LoginRoute
+  '/qa': typeof QaRoute
   '/saved': typeof SavedRoute
   '/shop': typeof ShopRouteWithChildren
   '/today': typeof TodayRoute
@@ -277,6 +286,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/design'
     | '/login'
+    | '/qa'
     | '/saved'
     | '/shop'
     | '/today'
@@ -307,6 +317,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/design'
     | '/login'
+    | '/qa'
     | '/saved'
     | '/today'
     | '/you'
@@ -336,6 +347,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/design'
     | '/login'
+    | '/qa'
     | '/saved'
     | '/shop'
     | '/today'
@@ -367,6 +379,7 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   DesignRoute: typeof DesignRoute
   LoginRoute: typeof LoginRoute
+  QaRoute: typeof QaRoute
   SavedRoute: typeof SavedRoute
   ShopRoute: typeof ShopRouteWithChildren
   TodayRoute: typeof TodayRoute
@@ -425,6 +438,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/qa': {
+      id: '/qa'
+      path: '/qa'
+      fullPath: '/qa'
+      preLoaderRoute: typeof QaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/saved': {
@@ -609,6 +629,7 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   DesignRoute: DesignRoute,
   LoginRoute: LoginRoute,
+  QaRoute: QaRoute,
   SavedRoute: SavedRoute,
   ShopRoute: ShopRouteWithChildren,
   TodayRoute: TodayRoute,
