@@ -341,6 +341,48 @@ export type Database = {
           },
         ]
       }
+      skills_manifest: {
+        Row: {
+          domains: string[]
+          enabled: boolean
+          id: string
+          kind: string
+          name: string
+          path: string
+          priority: number
+          risky: boolean
+          size_kb: number
+          skill_set: string
+          updated_at: string
+        }
+        Insert: {
+          domains?: string[]
+          enabled?: boolean
+          id?: string
+          kind?: string
+          name: string
+          path: string
+          priority?: number
+          risky?: boolean
+          size_kb?: number
+          skill_set: string
+          updated_at?: string
+        }
+        Update: {
+          domains?: string[]
+          enabled?: boolean
+          id?: string
+          kind?: string
+          name?: string
+          path?: string
+          priority?: number
+          risky?: boolean
+          size_kb?: number
+          skill_set?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       text_library: {
         Row: {
           body: string
