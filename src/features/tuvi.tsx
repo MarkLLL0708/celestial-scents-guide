@@ -254,6 +254,9 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
         </article>
       </section>
 
+      <LifeQuestions chart={chart} year={year} />
+
+
       <section className="tuvi-balance" aria-labelledby="tuvi-bal-h">
         <p className="label archive-eyebrow">{t.scentEyebrow}</p>
         <h2 id="tuvi-bal-h">{t.tuviBalance}</h2>
