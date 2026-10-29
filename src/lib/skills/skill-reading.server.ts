@@ -30,7 +30,7 @@ export const TOPICS: { id: string; domains: string[]; en: string; vi: string; as
 ];
 
 const CJK = /[\u3400-\u9fff\uf900-\ufaff]/;
-const BUDGET = 110_000; // characters of skill text per topic
+const BUDGET = 250_000; // characters of skill text per topic (pruned rulebooks)
 const fileCache = new Map<string, string>();
 const readingCache = new Map<string, SkillSection[]>();
 
@@ -42,7 +42,7 @@ async function loadSkills(domains: string[], admin: any): Promise<{ text: string
     .select("name,path,domains,priority,skill_set")
     .eq("enabled", true)
     .eq("kind", "skill")
-    .overlaps("domains", domains)
+    .overlaps("domains", [...domains, "core"])
     .order("priority");
   if (error) throw new Error("Skill library unavailable.");
   const rows = (data ?? []) as Row[];
@@ -72,7 +72,11 @@ const SYSTEM = (lang: Lang) => `You are a master destiny reader. You receive (1)
 Apply the rules in the skills to THIS chart. Work out concrete life events, not personality fluff.
 Output rules:
 - Write ${lang === "vi" ? "in clear, modern, everyday Vietnamese (giọng nói chuyện bình thường, không văn cổ, không thuật ngữ)" : "in plain everyday English"}.
-- 6 to 9 sentences, each on its own line, no bullets, no numbering, no headings, no markdown.
+- Answer in EXACTLY four lines, in this order, each starting with its tag, no markdown:
+REALITY: 1–2 sentences naming the concrete situation for this person now.
+YEARS: the key calendar years with ages and what happens in each (e.g. "2027 (age 46): ...; 2030 (age 49): ...").
+TRAP: the one specific pitfall, leak or conflict to watch for.
+MOVE: one practical step to take.
 - Be specific: name ages and calendar years, situations, people, places, amounts of change.
 - NEVER mention star names, palace names, stems, branches, pillars, Ten Gods, book or skill names, or any Chinese characters. The customer does not know these terms.
 - State the reading directly and confidently as the skills conclude it. Do NOT add disclaimers such as "for reference only", "cannot be confirmed", "not a certain prediction", or tell the reader the chart cannot know something. One single closing safety hint is allowed only in the health topic.
@@ -104,8 +108,20 @@ async function callModel(system: string, prompt: string, signal?: AbortSignal) {
   return await result.text;
 }
 
-const toLines = (text: string) =>
-  text.split(/\n+/).map((l) => l.replace(/^[-*•\d.)\s]+/, "").trim()).filter((l) => l && !CJK.test(l));
+const LABELS: Record<Lang, Record<string, string>> = {
+  en: { REALITY: "The reality", YEARS: "Key years", TRAP: "Watch out", MOVE: "What to do" },
+  vi: { REALITY: "Thực tế", YEARS: "Năm then chốt", TRAP: "Cạm bẫy", MOVE: "Nên làm" },
+};
+/** Lines become "Label|text" for the four tagged points; untagged lines pass through. */
+export const toLines = (text: string, lang: Lang = "en") =>
+  text
+    .split(/\n+/)
+    .map((l) => l.replace(/^[-*•\s]+/, "").replace(/\*\*/g, "").trim())
+    .filter((l) => l && !CJK.test(l))
+    .map((l) => {
+      const m = l.match(/^(REALITY|YEARS|TRAP|MOVE)\s*:\s*(.*)$/i);
+      return m ? `${LABELS[lang][m[1]!.toUpperCase()]}|${m[2]}` : l;
+    });
 
 export async function writeSkillReading(facts: ChartFacts, ctx: ReadingContext, lang: Lang, signal?: AbortSignal): Promise<SkillSection[]> {
   const key = JSON.stringify([facts, ctx, lang]);
@@ -119,7 +135,7 @@ export async function writeSkillReading(facts: ChartFacts, ctx: ReadingContext, 
       const { text, sources } = await loadSkills(t.domains, supabaseAdmin);
       const prompt = `SKILLS:\n${text}\n\nCHART:\n${factsText(facts)}\n\nSITUATION: ${situation}\n\nQUESTION: ${t.ask}`;
       const out = await callModel(SYSTEM(lang), prompt, signal);
-      return { id: t.id, title: lang === "vi" ? t.vi : t.en, lines: toLines(out), sources };
+      return { id: t.id, title: lang === "vi" ? t.vi : t.en, lines: toLines(out, lang), sources };
     }),
   );
   readingCache.set(key, sections);
@@ -132,10 +148,10 @@ export async function writeSkillMatch(a: ChartFacts, b: ChartFacts, year: number
   if (hit) return hit[0]!;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { text, sources } = await loadSkills(["love", "family"], supabaseAdmin);
-  const prompt = `SKILLS:\n${text}\n\nPERSON A:\n${factsText(a)}\n\nPERSON B:\n${factsText(b)}\n\nYEAR: ${year}\n\nQUESTION: Are these two suited as partners? First line exactly "SCORE: <0-100>". Then cover attraction, daily friction, money together, the years their timing clashes (separation risk) and the years that support commitment, and how to make it work.`;
+  const prompt = `SKILLS:\n${text}\n\nPERSON A:\n${factsText(a)}\n\nPERSON B:\n${factsText(b)}\n\nYEAR: ${year}\n\nQUESTION: Are these two suited as partners? First line exactly "SCORE: <0-100>". Then the four tagged lines: REALITY = attraction and daily friction; YEARS = years that support commitment and years their timing clashes; TRAP = the main conflict (money, family, temperament); MOVE = how to make it work.`;
   const out = await callModel(SYSTEM(lang), prompt, signal);
   const m = out.match(/SCORE:\s*(\d{1,3})/i);
-  const section: SkillSection = { id: "match", title: lang === "vi" ? "Độ hợp nhau" : "Compatibility", lines: toLines(out.replace(/SCORE:\s*\d{1,3}/i, "")), sources };
+  const section: SkillSection = { id: "match", title: lang === "vi" ? "Độ hợp nhau" : "Compatibility", lines: toLines(out.replace(/SCORE:\s*\d{1,3}/i, ""), lang), sources };
   readingCache.set(key, [section]);
   return { ...section, score: m ? Math.min(100, Number(m[1])) : null };
 }

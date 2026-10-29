@@ -41,7 +41,7 @@ function Sections({ sections }: { sections: Section[] }) {
       {sections.map((s) => (
         <article key={s.id} className="tuvi-article">
           <h3>{s.title}</h3>
-          {s.lines.map((l) => <p key={l}>{l}</p>)}
+          {s.lines.map((l) => { const [k, v] = l.includes("|") ? l.split("|", 2) : [null, l]; return <p key={l}>{k && <strong>{k}: </strong>}{v}</p>; })}
         </article>
       ))}
     </>
