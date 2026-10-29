@@ -601,6 +601,7 @@ export const vi: Dictionary = {
   excludedStyle: "Phong cách",
   excludedBudget: "Ngân sách",
   libraryTitle: "Thư viện nội dung",
+  adminSkills: "Tải lên kỹ năng luận giải",
   libraryKind: "Loại",
   libraryStatus: "Trạng thái",
   libraryAll: "Tất cả",
