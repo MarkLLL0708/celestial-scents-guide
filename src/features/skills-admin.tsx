@@ -12,10 +12,10 @@ import { Skeleton } from "@/components/scent/controls";
 type Pending = { path: string; text: string };
 
 /** Reads .zip files, folders and loose .md files into {path, text}. */
-async function readFiles(list: FileList): Promise<Pending[]> {
+async function readFiles(list: File[]): Promise<Pending[]> {
   const { unzipSync, strFromU8 } = await import("fflate");
   const out: Pending[] = [];
-  for (const file of Array.from(list)) {
+  for (const file of list) {
     const rel = (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
     if (/\.zip$/i.test(file.name)) {
       const entries = unzipSync(new Uint8Array(await file.arrayBuffer()));
@@ -46,8 +46,10 @@ export function SkillsAdminPage() {
   const [busy, setBusy] = useState(false);
   const refresh = () => client.invalidateQueries({ queryKey: ["skills-admin"] });
 
-  const onFiles = async (list: FileList | null) => {
-    if (!list?.length) return;
+  // Copy the FileList synchronously: the input is reset right after, which empties the live list.
+  const onFiles = async (fileList: FileList | null) => {
+    const list = Array.from(fileList ?? []);
+    if (!list.length) return;
     setBusy(true);
     setStatus("Reading files…");
     try {
