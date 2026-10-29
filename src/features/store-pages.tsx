@@ -500,11 +500,6 @@ export function SavedList({ state = "" }: { state?: string }) {
               <div>
                 <p>{r.name}</p>
                 <p className="small muted">{r.date}</p>
-                <p className="small">
-                  {[r.chart.sun, r.chart.moon, r.chart.rising]
-                    .map((s) => (s ? word(s) : "—"))
-                    .join(" / ")}
-                </p>
               </div>
               <ArrowRight size={18} />
             </Link>
