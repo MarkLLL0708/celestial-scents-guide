@@ -74,7 +74,7 @@ const AREA: Record<string, { en: [string, string, string]; vi: [string, string, 
 };
 const areaText = (p: TuviPalace, l: Lang) => {
   const a = AREA[p.name][l];
-  return tone(p) === "hard" ? a[1] : tone(p) === "good" ? a[2] : a[0];
+  return tone(p) === "hard" ? a[1] : tone(p) === "good" ? a[2] : (l === "en" ? "the focus is on " : "trọng tâm là ") + a[0];
 };
 
 /* ---------- Health: body areas from the health palace's main star ---------- */
