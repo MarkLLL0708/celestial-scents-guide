@@ -16,6 +16,7 @@ import { lipLine, lipName, pickLip } from "@/lib/lips";
 import { Bottle } from "@/components/scent/artwork";
 import { LipArtwork } from "@/components/scent/lip-archive";
 import { recommendLip, recommendPerfume, type Recommendation } from "@/lib/tuvi/recommendations";
+import { LifeQuestions } from "@/features/tuvi-life";
 
 function RecCard({ rec, link, art }: { rec: Recommendation; link: (x: { id: string; name: string }) => ReactNode; art: ReactNode }) {
   const { t } = useLanguage();
