@@ -64,6 +64,13 @@
       "when": 1792483813489,
       "tag": "0008_readings",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1793274026266,
+      "tag": "0009_skills_manifest",
+      "breakpoints": true
     }
   ]
 }
