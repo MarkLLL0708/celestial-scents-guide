@@ -57,7 +57,7 @@ async function loadSkills(domains: string[], admin: any): Promise<{ text: string
     if (text === undefined) {
       const { data: blob } = await admin.storage.from("skills").download(r.path);
       text = blob ? await blob.text() : "";
-      fileCache.set(r.path, text);
+      fileCache.set(r.path, text ?? "");
     }
     if (!text) continue;
     const slice = text.slice(0, Math.max(0, BUDGET - used));
