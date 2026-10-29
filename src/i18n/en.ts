@@ -599,6 +599,7 @@ export const en = {
   excludedStyle: "Style",
   excludedBudget: "Budget",
   libraryTitle: "Text library",
+  adminSkills: "Upload reading skills",
   libraryKind: "Kind",
   libraryStatus: "Status",
   libraryAll: "All",
