@@ -21,6 +21,7 @@ import { Route as TodayRouteImport } from './routes/today'
 import { Route as YouRouteImport } from './routes/you'
 import { Route as AdminLibraryRouteImport } from './routes/admin.library'
 import { Route as AdminPerfumesRouteImport } from './routes/admin.perfumes'
+import { Route as AdminSkillsRouteImport } from './routes/admin.skills'
 import { Route as ChartLoadingRouteImport } from './routes/chart.loading'
 import { Route as ChartNewRouteImport } from './routes/chart.new'
 import { Route as ChartRevealRouteImport } from './routes/chart.reveal'
@@ -97,6 +98,11 @@ const AdminLibraryRoute = AdminLibraryRouteImport.update({
 const AdminPerfumesRoute = AdminPerfumesRouteImport.update({
   id: '/admin/perfumes',
   path: '/admin/perfumes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminSkillsRoute = AdminSkillsRouteImport.update({
+  id: '/admin/skills',
+  path: '/admin/skills',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChartLoadingRoute = ChartLoadingRouteImport.update({
@@ -198,6 +204,7 @@ export interface FileRoutesByFullPath {
   '/you': typeof YouRoute
   '/admin/library': typeof AdminLibraryRoute
   '/admin/perfumes': typeof AdminPerfumesRoute
+  '/admin/skills': typeof AdminSkillsRoute
   '/chart/loading': typeof ChartLoadingRoute
   '/chart/new': typeof ChartNewRoute
   '/chart/reveal': typeof ChartRevealRoute
@@ -228,6 +235,7 @@ export interface FileRoutesByTo {
   '/you': typeof YouRoute
   '/admin/library': typeof AdminLibraryRoute
   '/admin/perfumes': typeof AdminPerfumesRoute
+  '/admin/skills': typeof AdminSkillsRoute
   '/chart/loading': typeof ChartLoadingRoute
   '/chart/new': typeof ChartNewRoute
   '/chart/reveal': typeof ChartRevealRoute
@@ -260,6 +268,7 @@ export interface FileRoutesById {
   '/you': typeof YouRoute
   '/admin/library': typeof AdminLibraryRoute
   '/admin/perfumes': typeof AdminPerfumesRoute
+  '/admin/skills': typeof AdminSkillsRoute
   '/chart/loading': typeof ChartLoadingRoute
   '/chart/new': typeof ChartNewRoute
   '/chart/reveal': typeof ChartRevealRoute
@@ -293,6 +302,7 @@ export interface FileRouteTypes {
     | '/you'
     | '/admin/library'
     | '/admin/perfumes'
+    | '/admin/skills'
     | '/chart/loading'
     | '/chart/new'
     | '/chart/reveal'
@@ -323,6 +333,7 @@ export interface FileRouteTypes {
     | '/you'
     | '/admin/library'
     | '/admin/perfumes'
+    | '/admin/skills'
     | '/chart/loading'
     | '/chart/new'
     | '/chart/reveal'
@@ -354,6 +365,7 @@ export interface FileRouteTypes {
     | '/you'
     | '/admin/library'
     | '/admin/perfumes'
+    | '/admin/skills'
     | '/chart/loading'
     | '/chart/new'
     | '/chart/reveal'
@@ -386,6 +398,7 @@ export interface RootRouteChildren {
   YouRoute: typeof YouRoute
   AdminLibraryRoute: typeof AdminLibraryRoute
   AdminPerfumesRoute: typeof AdminPerfumesRoute
+  AdminSkillsRoute: typeof AdminSkillsRoute
   ChartLoadingRoute: typeof ChartLoadingRoute
   ChartNewRoute: typeof ChartNewRoute
   ChartRevealRoute: typeof ChartRevealRoute
@@ -487,6 +500,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/perfumes'
       fullPath: '/admin/perfumes'
       preLoaderRoute: typeof AdminPerfumesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/skills': {
+      id: '/admin/skills'
+      path: '/admin/skills'
+      fullPath: '/admin/skills'
+      preLoaderRoute: typeof AdminSkillsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chart/loading': {
@@ -636,6 +656,7 @@ const rootRouteChildren: RootRouteChildren = {
   YouRoute: YouRoute,
   AdminLibraryRoute: AdminLibraryRoute,
   AdminPerfumesRoute: AdminPerfumesRoute,
+  AdminSkillsRoute: AdminSkillsRoute,
   ChartLoadingRoute: ChartLoadingRoute,
   ChartNewRoute: ChartNewRoute,
   ChartRevealRoute: ChartRevealRoute,
