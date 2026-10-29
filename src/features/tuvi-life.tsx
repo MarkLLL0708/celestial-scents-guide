@@ -1,8 +1,26 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/provider";
 import type { TuviChart } from "@/lib/tuvi/types";
-import { composeLife, composeMatch, type HealthFocus, type LifeSection, type Match, type Rel, type Work } from "@/lib/tuvi/life";
+import { skillMatch, skillReading } from "@/data/skill-reading.functions";
+
+type Rel = "single" | "dating" | "married" | "divorced";
+type Work = "employee" | "owner" | "freelance" | "transition";
+type HealthFocus = "prevent" | "symptoms" | "surgery";
+interface Section { id: string; title: string; lines: string[] }
+
+/** Calculated chart facts only — no name, birth date or place leaves the browser. */
+function factsOf(c: TuviChart) {
+  return {
+    gender: c.input.gender, birthYear: c.birthYear, pillars: c.pillars, bureau: c.bureau, soul: c.soul, body: c.body,
+    palaces: c.palaces.map((p) => ({
+      name: p.name, stem: p.stem, branch: p.branch, isBody: p.isBody, decade: p.decade,
+      major: p.major.map((s) => s.name + (s.mutagen ? `化${s.mutagen}` : "")),
+      minor: p.minor.map((s) => s.name + (s.mutagen ? `化${s.mutagen}` : "")),
+    })),
+  };
+}
 
 function Choice<T extends string>({ label, value, set, options }: { label: string; value: T; set: (v: T) => void; options: [T, string][] }) {
   return (
@@ -17,11 +35,11 @@ function Choice<T extends string>({ label, value, set, options }: { label: strin
   );
 }
 
-function Sections({ sections }: { sections: LifeSection[] }) {
+function Sections({ sections }: { sections: Section[] }) {
   return (
     <>
       {sections.map((s) => (
-        <article key={s.id} className="tuvi-article" data-sources={s.sources.length}>
+        <article key={s.id} className="tuvi-article">
           <h3>{s.title}</h3>
           {s.lines.map((l) => <p key={l}>{l}</p>)}
         </article>
@@ -32,17 +50,36 @@ function Sections({ sections }: { sections: LifeSection[] }) {
 
 export function LifeQuestions({ chart, year }: { chart: TuviChart; year: number }) {
   const { t, lang } = useLanguage();
+  const read = useServerFn(skillReading);
   const [rel, setRel] = useState<Rel>("single");
   const [work, setWork] = useState<Work>("employee");
   const [health, setHealth] = useState<HealthFocus>("prevent");
-  const sections = useMemo(() => composeLife(chart, { rel, work, health, year }, lang), [chart, rel, work, health, year, lang]);
+  const [sections, setSections] = useState<Section[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function run() {
+    setBusy(true); setError(null);
+    try {
+      const res = await read({ data: { facts: factsOf(chart), ctx: { rel, work, health, year }, lang } });
+      setSections(res.sections); setError(res.error);
+    } catch { setError(lang === "vi" ? "Chưa viết được bài luận, vui lòng thử lại." : "The reading could not be written. Please try again."); }
+    finally { setBusy(false); }
+  }
+  // Re-read when language changes after a reading exists.
+  useEffect(() => { setSections([]); }, [chart, rel, work, health, year, lang]);
+
   return (
     <section className="tuvi-reading" aria-labelledby="life-h">
       <div className="stack"><h2 id="life-h">{t.lifeTitle}</h2><p className="muted">{t.lifeIntro}</p></div>
       <Choice label={t.lifeRel} value={rel} set={setRel} options={[["single", t.lifeRelSingle], ["dating", t.lifeRelDating], ["married", t.lifeRelMarried], ["divorced", t.lifeRelDivorced]]} />
       <Choice label={t.lifeWork} value={work} set={setWork} options={[["employee", t.lifeWorkEmployee], ["owner", t.lifeWorkOwner], ["freelance", t.lifeWorkFreelance], ["transition", t.lifeWorkTransition]]} />
       <Choice label={t.lifeHealth} value={health} set={setHealth} options={[["prevent", t.lifeHealthPrevent], ["symptoms", t.lifeHealthSymptoms], ["surgery", t.lifeHealthSurgery]]} />
-      <div lang={lang}><Sections sections={sections} /></div>
+      <Button type="button" onClick={run} disabled={busy}>
+        {busy ? (lang === "vi" ? "Đang luận giải lá số… (khoảng 1 phút)" : "Reading your chart… (about a minute)") : (lang === "vi" ? "Xem luận giải chi tiết" : "Get my detailed reading")}
+      </Button>
+      {error && <p role="alert">{error}</p>}
+      <div lang={lang} aria-live="polite"><Sections sections={sections} /></div>
       <MatchForm chart={chart} year={year} />
     </section>
   );
@@ -50,16 +87,24 @@ export function LifeQuestions({ chart, year }: { chart: TuviChart; year: number 
 
 function MatchForm({ chart, year }: { chart: TuviChart; year: number }) {
   const { t, lang } = useLanguage();
+  const match = useServerFn(skillMatch);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("12:00");
   const [gender, setGender] = useState<"male" | "female">(chart.input.gender === "male" ? "female" : "male");
-  const [other, setOther] = useState<TuviChart | null>(null);
-  const match: Match | null = useMemo(() => (other ? composeMatch(chart, other, year, lang) : null), [chart, other, year, lang]);
+  const [result, setResult] = useState<{ title: string; lines: string[]; score: number | null } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!date) return;
-    const { buildChart } = await import("@/lib/tuvi/engine");
-    setOther(buildChart({ name: "", gender, date, time, province: chart.input.province, lon: chart.input.lon, tz: chart.input.tz }));
+    setBusy(true); setError(null); setResult(null);
+    try {
+      const { buildChart } = await import("@/lib/tuvi/engine");
+      const other = await buildChart({ name: "", gender, date, time, province: chart.input.province, lon: chart.input.lon, tz: chart.input.tz });
+      const res = await match({ data: { a: factsOf(chart), b: factsOf(other), year, lang } });
+      if (res.error) setError(res.error); else setResult(res);
+    } catch { setError(lang === "vi" ? "Chưa xem được độ hợp, vui lòng thử lại." : "The compatibility check failed. Please try again."); }
+    finally { setBusy(false); }
   }
   return (
     <div className="stack" aria-labelledby="match-h">
@@ -69,12 +114,13 @@ function MatchForm({ chart, year }: { chart: TuviChart; year: number }) {
         <label>{t.matchDate}<input className="input" type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></label>
         <label>{t.matchTime}<input className="input" type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
         <Choice label={t.matchGender} value={gender} set={setGender} options={[["male", t.tuviMale], ["female", t.tuviFemale]]} />
-        <Button type="submit">{t.matchGo}</Button>
+        <Button type="submit" disabled={busy}>{busy ? (lang === "vi" ? "Đang xem…" : "Checking…") : t.matchGo}</Button>
       </form>
-      {match && (
+      {error && <p role="alert">{error}</p>}
+      {result && (
         <div lang={lang} role="status">
-          <p><strong>{t.matchScore}: {match.score}/100.</strong> {match.verdict}</p>
-          <Sections sections={match.sections} />
+          {result.score !== null && <p><strong>{t.matchScore}: {result.score}/100.</strong></p>}
+          <Sections sections={[{ id: "match", title: result.title, lines: result.lines }]} />
         </div>
       )}
     </div>
