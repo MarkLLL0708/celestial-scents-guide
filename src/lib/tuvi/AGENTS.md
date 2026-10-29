@@ -6,3 +6,4 @@
 - Screens show chart terms only through src/lib/tuvi/labels.ts (Pinyin/English for en, Hán-Việt for vi, numeric lunar date); engine Chinese keys stay internal, and src/test/tuvi-language*.test.* fail on any Chinese character or wrong-language prose.
 - Scent and shade share one chart objective (Bản Mệnh–Cục relation); equal top scores are shown together as ties, never broken by product code.
 - Recommendation cards show only the plain-language consultation from src/lib/tuvi/rec-consult.ts (chart meaning, direct vs supportive link, ritual); scores and formulas stay internal so customers see meaning, not mechanics.
+- Life-event answers (situation selectors, decade/year timeline, health check years, two-person compatibility) come from the pure src/lib/tuvi/life.ts; each section lists the uploaded skill packs it applies in internal `sources`, and customer text stays plain everyday language without star or palace names (tested in tuvi-life.test.ts).

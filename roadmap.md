@@ -49,3 +49,7 @@
 - [ ] Tử Vi: chat panel, share image, time navigation (next turn)
 - [x] Convert Today and Ask to the Tử Vi chart in English and Vietnamese
 - [x] Chart-driven scent and lip recommendations with verified/traditional/Star Notes layers, concise mobile cards and expandable comparisons
+
+- [x] Upload all 13 skill packs (fix uploader bug that dropped files); every skill enabled, health/accident/legal tagged risky but on
+- [x] Life-event questions on the chart page (relationship, work, health focus) with real years, plain Vietnamese and English
+- [x] Two-person compatibility check
