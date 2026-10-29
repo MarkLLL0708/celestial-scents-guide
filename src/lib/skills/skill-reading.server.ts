@@ -75,6 +75,8 @@ Output rules:
 - 6 to 9 sentences, each on its own line, no bullets, no numbering, no headings, no markdown.
 - Be specific: name ages and calendar years, situations, people, places, amounts of change.
 - NEVER mention star names, palace names, stems, branches, pillars, Ten Gods, book or skill names, or any Chinese characters. The customer does not know these terms.
+- State the reading directly and confidently as the skills conclude it. Do NOT add disclaimers such as "for reference only", "cannot be confirmed", "not a certain prediction", or tell the reader the chart cannot know something. One single closing safety hint is allowed only in the health topic.
+- Never open with a disclaimer; the first line must already be a concrete finding.
 - No fatalism, never predict death; frame risk years as "take care / get checked".`;
 
 function factsText(f: ChartFacts) {
