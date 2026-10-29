@@ -16,6 +16,7 @@ import { lipLine, lipName, pickLip } from "@/lib/lips";
 import { Bottle } from "@/components/scent/artwork";
 import { LipArtwork } from "@/components/scent/lip-archive";
 import { recommendLip, recommendPerfume, type Recommendation } from "@/lib/tuvi/recommendations";
+import { LifeQuestions } from "@/features/tuvi-life";
 
 function RecCard({ rec, link, art }: { rec: Recommendation; link: (x: { id: string; name: string }) => ReactNode; art: ReactNode }) {
   const { t } = useLanguage();
@@ -253,6 +254,9 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
           </details>
         </article>
       </section>
+
+      <LifeQuestions chart={chart} year={year} />
+
 
       <section className="tuvi-balance" aria-labelledby="tuvi-bal-h">
         <p className="label archive-eyebrow">{t.scentEyebrow}</p>
