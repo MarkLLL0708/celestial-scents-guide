@@ -18,6 +18,7 @@ function factsOf(c: TuviChart) {
       name: p.name, stem: p.stem, branch: p.branch, isBody: p.isBody, decade: p.decade,
       major: p.major.map((s) => s.name + (s.mutagen ? `化${s.mutagen}` : "")),
       minor: p.minor.map((s) => s.name + (s.mutagen ? `化${s.mutagen}` : "")),
+      stars: [...p.major, ...p.minor],
     })),
   };
 }
@@ -28,7 +29,7 @@ function Choice<T extends string>({ label, value, set, options }: { label: strin
       <legend className="label">{label}</legend>
       <div role="radiogroup" aria-label={label} className="tuvi-tabs">
         {options.map(([v, text]) => (
-          <button key={v} type="button" role="radio" aria-checked={value === v} aria-selected={value === v} onClick={() => set(v)}>{text}</button>
+          <Button key={v} variant="text" type="button" role="radio" aria-checked={value === v} aria-selected={value === v} onClick={() => set(v)}>{text}</Button>
         ))}
       </div>
     </fieldset>

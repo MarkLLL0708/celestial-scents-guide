@@ -8,8 +8,7 @@ import type { Perfume } from "@/data/types";
 import { PROVINCES } from "@/lib/tuvi/provinces";
 import { COUNTRIES, findCity } from "@/lib/tuvi/places";
 import type { TuviChart, TuviInput, TuviPalace } from "@/lib/tuvi/types";
-import { composeHookLines, composeReading, TOPICS, tuviElements, type TopicKey } from "@/lib/tuvi/reading";
-import { composeConsult } from "@/lib/tuvi/consult";
+import { TOPICS, tuviElements, type TopicKey } from "@/lib/tuvi/reading";
 import { branchLabel, brightLabel, bureauLabel, lunarLabel, mutagenLabel, noMajorLabel, palaceLabel, pillarsLabel, starLabel, stemLabel } from "@/lib/tuvi/labels";
 import { rankForBalance, variedRitual } from "@/lib/reading/balance";
 import { lipLine, lipName, pickLip } from "@/lib/lips";
@@ -148,15 +147,11 @@ export function TuviChartPage({ state }: { state?: string }) {
 
 function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: TuviChart; year: number; topic: TopicKey; setTopic: (k: TopicKey) => void; perfumes: Perfume[]; lang: "en" | "vi" }) {
   const { t } = useLanguage();
-  const hooks = useMemo(() => composeHookLines(chart, year, lang), [chart, year, lang]);
-  const reading = useMemo(() => composeReading(chart, topic, year, lang), [chart, topic, year, lang]);
-  const consult = useMemo(() => composeConsult(chart, topic, year, lang), [chart, topic, year, lang]);
   const elements = useMemo(() => tuviElements(chart), [chart]);
   const picks = useMemo(() => rankForBalance(perfumes, elements).slice(0, 3), [perfumes, elements]);
   const lip = useMemo(() => pickLip(elements, chart.pillars + topic), [elements, chart.pillars, topic]);
   const perfumeRec = useMemo(() => recommendPerfume(chart, perfumes, lang, variedRitual(chart.pillars + topic, lang).action), [chart, perfumes, lang, topic]);
   const lipRec = useMemo(() => recommendLip(chart, lang), [chart, lang]);
-  const [answer, setAnswer] = useState<"yes" | "no" | null>(null);
   const activeTopic = TOPICS.find((x) => x.key === topic) ?? TOPICS[0];
   const activePalace = activeTopic.palace;
   const pickPalace = (p: TuviPalace) => { const k = TOPICS.find((x) => x.palace === p.name)?.key; if (k) setTopic(k); };
@@ -178,20 +173,6 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
         </dl>
         <Link to="/tu-vi" className="quiet-link">{t.tuviEdit}</Link>
       </header>
-
-      <section className="tuvi-hooks" aria-labelledby="tuvi-hooks-h">
-        <h2 id="tuvi-hooks-h">{t.tuviHooks}</h2>
-        <p>{hooks.question}</p>
-        {hooks.showAnswer && (
-          <div className="tuvi-yesno">
-            <Button variant={answer === "yes" ? "default" : "outline"} aria-pressed={answer === "yes"} onClick={() => setAnswer("yes")}>{t.tuviYes}</Button>
-            <Button variant={answer === "no" ? "default" : "outline"} aria-pressed={answer === "no"} onClick={() => setAnswer("no")}>{t.tuviNo}</Button>
-          </div>
-        )}
-        {answer && <p aria-live="polite">{answer === "yes" ? hooks.yes : hooks.no}</p>}
-        <p>{hooks.contradiction}</p>
-        <p>{hooks.year}</p>
-      </section>
 
       <section aria-label={t.tuviPalaceGrid} className="tuvi-grid">
         {chart.palaces.map((pl) => {
@@ -217,42 +198,6 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
           <span>{bureauLabel(chart.bureau, lang)}</span>
           <span>{pillarsLabel(chart.pillars, lang)}</span>
         </div>
-      </section>
-
-      <section className="tuvi-reading">
-        <div className="stack"><h2>{t.tuviTopics}</h2><p className="muted">{t.readingIntro}</p></div>
-        <div role="tablist" aria-label={t.tuviTopics} className="tuvi-tabs">
-          {TOPICS.map((x) => (
-            <button key={x.key} role="tab" type="button" aria-selected={topic === x.key} onClick={() => setTopic(x.key)}>{lang === "en" ? x.en : x.label}</button>
-          ))}
-        </div>
-        <article key={topic} role="tabpanel" lang={lang} className="tuvi-article">
-          <h3>{lang === "en" ? activeTopic.en : activeTopic.label}</h3>
-          <p><strong>{consult.hook}</strong> {consult.body}</p>
-          <p><strong>{consult.advHook}</strong> {consult.adv}</p>
-          <div className="tuvi-verdict-wrap">
-            <h4>{t.tuviVerdict}</h4>
-            <blockquote className="tuvi-verdict">{consult.verdict}</blockquote>
-          </div>
-          {consult.glossary.length > 0 && (
-            <details open>
-              <summary>{t.tuviGlossary}</summary>
-              <dl className="tuvi-gloss">{consult.glossary.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-            </details>
-          )}
-          <details>
-            <summary>{t.tuviCore}</summary>
-            <ul>{reading.core.map((l) => <li key={l}>{l}</li>)}</ul>
-          </details>
-          <details>
-            <summary>{t.tuviRules}</summary>
-            <ul>{reading.rules.map((l) => <li key={l}>{l}</li>)}</ul>
-          </details>
-          <details>
-            <summary>{t.tuviGlossary}</summary>
-            <dl className="tuvi-gloss">{reading.glossary.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-          </details>
-        </article>
       </section>
 
       <LifeQuestions chart={chart} year={year} />

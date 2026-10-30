@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Zi Wei-first: activate upstream pattern detector and primary private rulebooks; supporting packs cross-check, never replace Zi Wei
+- [ ] Zi Wei-first: remove offline consultation output from the chart reading, retain concise bilingual live output
+- [ ] Zi Wei-first: test real reading and compatibility through the preview; report any AI access blocker
+
 - [x] Reposition customer-facing journey copy: chart discovery → available deeper interpretation → scent and shade
 - [x] Verify bilingual chart-to-products journey, mobile/desktop layouts, tests and protected-file diffs
 - [ ] Subscription upgrade blocked: no subscription, paid entitlement or payment integration exists; requires a separate authorized implementation
