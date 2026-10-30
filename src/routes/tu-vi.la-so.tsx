@@ -8,6 +8,6 @@ function Page() {
 }
 export const Route = createFileRoute("/tu-vi/la-so")({
   validateSearch: validatePreview,
-  head: () => metadata("Your twelve palaces", "Explore your personal Tử Vi chart, its star meanings and life themes, with your current ten-year cycle and this year’s reading."),
+  head: () => metadata("Your Zi Wei consultation", "Explore your Star Notes Zi Wei chart and personal consultation, with private supporting rules, current-cycle guidance and two-person compatibility."),
   component: Page,
 });

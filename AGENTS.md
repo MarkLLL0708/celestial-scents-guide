@@ -38,6 +38,6 @@
 - Every generated ritual action resolves through the shared pure reading ritual catalogue used by ritualFor, so page links, perfume matching and Cloud validation recognize the same IDs and show the same action.
 - Lip picks come from the pure src/lib/lips.ts (deterministic by chart balance + context, shade builds weakest element, finish backs strongest) so reading text, Ask text and cards always name the same product.
 - src/lib/tuvi has its own AGENTS.md; read it before changing Tử Vi code.
-- Uploaded upstream Zi Wei Next.js files live in /reference/ziwei as read-only source material outside src, because they depend on Next-only modules and are not part of the app.
+- Upstream Zi Wei source remains read-only in /reference/ziwei; its MIT-licensed formation detector is isolated in src/lib/skills/ziwei behind a structural adapter, while topic-specific primary rulebooks live in private storage and auxiliary packs cross-check rather than override them.
 - Discovery sections use the bilingual dictionary; the shop displays the existing lip starter shelf through LipArchive without adding purchase logic, so discovery never implies unavailable billing or new interpretation systems.
 - Private reading skills (.md) live in the private 'skills' storage bucket with an admin-only skills_manifest; uploads go through admin-verified server functions and default routing comes from src/lib/skills/routing.ts, so skill text never reaches customers.
