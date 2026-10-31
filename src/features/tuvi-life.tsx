@@ -1,9 +1,15 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import { useAccount } from "@/data/auth";
+import { membershipText, vnd } from "@/i18n/membership";
+import { PREMIUM_PRICE_VND } from "@/lib/membership";
+import { myMembership, startPremiumCheckout } from "@/data/membership.functions";
+import { PaymentDialog, type Checkout } from "@/features/payment";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/provider";
 import type { TuviChart } from "@/lib/tuvi/types";
-import { skillMatch, skillReading } from "@/data/skill-reading.functions";
+import { premiumReading, skillMatch, skillReading } from "@/data/skill-reading.functions";
 
 type Rel = "single" | "dating" | "married" | "divorced";
 type Work = "employee" | "owner" | "freelance" | "transition";
@@ -49,38 +55,82 @@ function Sections({ sections }: { sections: Section[] }) {
   );
 }
 
-export function LifeQuestions({ chart, year }: { chart: TuviChart; year: number }) {
+export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: number; after?: ReactNode }) {
   const { t, lang } = useLanguage();
+  const m = membershipText(lang);
+  const { user } = useAccount();
   const read = useServerFn(skillReading);
+  const readPremium = useServerFn(premiumReading);
+  const membership = useServerFn(myMembership);
+  const checkoutFn = useServerFn(startPremiumCheckout);
   const [rel, setRel] = useState<Rel>("single");
   const [work, setWork] = useState<Work>("employee");
   const [health, setHealth] = useState<HealthFocus>("prevent");
   const [sections, setSections] = useState<Section[]>([]);
-  const [busy, setBusy] = useState(false);
+  const [premium, setPremium] = useState<Section[]>([]);
+  const [isPremium, setIsPremium] = useState(false);
+  const [busy, setBusy] = useState<"" | "free" | "premium">("");
   const [error, setError] = useState<string | null>(null);
+  const [checkout, setCheckout] = useState<Checkout | null>(null);
 
+  useEffect(() => {
+    if (!user) { setIsPremium(false); return; }
+    void membership().then((r) => setIsPremium(r.premium)).catch(() => setIsPremium(false));
+  }, [user, membership]);
+
+  const fail = () => setError(lang === "vi" ? "Chưa viết được bài luận, vui lòng thử lại." : "The reading could not be written. Please try again.");
+  const payload = () => ({ data: { facts: factsOf(chart), ctx: { rel, work, health, year }, lang } });
   async function run() {
-    setBusy(true); setError(null);
-    try {
-      const res = await read({ data: { facts: factsOf(chart), ctx: { rel, work, health, year }, lang } });
-      setSections(res.sections); setError(res.error);
-    } catch { setError(lang === "vi" ? "Chưa viết được bài luận, vui lòng thử lại." : "The reading could not be written. Please try again."); }
-    finally { setBusy(false); }
+    setBusy("free"); setError(null);
+    try { const res = await read(payload()); setSections(res.sections); setError(res.error); } catch { fail(); } finally { setBusy(""); }
   }
-  // Re-read when language changes after a reading exists.
-  useEffect(() => { setSections([]); }, [chart, rel, work, health, year, lang]);
+  async function runPremium() {
+    setBusy("premium"); setError(null);
+    try { const res = await readPremium(payload()); setPremium(res.sections); setError(res.error); } catch { fail(); } finally { setBusy(""); }
+  }
+  async function unlock() {
+    try { setCheckout(await checkoutFn()); } catch { setError(m.payNotReady); }
+  }
+  const onPaid = useCallback(() => setIsPremium(true), []);
+  useEffect(() => { setSections([]); setPremium([]); }, [chart, rel, work, health, year, lang]);
 
   return (
     <section className="tuvi-reading" aria-labelledby="life-h">
-      <div className="stack"><h2 id="life-h">{t.lifeTitle}</h2><p className="muted">{t.lifeIntro}</p></div>
+      <div className="stack"><h2 id="life-h">{t.lifeTitle}</h2><p className="muted">{m.freeNote}</p></div>
       <Choice label={t.lifeRel} value={rel} set={setRel} options={[["single", t.lifeRelSingle], ["dating", t.lifeRelDating], ["married", t.lifeRelMarried], ["divorced", t.lifeRelDivorced]]} />
       <Choice label={t.lifeWork} value={work} set={setWork} options={[["employee", t.lifeWorkEmployee], ["owner", t.lifeWorkOwner], ["freelance", t.lifeWorkFreelance], ["transition", t.lifeWorkTransition]]} />
       <Choice label={t.lifeHealth} value={health} set={setHealth} options={[["prevent", t.lifeHealthPrevent], ["symptoms", t.lifeHealthSymptoms], ["surgery", t.lifeHealthSurgery]]} />
-      <Button type="button" onClick={run} disabled={busy}>
-        {busy ? (lang === "vi" ? "Đang luận giải lá số… (khoảng 1 phút)" : "Reading your chart… (about a minute)") : (lang === "vi" ? "Xem luận giải chi tiết" : "Get my detailed reading")}
+      <Button type="button" onClick={run} disabled={busy !== ""}>
+        {busy === "free" ? (lang === "vi" ? "Đang luận giải lá số… (khoảng 1 phút)" : "Reading your chart… (about a minute)") : (lang === "vi" ? "Xem bài luận miễn phí" : "Get my free reading")}
       </Button>
       {error && <p role="alert">{error}</p>}
       <div lang={lang} aria-live="polite"><Sections sections={sections} /></div>
+
+      {sections.length > 0 && (
+        <div className="paywall" aria-labelledby="premium-h">
+          <h2 id="premium-h">{m.premiumTitle}</h2>
+          <p>{m.premiumPitch}</p>
+          {isPremium ? (
+            premium.length === 0 && <Button type="button" onClick={runPremium} disabled={busy !== ""}>{busy === "premium" ? (lang === "vi" ? "Đang viết các chương… (1–2 phút)" : "Writing your chapters… (1–2 minutes)") : m.premiumGo}</Button>
+          ) : (
+            <>
+              <p className="small muted">{m.priceLine(vnd(PREMIUM_PRICE_VND))}</p>
+              <p className="small muted">{m.guaranteeLine}</p>
+              {user ? <Button type="button" onClick={unlock}>{m.unlock}</Button> : <Button asChild><Link to="/login">{m.signInFirst}</Link></Button>}
+            </>
+          )}
+          <div lang={lang} aria-live="polite"><Sections sections={premium} /></div>
+        </div>
+      )}
+      {sections.length > 0 && after}
+      {sections.length > 0 && (
+        <div className="paywall">
+          <h2>{m.masterTitle}</h2>
+          <p className="muted">{m.masterIntro}</p>
+          <Button asChild variant="outline"><Link to="/master">{m.masterCta}</Link></Button>
+        </div>
+      )}
+      <PaymentDialog checkout={checkout} onClose={() => setCheckout(null)} onPaid={onPaid} />
       <MatchForm chart={chart} year={year} />
     </section>
   );
