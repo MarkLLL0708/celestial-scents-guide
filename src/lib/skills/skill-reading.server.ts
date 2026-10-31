@@ -53,7 +53,7 @@ async function loadSkills(domains: string[], admin: any): Promise<{ text: string
     if (!text.trim()) throw new Error("A required private rule file is empty.");
     documents.push({ ...r, text });
   }
-  return selectSkillDocuments(documents);
+  return selectSkillDocuments(documents, domains);
 }
 
 const SYSTEM = (lang: Lang) => `You are a master destiny reader. You receive (1) private classical rulebooks ("skills") and (2) one person's calculated chart (Zi Wei Dou Shu palaces + Four Pillars).

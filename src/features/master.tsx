@@ -12,6 +12,12 @@ type Membership = Awaited<ReturnType<typeof myMembership>>;
 
 const slotLabel = (iso: string, lang: "en" | "vi") =>
   new Intl.DateTimeFormat(lang === "vi" ? "vi-VN" : "en-GB", { timeZone: "Asia/Ho_Chi_Minh", weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+/** Vietnam calendar day (YYYY-MM-DD) of a slot. */
+const vnDay = (iso: string) => new Date(new Date(iso).getTime() + 7 * 3600_000).toISOString().slice(0, 10);
+const dayLabel = (d: string, lang: "en" | "vi") =>
+  new Intl.DateTimeFormat(lang === "vi" ? "vi-VN" : "en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "numeric" }).format(new Date(`${d}T00:00:00Z`));
+const timeLabel = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 
 export function MasterPage() {
   const { lang } = useLanguage();
@@ -27,7 +33,10 @@ export function MasterPage() {
   const [slot, setSlot] = useState("");
   const [name, setName] = useState("");
   const [zalo, setZalo] = useState("");
-  const [questions, setQuestions] = useState("");
+  const [questions, setQuestions] = useState<string[]>(["", "", "", "", ""]);
+  const [day, setDay] = useState("");
+  const days = [...new Set(slots.map(vnDay))];
+  const daySlots = slots.filter((s) => vnDay(s) === day);
   const [reason, setReason] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [claimMsg, setClaimMsg] = useState<string | null>(null);
@@ -45,7 +54,7 @@ export function MasterPage() {
     if (!slot) return;
     setBusy(true); setMsg(null);
     try {
-      const r = await book({ data: { slot, name, zalo, questions } });
+      const r = await book({ data: { slot, name, zalo, questions: questions.map((q, i) => `${i + 1}. ${q.trim()}`).join("\n") } });
       if (r.error === "taken") setMsg(m.masterTaken);
       else if (r.paid) setMsg(m.masterConfirmed);
       else if ("orderId" in r && r.orderId) setCheckout({ orderId: r.orderId, code: r.code, amount: r.amount, qrUrl: r.qrUrl, bank: r.bank, account: r.account });
@@ -71,15 +80,36 @@ export function MasterPage() {
         <>
           {me && me.credit > 0 && <p className="paywall">{m.credit(vnd(me.credit))}</p>}
           <form onSubmit={submit} className="stack">
-            <label>{m.masterSlot}
-              <select className="input" required value={slot} onChange={(e) => setSlot(e.target.value)}>
-                <option value="" />
-                {slots.map((s) => <option key={s} value={s}>{slotLabel(s, lang)}</option>)}
-              </select>
-            </label>
+            <p className="label">{m.masterSlot}</p>
+            <fieldset>
+              <legend className="small muted">{m.masterDay}</legend>
+              <div className="master-cal">
+                {days.map((d) => (
+                  <Button key={d} type="button" variant="outline" className="day" aria-pressed={d === day} onClick={() => { setDay(d); setSlot(""); }}>
+                    {dayLabel(d, lang)}
+                  </Button>
+                ))}
+              </div>
+            </fieldset>
+            {day && (
+              <fieldset>
+                <legend className="small muted">{m.masterTime}</legend>
+                <div className="master-cal">
+                  {daySlots.length === 0 && <p className="small muted">{m.masterNoSlots}</p>}
+                  {daySlots.map((s) => <Button key={s} type="button" variant="outline" aria-pressed={s === slot} onClick={() => setSlot(s)}>{timeLabel(s)}</Button>)}
+                </div>
+              </fieldset>
+            )}
             <label>{m.masterName}<input className="input" required minLength={2} maxLength={80} value={name} onChange={(e) => setName(e.target.value)} /></label>
             <label>{m.masterZalo}<input className="input" required inputMode="tel" pattern="[0-9+ ]{8,15}" value={zalo} onChange={(e) => setZalo(e.target.value)} /></label>
-            <label>{m.masterQuestions}<textarea className="input" rows={3} maxLength={800} value={questions} onChange={(e) => setQuestions(e.target.value)} /></label>
+            <fieldset>
+              <legend className="label">{m.masterQuestions}</legend>
+              {questions.map((q, i) => (
+                <label key={i}>{m.masterQuestionN(i + 1)}
+                  <input className="input" required maxLength={300} value={q} onChange={(e) => setQuestions((all) => all.map((x, j) => (j === i ? e.target.value : x)))} />
+                </label>
+              ))}
+            </fieldset>
             <Button type="submit" disabled={busy}>{m.masterBook}</Button>
           </form>
           {msg && <p role="status">{msg}</p>}
