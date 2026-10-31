@@ -3026,7 +3026,7 @@ h3 {
 .day-pill:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .day-num { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: var(--rule) solid transparent; font-variant-numeric: tabular-nums; }
 .day-today { border-color: var(--border); }
-.day-pill[aria-pressed="true"] .day-num { background: var(--foreground); color: var(--background); }
+.day-pill[aria-pressed="true"] .day-num { background: var(--text); color: var(--bg); }
 .you-headline { overflow-wrap: anywhere; }
 .tension-list { display: flex; flex-direction: column; gap: 16px; list-style: none; padding: 0; margin: 0; }
 .tension-row { display: flex; gap: 14px; align-items: flex-start; }
@@ -3269,10 +3269,10 @@ h3 {
 .tuvi-para, .tuvi-anchor { overflow-wrap: anywhere; }
 
 /* Reading chapter tabs: one scrolling row of pills, overview open by default. */
-.reading-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 4px; border: 1px solid var(--line, currentColor); border-radius: 999px; scrollbar-width: none; max-width: 100%; }
+.reading-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 4px; border: 1px solid var(--rule); border-radius: 999px; scrollbar-width: none; max-width: 100%; }
 .reading-tabs::-webkit-scrollbar { display: none; }
 .reading-tab { flex: 0 0 auto; padding: 10px 16px; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; opacity: .75; min-height: 44px; }
-.reading-tab[aria-selected="true"] { background: var(--foreground); color: var(--background); opacity: 1; }
+.reading-tab[aria-selected="true"] { background: var(--text); color: var(--bg); opacity: 1; }
 .reading-tab[data-locked] { opacity: .5; }
 .reading-tab[aria-selected="true"][data-locked] { opacity: 1; }
 .reading-lock { margin-right: 6px; font-size: 12px; }
