@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "re
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/provider";
+import { ComingSoon } from "@/components/scent/coming-soon";
 import { StateMessage } from "@/features/shared";
 import { getPerfumes, safeGet, safeSet } from "@/data/api";
 import type { Perfume } from "@/data/types";

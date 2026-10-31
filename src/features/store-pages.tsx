@@ -428,7 +428,7 @@ export function LoginPage({ state = "" }: { state?: string }) {
   }, [store.user, navigate]);
   return (
     <div className="narrow flow">
-      <h1 className="xl mb-12">{t.navLogin}</h1>
+      <h1 className="xl login-title">{t.navLogin}</h1>
       {expired && !sent && (
         <p className="small" role="alert">{t.linkExpired}</p>
       )}
@@ -451,8 +451,8 @@ export function LoginPage({ state = "" }: { state?: string }) {
         </span>
       </Button>
       {gErr && <p className="small" role="alert">{t.googleError}</p>}
-      <p className="label muted" style={{ textAlign: "center" }}>{t.orDivider}</p>
-      <div className="chips" role="tablist">
+      <p className="label muted login-or">{t.orDivider}</p>
+      <div className="chips login-tabs" role="tablist">
         <Button size="sm" variant="secondary" aria-pressed={mode === "pw"} onClick={() => setMode("pw")}>
           {t.pwTab}
         </Button>
@@ -481,7 +481,7 @@ export function LoginPage({ state = "" }: { state?: string }) {
             }
           }}
         >
-          <UnderlineInput
+          <UnderlineInput question={false}
             type="email"
             label={t.email}
             placeholder={t.emailPlaceholder}
@@ -490,7 +490,7 @@ export function LoginPage({ state = "" }: { state?: string }) {
             autoComplete="email"
             required
           />
-          <UnderlineInput
+          <UnderlineInput question={false}
             type="password"
             label={t.password}
             value={password}
@@ -540,7 +540,7 @@ export function LoginPage({ state = "" }: { state?: string }) {
           }
         }}
       >
-        <UnderlineInput
+        <UnderlineInput question={false}
           type="email"
           label={t.email}
           placeholder={t.emailPlaceholder}
@@ -576,7 +576,7 @@ export function LoginPage({ state = "" }: { state?: string }) {
             }
           }}
         >
-          <UnderlineInput
+          <UnderlineInput question={false}
             className="login-code"
             label={t.codeLabel}
             inputMode="numeric"
@@ -607,7 +607,7 @@ export function ResetPasswordPage() {
   const [busy, setBusy] = useState(false);
   return (
     <div className="narrow flow">
-      <h1 className="xl mb-12">{t.newPwTitle}</h1>
+      <h1 className="xl login-title">{t.newPwTitle}</h1>
       <form
         className="stack"
         onSubmit={async (e) => {
@@ -621,7 +621,7 @@ export function ResetPasswordPage() {
           await navigate({ to: "/you", replace: true });
         }}
       >
-        <UnderlineInput
+        <UnderlineInput question={false}
           type="password"
           label={t.password}
           value={password}

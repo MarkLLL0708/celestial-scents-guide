@@ -7,6 +7,7 @@ import * as Accordion from "@radix-ui/react-accordion";
 import { ArrowRight, ChevronDown, ChevronLeft, ThumbsUp, ThumbsDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/provider";
+import { ComingSoon } from "@/components/scent/coming-soon";
 import type { Dictionary } from "@/i18n/en";
 import { useStore } from "@/data/context";
 import * as api from "@/data/api";
