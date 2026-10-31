@@ -86,12 +86,11 @@ async function callModel(system: string, prompt: string, signal?: AbortSignal) {
     fetch: runIdFetch.fetch,
   });
   const result = streamText({
-    model: provider.responses("openai/gpt-6-astra"),
-    instructions: system,
+    model: provider.chat("google/gemini-3.8-flash"),
+    system,
     prompt,
     abortSignal: signal,
     maxRetries: 0,
-    providerOptions: { openai: { store: false, forceReasoning: true, reasoningEffort: "low", reasoningSummary: "auto", include: ["reasoning.encrypted_content"] } },
   });
   return await result.text;
 }
