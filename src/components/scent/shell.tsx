@@ -1,5 +1,5 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
-import { ArrowLeft, HelpCircle, MessageCircle, Orbit, ShoppingBag, Sun, User, X } from "lucide-react";
+import { ArrowLeft, HelpCircle, Orbit, ShoppingBag, User, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import * as api from "@/data/api";
 import { Button } from "@/components/ui/button";
