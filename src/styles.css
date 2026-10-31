@@ -3238,7 +3238,7 @@ h3 {
 .master-topic-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .master-honest { border-top: var(--rule) solid var(--border); padding-top: 16px; }
 @media (max-width: 640px) {
-  .master-page { gap: 28px; }
+  .master-page { gap: 28px; padding-inline: 16px; }
   .master-page h1 { font-size: 30px; line-height: 1.15; }
   .master-page p, .master-page li { line-height: 1.65; }
   .master-topic { padding: 14px 12px; }

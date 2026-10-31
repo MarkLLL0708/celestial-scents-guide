@@ -62,3 +62,6 @@
 - [x] Zi Wei main brain: Ni Haixia Tianji rulebooks uploaded as ziwei-main and verified in a live reading
 - [x] Grand Master booking: 5 questions + day/time calendar
 - [ ] Owner decision: connect Ask to the full rulebook AI or keep it quick
+- [x] Master page: photo placeholder removed, full birthplace name, booking tested end to end, phone spacing
+- [x] Account page: guarantee/credit/claims card; paid chapters start writing as soon as the transfer lands
+- [ ] Owner: send Master Wang Lu's real photo when available; cancel test booking SNZ9H4MPK9 (Wed 04/11 10:00) in payments admin
