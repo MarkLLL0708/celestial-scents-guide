@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Zi Wei-first: activate upstream pattern detector and primary private rulebooks; supporting packs cross-check, never replace Zi Wei
+- [x] Zi Wei-first: activate upstream pattern detector and primary private rulebooks; supporting packs cross-check, never replace Zi Wei
 - [ ] Zi Wei-first: remove offline consultation output from the chart reading, retain concise bilingual live output
 - [ ] Zi Wei-first: test real reading and compatibility through the preview; report any AI access blocker
 
@@ -58,3 +58,7 @@
 - [x] Upload all 13 skill packs (fix uploader bug that dropped files); every skill enabled, health/accident/legal tagged risky but on
 - [x] Life-event questions on the chart page (relationship, work, health focus) with real years, plain Vietnamese and English
 - [x] Two-person compatibility check
+
+- [x] Zi Wei main brain: Ni Haixia Tianji rulebooks uploaded as ziwei-main and verified in a live reading
+- [x] Grand Master booking: 5 questions + day/time calendar
+- [ ] Owner decision: connect Ask to the full rulebook AI or keep it quick

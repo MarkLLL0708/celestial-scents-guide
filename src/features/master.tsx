@@ -54,7 +54,7 @@ export function MasterPage() {
     if (!slot) return;
     setBusy(true); setMsg(null);
     try {
-      const r = await book({ data: { slot, name, zalo, questions } });
+      const r = await book({ data: { slot, name, zalo, questions: questions.map((q, i) => `${i + 1}. ${q.trim()}`).join("\n") } });
       if (r.error === "taken") setMsg(m.masterTaken);
       else if (r.paid) setMsg(m.masterConfirmed);
       else if ("orderId" in r && r.orderId) setCheckout({ orderId: r.orderId, code: r.code, amount: r.amount, qrUrl: r.qrUrl, bank: r.bank, account: r.account });
