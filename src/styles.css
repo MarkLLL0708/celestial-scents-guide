@@ -3214,7 +3214,8 @@ h3 {
   .tuvi-article > p strong { font-size: 16px; }
   .paywall { padding: 16px; }
 }
-.master-cal { display: flex; flex-wrap: wrap; gap: 8px; }
-.master-cal button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.master-cal { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.master-cal button { width: auto; min-width: 0; padding: 10px 6px; }
+.master-cal button[aria-pressed="true"] { background: var(--text); color: var(--bg); opacity: 1; border-color: var(--text); }
 .master-cal .day { display: grid; min-width: 64px; text-align: center; line-height: 1.2; }
 .master-page fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
