@@ -3252,3 +3252,13 @@ h3 {
 .tuvi-grid-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .tuvi-grid-wrap > .tuvi-grid { min-width: 560px; }
 .login-code { letter-spacing: 0.4em; font-size: 22px; text-align: center; }
+
+/* Login spacing */
+.login-title { margin-bottom: 28px; }
+.login-or { text-align: center; margin: 20px 0; }
+.login-tabs { justify-content: center; margin-bottom: 20px; }
+.narrow.flow form.stack { gap: 20px; }
+
+/* Scent & lipstick paused */
+.coming-soon { border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 25%, transparent); padding: 28px 24px; text-align: center; display: grid; gap: 10px; margin-block: 16px; }
+.coming-soon h3 { font-size: 26px; margin: 0; }
