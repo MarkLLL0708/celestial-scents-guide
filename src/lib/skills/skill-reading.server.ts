@@ -35,6 +35,23 @@ export const TOPICS: { id: string; domains: string[]; en: string; vi: string; as
 const CJK = /[\u3400-\u9fff\uf900-\ufaff]/;
 type Row = { name: string; path: string; domains: string[]; priority: number; skill_set: string };
 
+// Per-worker cache of private rule text (10 min) so repeat readings skip storage downloads.
+const fileCache = new Map<string, { at: number; text: Promise<string> }>();
+function skillText(path: string, admin: any): Promise<string> {
+  const hit = fileCache.get(path);
+  if (hit && Date.now() - hit.at < 600_000) return hit.text;
+  const text = (async () => {
+    const { data: blob, error } = await admin.storage.from("skills").download(path);
+    if (error || !blob) throw new Error("A required private rule file could not be loaded.");
+    const t = await blob.text();
+    if (!t.trim()) throw new Error("A required private rule file is empty.");
+    return t;
+  })();
+  text.catch(() => fileCache.delete(path));
+  fileCache.set(path, { at: Date.now(), text });
+  return text;
+}
+
 async function loadSkills(domains: string[], admin: any): Promise<{ text: string; sources: string[] }> {
   const { data, error } = await admin
     .from("skills_manifest")
@@ -45,14 +62,7 @@ async function loadSkills(domains: string[], admin: any): Promise<{ text: string
     .order("priority");
   if (error) throw new Error("Skill library unavailable.");
   const rows = (data ?? []) as Row[];
-  const documents = [];
-  for (const r of rows) {
-    const { data: blob, error: downloadError } = await admin.storage.from("skills").download(r.path);
-    if (downloadError || !blob) throw new Error("A required private rule file could not be loaded.");
-    const text = await blob.text();
-    if (!text.trim()) throw new Error("A required private rule file is empty.");
-    documents.push({ ...r, text });
-  }
+  const documents = await Promise.all(rows.map(async (r) => ({ ...r, text: await skillText(r.path, admin) })));
   return selectSkillDocuments(documents, domains);
 }
 
@@ -116,8 +126,8 @@ export async function writeSkillReading(facts: ChartFacts, ctx: ReadingContext, 
   const situation = `Current year ${ctx.year}, age ${age}. Relationship status: ${ctx.rel}. Work: ${ctx.work}. Health focus: ${ctx.health}.`;
   // Preflight every library before billing; stop the whole reading on terminal AI failures.
   const libraries = await Promise.all(topics.map((t) => loadSkills(t.domains, supabaseAdmin)));
-  const sections: SkillSection[] = [];
-  for (const [i, t] of topics.entries()) {
+  return Promise.all(
+    topics.map(async (t, i): Promise<SkillSection> => {
       const library = libraries[i];
       if (!library) throw new Error("Missing topic library.");
       const { text, sources } = library;
@@ -125,9 +135,9 @@ export async function writeSkillReading(facts: ChartFacts, ctx: ReadingContext, 
       const out = await callModel(SYSTEM(lang), prompt, signal);
       const lines = toLines(out, lang);
       if (lines.length !== 3 || lines.some((line) => !line.includes("|"))) throw new Error("The reading returned an incomplete answer.");
-      sections.push({ id: t.id, title: lang === "vi" ? t.vi : t.en, lines, sources });
-  }
-  return sections;
+      return { id: t.id, title: lang === "vi" ? t.vi : t.en, lines, sources };
+    }),
+  );
 }
 
 export async function writeSkillMatch(a: ChartFacts, b: ChartFacts, year: number, lang: Lang, signal?: AbortSignal) {

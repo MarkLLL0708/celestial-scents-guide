@@ -3262,3 +3262,8 @@ h3 {
 /* Scent & lipstick paused */
 .coming-soon { border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 25%, transparent); padding: 28px 24px; text-align: center; display: grid; gap: 10px; margin-block: 16px; }
 .coming-soon h3 { font-size: 26px; margin: 0; }
+
+/* Keep reading screens inside phone width */
+.tuvi-page, .tuvi-reading, .life-choice { min-width: 0; }
+.life-choice { flex-wrap: wrap; }
+.tuvi-para, .tuvi-anchor { overflow-wrap: anywhere; }
