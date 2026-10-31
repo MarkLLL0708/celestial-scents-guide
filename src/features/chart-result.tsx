@@ -276,6 +276,21 @@ export function ScentCapsule({
   compact?: boolean;
   cta?: "both" | "ask" | "none";
 }) {
+  return <ComingSoon />;
+}
+export function ScentCapsuleLive({
+  chartId,
+  ritualId,
+  withPrice = false,
+  compact = false,
+  cta = "both",
+}: {
+  chartId: string;
+  ritualId?: string;
+  withPrice?: boolean;
+  compact?: boolean;
+  cta?: "both" | "ask" | "none";
+}) {
   const { t, lang, word } = useLanguage();
   const { add, notify } = useStore();
   const q = useQuery({
