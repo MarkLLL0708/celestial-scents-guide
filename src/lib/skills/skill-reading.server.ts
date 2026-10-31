@@ -30,7 +30,8 @@ export const TOPICS: { id: string; domains: string[]; en: string; vi: string; as
   { id: "window", domains: ["timing", "career", "love"], en: "Turning points Dec 2026 – Jun 2027", vi: "Bước ngoặt 12/2026 – 6/2027", ask: "Only December 2026 to June 2027: the one to three concrete turning points (job change, money in/out, relationship event, move, health check), each with the month(s) it is most likely and what to do. Nothing after June 2027." },
   { id: "health", domains: ["health", "accident", "legal"], en: "Health & risks", vi: "Sức khỏe & rủi ro", ask: "Within December 2026 to December 2028 only: name the SPECIFIC body parts traditionally linked to this chart (e.g. lungs, throat, stomach, liver, kidneys, heart, lower back, knees, eyes, skin), which months/years carry check-up, injury or accident risk for each, any legal/dispute risk period, and practical prevention. Never predict death." },
   { id: "timing", domains: ["timing"], en: "Timeline to end of 2028", vi: "Lộ trình đến hết 2028", ask: "A compact timeline from December 2026 to December 2028 only: for each quarter, one concrete situation to expect (work, money, love, family, health, travel) and one action. Stop at December 2028." },
-]; en: string; vi: string; ask: string }[] = [
+];
+
 const CJK = /[\u3400-\u9fff\uf900-\ufaff]/;
 type Row = { name: string; path: string; domains: string[]; priority: number; skill_set: string };
 
