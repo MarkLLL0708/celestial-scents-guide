@@ -71,6 +71,13 @@
       "when": 1793274026266,
       "tag": "0009_skills_manifest",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1793438308349,
+      "tag": "0010_membership_payments",
+      "breakpoints": true
     }
   ]
 }
