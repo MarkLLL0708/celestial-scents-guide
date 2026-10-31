@@ -857,6 +857,7 @@ export const en = {
   lifeTitle: "Ask about your own life",
   lifeIntro: "Pick your situation. Answers name real years and real situations, for you only.",
   lifeRel: "Relationship",
+  lifeAnchor: "In one sentence",
   lifeRelSingle: "Single", lifeRelDating: "Dating", lifeRelMarried: "Married", lifeRelDivorced: "Divorced or separated",
   lifeWork: "Work",
   lifeWorkEmployee: "Employed", lifeWorkOwner: "Own a business", lifeWorkFreelance: "Freelance", lifeWorkTransition: "Between jobs",
