@@ -11,6 +11,12 @@ const EXACT: Record<string, Omit<SkillDefaults, "enabled">> = {
   "ps-minglizhenbao-gangban": { domains: ["health", "legal"], priority: 20, risky: true },
   "ps-duan-shizhan": { domains: ["wealth", "love"], priority: 12, risky: false },
   "ps-duan-zhongji": { domains: ["study", "timing"], priority: 10, risky: false },
+  // Primary Zi Wei brain (Ni Haixia / Renhuai ziwei-doushu, skill_set "ziwei-main"); loaded before any supporting pack.
+  "nihai-core": { domains: ["core"], priority: 0, risky: false },
+  "nihai-sihua-timing": { domains: ["core", "timing"], priority: 0, risky: false },
+  "nihai-career-wealth": { domains: ["career", "study", "wealth", "support"], priority: 0, risky: false },
+  "nihai-love-family": { domains: ["love", "family", "personality"], priority: 0, risky: false },
+  "nihai-health": { domains: ["health", "accident", "legal"], priority: 0, risky: true },
 };
 /** Keyword → domain, checked in order. */
 const KEYWORDS: [RegExp, string[], boolean][] = [
