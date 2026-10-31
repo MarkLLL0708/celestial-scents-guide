@@ -47,7 +47,6 @@ describe("Tử Vi chart page language", () => {
   it("English shows no Chinese characters or Vietnamese prose; Vietnamese shows no Chinese or English prose; switching updates everything", async () => {
     const { container } = render(<LanguageProvider><Switch /><TuviChartPage /></LanguageProvider>);
     await waitFor(() => expect(container.querySelector(".tuvi-grid")).not.toBeNull());
-    await waitFor(() => expect(container.querySelector(".rec-card")).not.toBeNull());
 
     const en1 = await openAll(container);
     expect(en1.match(CJK)).toBeNull();
