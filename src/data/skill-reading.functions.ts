@@ -22,9 +22,12 @@ const lang = z.enum(["en", "vi"]);
 const readingInput = z.object({
   facts, lang,
   ctx: z.object({ rel: z.string().max(20), work: z.string().max(20), health: z.string().max(20), year: z.number().int().min(1900).max(2200) }),
+  topic: z.string().max(20).optional(),
 });
 type ReadingInput = z.infer<typeof readingInput>;
-async function run(data: ReadingInput, topics: readonly string[]) {
+async function run(data: ReadingInput, allowed: readonly string[]) {
+  // One tab at a time keeps each answer fast; an unknown topic falls back to the whole allowed set.
+  const topics = data.topic && allowed.includes(data.topic) ? [data.topic] : allowed;
   const { writeSkillReading } = await import("@/lib/skills/skill-reading.server");
   try {
     const sections = await writeSkillReading(data.facts, data.ctx, data.lang, topics);
