@@ -3249,3 +3249,6 @@ h3 {
 }
 .you-membership { border: var(--rule) solid var(--border); padding: 16px; display: grid; gap: 10px; }
 .you-membership ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.tuvi-grid-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tuvi-grid-wrap > .tuvi-grid { min-width: 560px; }
+.login-code { letter-spacing: 0.4em; font-size: 22px; text-align: center; }
