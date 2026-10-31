@@ -392,6 +392,13 @@ export function LoginPage({ state = "" }: { state?: string }) {
   const [error, setError] = useState(state === "error");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [code, setCode] = useState("");
+  const [codeErr, setCodeErr] = useState(false);
+  const [expired, setExpired] = useState(false);
+  useEffect(() => {
+    const h = window.location.hash + window.location.search;
+    if (/error_code=otp_expired|error=access_denied|error_description=/.test(h)) setExpired(true);
+  }, []);
   useEffect(() => {
     if (!store.user) return;
     void (async () => {
@@ -405,7 +412,10 @@ export function LoginPage({ state = "" }: { state?: string }) {
           await api.saveRitual(ritual);
           sessionStorage.removeItem("natal-notes:ritual-after-login");
         }
-        await navigate({ to: "/you", replace: true });
+        const back = sessionStorage.getItem("star-notes:after-login");
+        sessionStorage.removeItem("star-notes:after-login");
+        const dest = back && back.startsWith("/") && !back.startsWith("//") ? back : "/you";
+        await navigate({ to: dest, replace: true });
       } catch {
         setError(true);
       }
@@ -414,6 +424,9 @@ export function LoginPage({ state = "" }: { state?: string }) {
   return (
     <div className="narrow flow">
       <h1 className="xl mb-12">{t.navLogin}</h1>
+      {expired && !sent && (
+        <p className="small" role="alert">{t.linkExpired}</p>
+      )}
       <form
         className="stack"
         onSubmit={async (e) => {
@@ -454,6 +467,38 @@ export function LoginPage({ state = "" }: { state?: string }) {
         <p className="small muted" role="status">
           {t.magicSent}
         </p>
+      )}
+      {sent && (
+        <form
+          className="stack"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setBusy(true);
+            try {
+              const r = await api.verifyLoginCode(email, code.trim());
+              if (!r.ok) setCodeErr(true);
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <UnderlineInput
+            className="login-code"
+            label={t.codeLabel}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            value={code}
+            onChange={(e) => {
+              setCode(e.target.value.replace(/\D/g, ""));
+              setCodeErr(false);
+            }}
+            error={codeErr ? t.codeError : undefined}
+          />
+          <Button type="submit" loading={busy} disabled={code.length < 6}>
+            {t.codeVerify}
+          </Button>
+        </form>
       )}
     </div>
   );
