@@ -58,7 +58,7 @@ describe("Tử Vi chart page language", () => {
     const vi1 = await openAll(container);
     expect(vi1.match(CJK)).toBeNull();
     expect(vi1.match(EN_WORDS)?.[0] ?? null, vi1.slice(Math.max(0, vi1.search(EN_WORDS) - 80), vi1.search(EN_WORDS) + 40)).toBeNull();
-    expect(vi1).toContain("Tử Tức");
+    expect(vi1).toContain("Thủy Nhị Cục");
 
     await act(async () => { fireEvent.click(screen.getByText("to-en")); });
     const en2 = await openAll(container);
