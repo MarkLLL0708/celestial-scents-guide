@@ -13,7 +13,7 @@ export const CLAIM_OPENS = Date.UTC(2027, 9, 1, -7);
 export const CLAIM_CLOSES = Date.UTC(2028, 0, 1, -7);
 
 export const FREE_TOPICS = ["self", "career", "wealth", "love"] as const;
-export const PREMIUM_TOPICS = ["window", "health", "timing"] as const;
+export const PREMIUM_TOPICS = ["window", "health", "timing", "siblings", "children", "travel", "network", "property", "inner", "parents"] as const;
 
 export const guaranteeCredit = (paidVnd: number) => Math.round(paidVnd * GUARANTEE_RATE);
 export const claimOpen = (now: number) => now >= CLAIM_OPENS && now < CLAIM_CLOSES;

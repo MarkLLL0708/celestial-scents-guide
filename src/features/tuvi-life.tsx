@@ -76,6 +76,13 @@ const TABS: { id: string; paid: boolean; en: string; vi: string }[] = [
   { id: "window", paid: true, en: "Turning points to mid-2027", vi: "Bước ngoặt đến giữa 2027" },
   { id: "health", paid: true, en: "Health & risks", vi: "Sức khỏe & rủi ro" },
   { id: "timing", paid: true, en: "Timeline to 2028", vi: "Lộ trình đến 2028" },
+  { id: "siblings", paid: true, en: "Siblings & partnerships", vi: "Huynh đệ & hợp tác làm ăn" },
+  { id: "children", paid: true, en: "Children", vi: "Con cái" },
+  { id: "travel", paid: true, en: "Travel & relocation", vi: "Xuất hành & định cư" },
+  { id: "network", paid: true, en: "Benefactors & social circle", vi: "Quý nhân & bạn bè" },
+  { id: "property", paid: true, en: "Property & real estate", vi: "Nhà đất" },
+  { id: "inner", paid: true, en: "Inner peace & wellbeing", vi: "Phúc đức & tinh thần" },
+  { id: "parents", paid: true, en: "Parents & mentors", vi: "Cha mẹ & bề trên" },
   { id: "match", paid: true, en: "Partner compatibility", vi: "Độ hợp với người ấy" },
 ];
 const CTX = { rel: "unspecified", work: "unspecified", health: "unspecified" };
@@ -172,20 +179,7 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
         )}
       </div>
 
-      {done["self"] && (
-        <div className="master-cta">
-          <p className="label master-cta-badge">{lang === "vi" ? "Thỉnh ý trực tiếp 1:1" : "Private 1-on-1 consultation"}</p>
-          <h2>{lang === "vi" ? "Luận giải trực tiếp 1:1 cùng Đại Sư Vương Lộc" : "Direct consultation with Master Wang Lu"}</h2>
-          <p className="small muted">{lang === "vi" ? "Đệ tử đời thứ 80 dòng Mao Sơn Thượng Thanh · Truyền nhân Manh Phái Bát Tự" : "80th-generation Maoshan Shangqing lineage · Inheritor of Traditional Mang Pai BaZi"}</p>
-          <p>{lang === "vi" ? "Đứng trước ngã rẽ lớn về sự nghiệp, hôn nhân, tiền bạc hay gia đình? Mang 5 câu hỏi quan trọng nhất đến gặp Đại Sư và nhận câu trả lời rõ ràng cho chính lá số của bạn." : "Facing a big decision in career, marriage, money or family? Bring your 5 most important questions to the Master and get clear answers for your own chart."}</p>
-          <ul className="master-cta-points">
-            <li>{lang === "vi" ? "Gọi video riêng 60 phút" : "60-minute private video call"}</li>
-            <li>{lang === "vi" ? "Có phiên dịch tiếng Việt suốt buổi" : "Vietnamese interpreter included — no Chinese needed"}</li>
-            <li>{lang === "vi" ? "Lời khuyên cụ thể cho đúng hoàn cảnh của bạn" : "Concrete advice for your real situation"}</li>
-          </ul>
-          <Button asChild className="master-cta-btn"><Link to="/master">{lang === "vi" ? "Đặt lịch luận giải 1:1 cùng Đại Sư →" : "Book my private 1-on-1 session →"}</Link></Button>
-        </div>
-      )}
+      {done["self"] && <MasterCta />}
       <PaymentDialog checkout={checkout} onClose={() => setCheckout(null)} onPaid={onPaid} />
       {done["self"] && after}
     </section>

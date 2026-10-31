@@ -83,17 +83,7 @@ export function Landing({ state = "" }: { state?: string }) {
       </section>
 
       <section className="wide archive-section">
-        <p className="label archive-eyebrow">{t.depthEyebrow}</p>
-        <h2>{t.depthTitle}</h2>
-        <p className="archive-body muted">{t.depthIntro}</p>
-        <Button asChild variant="outline"><Link to="/tu-vi/la-so">{t.depthCta}<ArrowRight size={16} /></Link></Button>
-      </section>
-
-      <section className="wide archive-section">
-        <p className="label archive-eyebrow">{m.masterTitle}</p>
-        <h2>{m.masterTitle}</h2>
-        <p className="archive-body muted">{m.masterIntro}</p>
-        <Button asChild variant="outline"><Link to="/master">{m.masterCta}<ArrowRight size={16} /></Link></Button>
+        <MasterCta />
       </section>
 
     </>
