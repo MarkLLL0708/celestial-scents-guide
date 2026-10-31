@@ -3223,3 +3223,20 @@ h3 {
 .master-page .master-cal button[aria-pressed="true"], .master-page .master-cal button[aria-pressed="true"]:hover, .master-page .master-cal button[aria-pressed="true"]:focus-visible { background: var(--text); color: var(--bg); opacity: 1; border-color: var(--text); }
 .master-cal .day { display: grid; min-width: 64px; text-align: center; line-height: 1.2; }
 .master-page fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+
+/* Master Wang Lu profile */
+.master-page { max-width: 880px; }
+.master-profile { display: grid; grid-template-columns: 220px 1fr; gap: 32px; align-items: start; }
+.master-portrait { aspect-ratio: 3 / 4; border: var(--rule) solid var(--border); display: grid; place-items: center; align-content: center; gap: 12px; padding: 16px; text-align: center; }
+.master-seal { font-size: 40px; letter-spacing: .1em; }
+.master-creds { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.master-interpreter { border-left: 3px solid var(--text); padding: 8px 0 8px 20px; display: grid; gap: 8px; }
+.master-topics { display: grid; gap: 12px; }
+.master-topic { border: var(--rule) solid var(--border); padding: 16px; }
+.master-topic summary { cursor: pointer; display: grid; gap: 4px; list-style: none; }
+.master-topic ul { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 6px; }
+.master-q { text-align: left; width: 100%; padding: 10px 12px; border: var(--rule) solid var(--border); background: transparent; color: inherit; font: inherit; cursor: pointer; min-height: 44px; }
+.master-q[aria-pressed="true"] { border-color: var(--text); }
+.master-topic-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.master-honest { border-top: var(--rule) solid var(--border); padding-top: 16px; }
+@media (max-width: 640px) { .master-profile { grid-template-columns: 1fr; } .master-portrait { max-width: 180px; } }

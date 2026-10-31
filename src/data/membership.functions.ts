@@ -76,7 +76,7 @@ export const bookMaster = createServerFn({ method: "POST" })
     slot: z.string().datetime(),
     name: z.string().trim().min(2).max(80),
     zalo: z.string().trim().regex(/^[0-9+ ]{8,15}$/),
-    questions: z.string().trim().max(2000),
+    questions: z.string().trim().max(4000),
   }))
   .handler(async ({ data, context }) => {
     if (!masterSlots(Date.now()).includes(new Date(data.slot).toISOString())) throw new Error("This time is not available.");
