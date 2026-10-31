@@ -76,9 +76,10 @@ const TABS: { id: string; paid: boolean; en: string; vi: string }[] = [
   { id: "love", paid: true, en: "Love & family", vi: "Tình cảm & gia đình" },
   { id: "health", paid: true, en: "Health", vi: "Sức khỏe" },
   { id: "timing", paid: true, en: "Timeline to 2028", vi: "Lộ trình đến 2028" },
+  { id: "match", paid: true, en: "Partner compatibility", vi: "Độ hợp với người ấy" },
 ];
 const CTX = { rel: "unspecified", work: "unspecified", health: "unspecified" };
-const cacheKey = (c: TuviChart, lang: string, id: string) => `star-notes:reading:v2:${c.pillars}|${c.input.gender}|${c.birthYear}|${lang}|${id}`;
+const cacheKey = (c: TuviChart, lang: string, id: string) => `star-notes:reading:v3:${c.pillars}|${c.input.gender}|${c.birthYear}|${lang}|${id}`;
 function cached(key: string): Section | null { try { const r = sessionStorage.getItem(key); return r ? JSON.parse(r) as Section : null; } catch { return null; } }
 
 export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: number; after?: ReactNode }) {
@@ -110,7 +111,7 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
 
   const load = useCallback(async (id: string) => {
     const t = TABS.find((x) => x.id === id);
-    if (!t || done[id] || busy[id]) return;
+    if (!t || id === "match" || done[id] || busy[id]) return;
     if (t.paid && !isPremium) return;
     setBusy((b) => ({ ...b, [id]: true })); setErrors((e) => ({ ...e, [id]: "" }));
     try {
@@ -141,11 +142,12 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
   return (
     <section className="tuvi-reading" aria-labelledby="life-h">
       <h2 id="life-h" className="sr-only">{lang === "vi" ? "Bài luận của bạn" : "Your reading"}</h2>
+      <p className="reading-hint muted">{lang === "vi" ? "Vuốt sang để chọn phần bạn muốn xem →" : "Swipe to choose the part you want to read →"}</p>
       <div role="tablist" aria-label={lang === "vi" ? "Chọn phần muốn xem" : "Choose a part to read"} className="reading-tabs">
         {TABS.map((x) => (
           <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} className="reading-tab" data-locked={(x.paid && !isPremium) || undefined} onClick={() => setTab(x.id)}>
-            {x.paid && !isPremium && <span aria-hidden="true" className="reading-lock">🔒</span>}
-            {lang === "vi" ? x.vi : x.en}
+            <span className="tier">{x.paid && !isPremium && <span aria-hidden="true" className="reading-lock">🔒</span>}{x.paid ? (lang === "vi" ? "Trả phí" : "Paid") : (lang === "vi" ? "Miễn phí" : "Free")}</span>
+            <span>{lang === "vi" ? x.vi : x.en}</span>
           </button>
         ))}
       </div>
@@ -159,6 +161,8 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
             <p className="small muted">{m.guaranteeLine}</p>
             {user ? <Button type="button" onClick={unlock}>{m.unlock}</Button> : <Button asChild><Link to="/login" onClick={() => { try { sessionStorage.setItem("star-notes:after-login", window.location.pathname); } catch { /* ignore */ } }}>{m.signInFirst}</Link></Button>}
           </div>
+        ) : tab === "match" ? (
+          <MatchForm chart={chart} year={year} />
         ) : section ? (
           <Sections sections={[section]} />
         ) : errors[tab] ? (
@@ -168,7 +172,6 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
         )}
       </div>
 
-      {done["self"] && after}
       {done["self"] && (
         <div className="paywall">
           <h2>{m.masterTitle}</h2>
@@ -177,7 +180,7 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
         </div>
       )}
       <PaymentDialog checkout={checkout} onClose={() => setCheckout(null)} onPaid={onPaid} />
-      <MatchForm chart={chart} year={year} />
+      {done["self"] && after}
     </section>
   );
 }
