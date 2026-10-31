@@ -11,9 +11,6 @@ import { useLanguage } from "@/i18n/provider";
 import type { TuviChart } from "@/lib/tuvi/types";
 import { premiumReading, skillMatch, skillReading } from "@/data/skill-reading.functions";
 
-type Rel = "single" | "dating" | "married" | "divorced";
-type Work = "employee" | "owner" | "freelance" | "transition";
-type HealthFocus = "prevent" | "symptoms" | "surgery";
 interface Section { id: string; title: string; lines: string[] }
 
 /** Calculated chart facts only — no name, birth date or place leaves the browser. */
@@ -71,22 +68,32 @@ function Sections({ sections }: { sections: Section[] }) {
   );
 }
 
+const TABS: { id: string; paid: boolean; en: string; vi: string }[] = [
+  { id: "self", paid: false, en: "Destiny overview", vi: "Mệnh cách tổng quan" },
+  { id: "window", paid: false, en: "Turning points to mid-2027", vi: "Bước ngoặt đến giữa 2027" },
+  { id: "wealth", paid: true, en: "Money", vi: "Tài vận" },
+  { id: "career", paid: true, en: "Career", vi: "Sự nghiệp" },
+  { id: "love", paid: true, en: "Love & family", vi: "Tình cảm & gia đình" },
+  { id: "health", paid: true, en: "Health", vi: "Sức khỏe" },
+  { id: "timing", paid: true, en: "Timeline to 2028", vi: "Lộ trình đến 2028" },
+];
+const CTX = { rel: "unspecified", work: "unspecified", health: "unspecified" };
+const cacheKey = (c: TuviChart, lang: string, id: string) => `star-notes:reading:${c.pillars}|${c.input.gender}|${c.birthYear}|${lang}|${id}`;
+function cached(key: string): Section | null { try { const r = sessionStorage.getItem(key); return r ? JSON.parse(r) as Section : null; } catch { return null; } }
+
 export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: number; after?: ReactNode }) {
-  const { t, lang } = useLanguage();
+  const { lang } = useLanguage();
   const m = membershipText(lang);
   const { user } = useAccount();
   const read = useServerFn(skillReading);
   const readPremium = useServerFn(premiumReading);
   const membership = useServerFn(myMembership);
   const checkoutFn = useServerFn(startPremiumCheckout);
-  const [rel, setRel] = useState<Rel>("single");
-  const [work, setWork] = useState<Work>("employee");
-  const [health, setHealth] = useState<HealthFocus>("prevent");
-  const [sections, setSections] = useState<Section[]>([]);
-  const [premium, setPremium] = useState<Section[]>([]);
+  const [tab, setTab] = useState("self");
+  const [done, setDone] = useState<Record<string, Section>>({});
+  const [busy, setBusy] = useState<Record<string, boolean>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [isPremium, setIsPremium] = useState(false);
-  const [busy, setBusy] = useState<"" | "free" | "premium">("");
-  const [error, setError] = useState<string | null>(null);
   const [checkout, setCheckout] = useState<Checkout | null>(null);
 
   useEffect(() => {
@@ -94,59 +101,75 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
     void membership().then((r) => setIsPremium(r.premium)).catch(() => setIsPremium(false));
   }, [user, membership]);
 
-  const fail = () => setError(lang === "vi" ? "Chưa viết được bài luận, vui lòng thử lại." : "The reading could not be written. Please try again.");
-  const payload = () => ({ data: { facts: factsOf(chart), ctx: { rel, work, health, year }, lang } });
-  async function run() {
-    setBusy("free"); setError(null);
-    try { const res = await read(payload()); setSections(res.sections); setError(res.error); } catch { fail(); } finally { setBusy(""); }
-  }
-  async function runPremium() {
-    setBusy("premium"); setError(null);
-    try { const res = await readPremium(payload()); setPremium(res.sections); setError(res.error); } catch { fail(); } finally { setBusy(""); }
-  }
-  async function unlock() {
-    try { setCheckout(await checkoutFn()); } catch { setError(m.payNotReady); }
-  }
-  const [justPaid, setJustPaid] = useState(false);
-  const onPaid = useCallback(() => { setIsPremium(true); setJustPaid(true); }, []);
-  /** Paid chapters start writing the moment the transfer lands — no reload needed. */
+  // Readings are kept per chart + language in this browser tab, so they never vanish on refresh or sign-in.
   useEffect(() => {
-    if (!justPaid) return;
-    setJustPaid(false); setCheckout(null);
-    if (premium.length === 0) void runPremium();
-  }, [justPaid]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { setSections([]); setPremium([]); }, [chart, rel, work, health, year, lang]);
+    const found: Record<string, Section> = {};
+    for (const x of TABS) { const c = cached(cacheKey(chart, lang, x.id)); if (c) found[x.id] = c; }
+    setDone(found); setErrors({});
+  }, [chart, lang]);
+
+  const load = useCallback(async (id: string) => {
+    const t = TABS.find((x) => x.id === id);
+    if (!t || done[id] || busy[id]) return;
+    if (t.paid && !isPremium) return;
+    setBusy((b) => ({ ...b, [id]: true })); setErrors((e) => ({ ...e, [id]: "" }));
+    try {
+      const payload = { data: { facts: factsOf(chart), ctx: { ...CTX, year }, lang, topic: id } };
+      const res = await (t.paid ? readPremium(payload) : read(payload));
+      const sec = res.sections[0];
+      if (sec) {
+        const s: Section = { ...sec, title: lang === "vi" ? t.vi : t.en };
+        setDone((d) => ({ ...d, [id]: s }));
+        try { sessionStorage.setItem(cacheKey(chart, lang, id), JSON.stringify(s)); } catch { /* storage full */ }
+      } else setErrors((e) => ({ ...e, [id]: res.error ?? "" }));
+    } catch {
+      setErrors((e) => ({ ...e, [id]: lang === "vi" ? "Chưa viết được bài luận, vui lòng thử lại." : "The reading could not be written. Please try again." }));
+    } finally { setBusy((b) => ({ ...b, [id]: false })); }
+  }, [chart, lang, year, done, busy, isPremium, read, readPremium]);
+
+  useEffect(() => { void load(tab); }, [tab, load]);
+
+  const onPaid = useCallback(() => { setIsPremium(true); setCheckout(null); }, []);
+  async function unlock() {
+    try { setCheckout(await checkoutFn()); } catch { setErrors((e) => ({ ...e, [tab]: m.payNotReady })); }
+  }
+
+  const active = TABS.find((x) => x.id === tab) ?? TABS[0]!;
+  const locked = active.paid && !isPremium;
+  const section = done[tab];
 
   return (
     <section className="tuvi-reading" aria-labelledby="life-h">
-      <div className="stack"><h2 id="life-h">{t.lifeTitle}</h2><p className="muted">{m.freeNote}</p></div>
-      <Choice label={t.lifeRel} value={rel} set={setRel} options={[["single", t.lifeRelSingle], ["dating", t.lifeRelDating], ["married", t.lifeRelMarried], ["divorced", t.lifeRelDivorced]]} />
-      <Choice label={t.lifeWork} value={work} set={setWork} options={[["employee", t.lifeWorkEmployee], ["owner", t.lifeWorkOwner], ["freelance", t.lifeWorkFreelance], ["transition", t.lifeWorkTransition]]} />
-      <Choice label={t.lifeHealth} value={health} set={setHealth} options={[["prevent", t.lifeHealthPrevent], ["symptoms", t.lifeHealthSymptoms], ["surgery", t.lifeHealthSurgery]]} />
-      <Button type="button" onClick={run} disabled={busy !== ""}>
-        {busy === "free" ? (lang === "vi" ? "Đang luận giải lá số… (khoảng 1 phút)" : "Reading your chart… (about a minute)") : (lang === "vi" ? "Xem bài luận miễn phí" : "Get my free reading")}
-      </Button>
-      {error && <p role="alert">{error}</p>}
-      <div lang={lang} aria-live="polite"><Sections sections={sections} /></div>
+      <h2 id="life-h" className="sr-only">{lang === "vi" ? "Bài luận của bạn" : "Your reading"}</h2>
+      <div role="tablist" aria-label={lang === "vi" ? "Chọn phần muốn xem" : "Choose a part to read"} className="reading-tabs">
+        {TABS.map((x) => (
+          <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} className="reading-tab" data-locked={(x.paid && !isPremium) || undefined} onClick={() => setTab(x.id)}>
+            {x.paid && !isPremium && <span aria-hidden="true" className="reading-lock">🔒</span>}
+            {lang === "vi" ? x.vi : x.en}
+          </button>
+        ))}
+      </div>
 
-      {sections.length > 0 && (
-        <div className="paywall" aria-labelledby="premium-h">
-          <h2 id="premium-h">{m.premiumTitle}</h2>
-          <p>{m.premiumPitch}</p>
-          {isPremium ? (
-            premium.length === 0 && <Button type="button" onClick={runPremium} disabled={busy !== ""}>{busy === "premium" ? (lang === "vi" ? "Đang viết các chương… (1–2 phút)" : "Writing your chapters… (1–2 minutes)") : m.premiumGo}</Button>
-          ) : (
-            <>
-              <p className="small muted">{m.priceLine(vnd(PREMIUM_PRICE_VND))}</p>
-              <p className="small muted">{m.guaranteeLine}</p>
-              {user ? <Button type="button" onClick={unlock}>{m.unlock}</Button> : <Button asChild><Link to="/login" onClick={() => { try { sessionStorage.setItem("star-notes:after-login", window.location.pathname); } catch { /* ignore */ } }}>{m.signInFirst}</Link></Button>}
-            </>
-          )}
-          <div lang={lang} aria-live="polite"><Sections sections={premium} /></div>
-        </div>
-      )}
-      {sections.length > 0 && after}
-      {sections.length > 0 && (
+      <div role="tabpanel" lang={lang} aria-live="polite" className="reading-panel">
+        {locked ? (
+          <div className="paywall">
+            <h3>{lang === "vi" ? active.vi : active.en}</h3>
+            <p>{m.premiumPitch}</p>
+            <p className="small muted">{m.priceLine(vnd(PREMIUM_PRICE_VND))}</p>
+            <p className="small muted">{m.guaranteeLine}</p>
+            {user ? <Button type="button" onClick={unlock}>{m.unlock}</Button> : <Button asChild><Link to="/login" onClick={() => { try { sessionStorage.setItem("star-notes:after-login", window.location.pathname); } catch { /* ignore */ } }}>{m.signInFirst}</Link></Button>}
+          </div>
+        ) : section ? (
+          <Sections sections={[section]} />
+        ) : errors[tab] ? (
+          <div className="stack"><p role="alert">{errors[tab]}</p><Button type="button" variant="outline" onClick={() => void load(tab)}>{lang === "vi" ? "Thử lại" : "Try again"}</Button></div>
+        ) : (
+          <p className="reading-wait muted" role="status">{lang === "vi" ? "Đang luận giải lá số của bạn…" : "Reading your chart…"}</p>
+        )}
+      </div>
+
+      {done["self"] && after}
+      {done["self"] && (
         <div className="paywall">
           <h2>{m.masterTitle}</h2>
           <p className="muted">{m.masterIntro}</p>

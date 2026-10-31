@@ -123,7 +123,8 @@ export async function writeSkillReading(facts: ChartFacts, ctx: ReadingContext, 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const structure = ziweiStructure(facts, ctx.year);
   const age = ctx.year - facts.birthYear;
-  const situation = `Current year ${ctx.year}, age ${age}. Relationship status: ${ctx.rel}. Work: ${ctx.work}. Health focus: ${ctx.health}.`;
+  const known = (v: string) => v && v !== "unspecified";
+  const situation = `Current year ${ctx.year}, age ${age}.` + (known(ctx.rel) ? ` Relationship status: ${ctx.rel}.` : " Relationship status unknown: cover both the single and the partnered case briefly.") + (known(ctx.work) ? ` Work: ${ctx.work}.` : "") + (known(ctx.health) ? ` Health focus: ${ctx.health}.` : "");
   // Preflight every library before billing; stop the whole reading on terminal AI failures.
   const libraries = await Promise.all(topics.map((t) => loadSkills(t.domains, supabaseAdmin)));
   return Promise.all(
