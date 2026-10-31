@@ -69,17 +69,17 @@ function Sections({ sections }: { sections: Section[] }) {
 }
 
 const TABS: { id: string; paid: boolean; en: string; vi: string }[] = [
-  { id: "self", paid: false, en: "Destiny overview", vi: "Mệnh cách tổng quan" },
-  { id: "window", paid: false, en: "Turning points to mid-2027", vi: "Bước ngoặt đến giữa 2027" },
-  { id: "wealth", paid: true, en: "Money", vi: "Tài vận" },
-  { id: "career", paid: true, en: "Career", vi: "Sự nghiệp" },
-  { id: "love", paid: true, en: "Love & family", vi: "Tình cảm & gia đình" },
-  { id: "health", paid: true, en: "Health", vi: "Sức khỏe" },
+  { id: "self", paid: false, en: "Destiny overview", vi: "Tổng quan bản mệnh" },
+  { id: "career", paid: false, en: "Career", vi: "Sự nghiệp" },
+  { id: "wealth", paid: false, en: "Money", vi: "Tài vận" },
+  { id: "love", paid: false, en: "Love & marriage", vi: "Tình cảm & hôn nhân" },
+  { id: "window", paid: true, en: "Turning points to mid-2027", vi: "Bước ngoặt đến giữa 2027" },
+  { id: "health", paid: true, en: "Health & risks", vi: "Sức khỏe & rủi ro" },
   { id: "timing", paid: true, en: "Timeline to 2028", vi: "Lộ trình đến 2028" },
   { id: "match", paid: true, en: "Partner compatibility", vi: "Độ hợp với người ấy" },
 ];
 const CTX = { rel: "unspecified", work: "unspecified", health: "unspecified" };
-const cacheKey = (c: TuviChart, lang: string, id: string) => `star-notes:reading:v3:${c.pillars}|${c.input.gender}|${c.birthYear}|${lang}|${id}`;
+const cacheKey = (c: TuviChart, lang: string, id: string) => `star-notes:reading:v4:${c.pillars}|${c.input.gender}|${c.birthYear}|${lang}|${id}`;
 function cached(key: string): Section | null { try { const r = sessionStorage.getItem(key); return r ? JSON.parse(r) as Section : null; } catch { return null; } }
 
 export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: number; after?: ReactNode }) {
