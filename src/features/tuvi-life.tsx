@@ -139,7 +139,7 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
             <>
               <p className="small muted">{m.priceLine(vnd(PREMIUM_PRICE_VND))}</p>
               <p className="small muted">{m.guaranteeLine}</p>
-              {user ? <Button type="button" onClick={unlock}>{m.unlock}</Button> : <Button asChild><Link to="/login">{m.signInFirst}</Link></Button>}
+              {user ? <Button type="button" onClick={unlock}>{m.unlock}</Button> : <Button asChild><Link to="/login" onClick={() => { try { sessionStorage.setItem("star-notes:after-login", window.location.pathname); } catch { /* ignore */ } }}>{m.signInFirst}</Link></Button>}
             </>
           )}
           <div lang={lang} aria-live="polite"><Sections sections={premium} /></div>

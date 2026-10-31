@@ -25,6 +25,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "INITIAL_SESSION") { if (session?.user) { setUser(session.user); setReady(true); } return; }
       if (!["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) return;
       setUser(session?.user ?? null);
       setReady(true);
