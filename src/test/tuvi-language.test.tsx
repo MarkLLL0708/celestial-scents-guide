@@ -39,6 +39,7 @@ async function openAll(container: HTMLElement) {
     if (yes) await act(async () => { fireEvent.click(yes); });
     texts.push(pageText(container));
   }
+  if (!tabs.length) texts.push(pageText(container));
   return texts.join("\n");
 }
 
