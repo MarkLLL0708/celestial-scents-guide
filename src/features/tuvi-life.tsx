@@ -168,7 +168,7 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
         ) : errors[tab] ? (
           <div className="stack"><p role="alert">{errors[tab]}</p><Button type="button" variant="outline" onClick={() => void load(tab)}>{lang === "vi" ? "Thử lại" : "Try again"}</Button></div>
         ) : (
-          <p className="reading-wait muted" role="status">{lang === "vi" ? "Đang luận giải lá số của bạn…" : "Reading your chart…"}</p>
+          <ReadingWait vi={lang === "vi"} />
         )}
       </div>
 
@@ -223,6 +223,23 @@ function MatchForm({ chart, year }: { chart: TuviChart; year: number }) {
           <Sections sections={[{ id: "match", title: result.title, lines: result.lines }]} />
         </div>
       )}
+    </div>
+  );
+}
+
+const WAIT_STEPS = {
+  en: ["Calculating your palaces…", "Consulting the rulebooks…", "Writing your reading…"],
+  vi: ["Đang tính các cung…", "Đang tra sách luận giải…", "Đang viết bài luận…"],
+};
+function ReadingWait({ vi }: { vi: boolean }) {
+  const [i, setI] = useState(0);
+  useEffect(() => { const t = setInterval(() => setI((n) => Math.min(n + 1, 2)), 5000); return () => clearInterval(t); }, []);
+  const steps = vi ? WAIT_STEPS.vi : WAIT_STEPS.en;
+  return (
+    <div className="reading-wait" role="status" aria-live="polite">
+      <span className="reading-ring" aria-hidden="true" />
+      <p className="reading-step">{steps[i]}</p>
+      <ol className="reading-dots" aria-hidden="true">{steps.map((_, n) => <li key={n} data-on={n <= i || undefined} />)}</ol>
     </div>
   );
 }

@@ -16,7 +16,7 @@ describe("Zi Wei-first skill selection", () => {
       doc("ziwei-main", "z", ["core"], 100),
       doc("yueyan", "core-helper", ["core"], 300, 1),
       doc("mangpai", "love-helper", ["love"], 300, 50),
-    ], ["love"], 600);
+    ], ["love"], 500);
     expect(r.sources).toContain("mangpai/love-helper");
     expect(r.skipped).toEqual(["yueyan/core-helper"]);
   });

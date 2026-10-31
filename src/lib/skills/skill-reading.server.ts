@@ -61,7 +61,11 @@ async function loadSkills(domains: string[], admin: any): Promise<{ text: string
     .overlaps("domains", [...domains, "core"])
     .order("priority");
   if (error) throw new Error("Skill library unavailable.");
-  const rows = (data ?? []) as Row[];
+  const all = (data ?? []) as Row[];
+  // Speed: keep the whole Zi Wei library, plus only the top topic-specific specialist packs (by priority).
+  const primary = all.filter((r) => r.skill_set === "ziwei-main");
+  const topical = all.filter((r) => r.skill_set !== "ziwei-main" && r.domains.some((d) => domains.includes(d))).slice(0, 8);
+  const rows = [...primary, ...(topical.length ? topical : all.filter((r) => r.skill_set !== "ziwei-main").slice(0, 4))];
   const documents = await Promise.all(rows.map(async (r) => ({ ...r, text: await skillText(r.path, admin) })));
   return selectSkillDocuments(documents, domains);
 }

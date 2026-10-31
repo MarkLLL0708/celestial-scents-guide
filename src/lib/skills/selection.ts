@@ -1,4 +1,5 @@
-export const SKILL_CHARACTER_BUDGET = 250_000;
+/** Room for supporting skills on top of the whole primary Zi Wei library (kept small for speed). */
+export const SKILL_CHARACTER_BUDGET = 40_000;
 export interface SkillDocument { name: string; skill_set: string; text: string; domains: string[]; priority: number }
 
 /**
@@ -13,7 +14,7 @@ export function selectSkillDocuments(documents: SkillDocument[], topicDomains: s
   const block = (d: SkillDocument) => `=== ${d.skill_set === "ziwei-main" ? "PRIMARY ZI WEI" : "SUPPORTING SKILL"} ${d.skill_set}/${d.name} ===\n${d.text}`;
   const chosen = [...primary];
   let used = primary.reduce((n, d) => n + block(d).length + 2, 0);
-  if (used > budget) throw new Error("The primary Zi Wei library alone exceeds the reading limit.");
+  const limit = used + budget;
   const relevant = (d: SkillDocument) => (d.domains.some((x) => topicDomains.includes(x)) ? 0 : 1);
   const helpers = documents
     .filter((d) => d.skill_set !== "ziwei-main")
@@ -21,7 +22,7 @@ export function selectSkillDocuments(documents: SkillDocument[], topicDomains: s
   const skipped: string[] = [];
   for (const d of helpers) {
     const size = block(d).length + 2;
-    if (used + size <= budget) { chosen.push(d); used += size; } else skipped.push(`${d.skill_set}/${d.name}`);
+    if (used + size <= limit) { chosen.push(d); used += size; } else skipped.push(`${d.skill_set}/${d.name}`);
   }
   return { text: chosen.map(block).join("\n\n"), sources: chosen.map((d) => `${d.skill_set}/${d.name}`), skipped };
 }
