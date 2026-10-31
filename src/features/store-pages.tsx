@@ -395,6 +395,11 @@ export function LoginPage({ state = "" }: { state?: string }) {
   const [code, setCode] = useState("");
   const [codeErr, setCodeErr] = useState(false);
   const [expired, setExpired] = useState(false);
+  const [mode, setMode] = useState<"pw" | "code">("pw");
+  const [password, setPassword] = useState("");
+  const [signUp, setSignUp] = useState(false);
+  const [pwMsg, setPwMsg] = useState("");
+  const [gErr, setGErr] = useState(false);
   useEffect(() => {
     const h = window.location.hash + window.location.search;
     if (/error_code=otp_expired|error=access_denied|error_description=/.test(h)) setExpired(true);
@@ -427,6 +432,87 @@ export function LoginPage({ state = "" }: { state?: string }) {
       {expired && !sent && (
         <p className="small" role="alert">{t.linkExpired}</p>
       )}
+      <Button
+        variant="secondary"
+        onClick={async () => {
+          setGErr(false);
+          const r = await api.loginWithGoogle();
+          if (!r.ok) setGErr(true);
+        }}
+      >
+        {t.googleBtn}
+      </Button>
+      {gErr && <p className="small" role="alert">{t.googleError}</p>}
+      <p className="label muted" style={{ textAlign: "center" }}>{t.orDivider}</p>
+      <div className="chips" role="tablist">
+        <Button size="sm" variant="secondary" aria-pressed={mode === "pw"} onClick={() => setMode("pw")}>
+          {t.pwTab}
+        </Button>
+        <Button size="sm" variant="secondary" aria-pressed={mode === "code"} onClick={() => setMode("code")}>
+          {t.codeTab}
+        </Button>
+      </div>
+      {mode === "pw" ? (
+        <form
+          className="stack"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setPwMsg("");
+            if (password.length < 8) return setPwMsg(t.pwShort);
+            setBusy(true);
+            try {
+              if (signUp) {
+                const r = await api.signUpWithPassword(email, password);
+                setPwMsg(r.ok ? (r.signedIn ? "" : t.pwConfirmSent) : t.emailError);
+              } else {
+                const r = await api.loginWithPassword(email, password);
+                if (!r.ok) setPwMsg(t.pwError);
+              }
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <UnderlineInput
+            type="email"
+            label={t.email}
+            placeholder={t.emailPlaceholder}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            required
+          />
+          <UnderlineInput
+            type="password"
+            label={t.password}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete={signUp ? "new-password" : "current-password"}
+            required
+          />
+          {pwMsg && <p className="small" role="status">{pwMsg}</p>}
+          <Button type="submit" loading={busy}>
+            {signUp ? t.pwSignUp : t.pwSignIn}
+          </Button>
+          <Button type="button" variant="text" onClick={() => setSignUp(!signUp)}>
+            {signUp ? t.pwToggleIn : t.pwToggleUp}
+          </Button>
+          {!signUp && (
+            <Button
+              type="button"
+              variant="text"
+              onClick={async () => {
+                if (!email) return setPwMsg(t.emailError);
+                const r = await api.sendPasswordReset(email);
+                setPwMsg(r.ok ? t.pwResetSent : t.emailError);
+              }}
+            >
+              {t.pwForgot}
+            </Button>
+          )}
+        </form>
+      ) : (
+      <>
       <form
         className="stack"
         onSubmit={async (e) => {
@@ -500,6 +586,44 @@ export function LoginPage({ state = "" }: { state?: string }) {
           </Button>
         </form>
       )}
+      </>
+      )}
+    </div>
+  );
+}
+export function ResetPasswordPage() {
+  const { t } = useLanguage();
+  const navigate = useNavigate();
+  const [password, setPassword] = useState("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="narrow flow">
+      <h1 className="xl mb-12">{t.newPwTitle}</h1>
+      <form
+        className="stack"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (password.length < 8) return setMsg(t.pwShort);
+          setBusy(true);
+          const r = await api.setNewPassword(password);
+          setBusy(false);
+          if (!r.ok) return setMsg(t.linkExpired);
+          setMsg(t.newPwDone);
+          await navigate({ to: "/you", replace: true });
+        }}
+      >
+        <UnderlineInput
+          type="password"
+          label={t.password}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="new-password"
+          required
+        />
+        {msg && <p className="small" role="status">{msg}</p>}
+        <Button type="submit" loading={busy}>{t.newPwSave}</Button>
+      </form>
     </div>
   );
 }
