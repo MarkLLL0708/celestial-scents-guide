@@ -52,7 +52,7 @@ describe("Tử Vi chart page language", () => {
     const en1 = await openAll(container);
     expect(en1.match(CJK)).toBeNull();
     expect(en1.match(VI_LETTERS)?.[0] ?? null, en1.slice(Math.max(0, en1.search(VI_LETTERS) - 80), en1.search(VI_LETTERS) + 40)).toBeNull();
-    expect(en1).toContain("Children palace");
+    expect(en1).toContain("Water Bureau");
 
     await act(async () => { fireEvent.click(screen.getByText("to-vi")); });
     const vi1 = await openAll(container);
