@@ -1,4 +1,4 @@
-import { zoneOffsetMinutes } from "./places";
+import { findCity, zoneOffsetMinutes } from "./places";
 /** 63 Vietnamese provinces/cities (pre-2025 list) with the longitude of the provincial centre, for true solar time. */
 export interface Province { id: string; name: string; lon: number }
 const P = (id: string, name: string, lon: number): Province => ({ id, name, lon });
@@ -50,4 +50,13 @@ export function trueSolar(dateISO: string, time: string, lon: number, tz?: strin
   const hourIndex = minutes >= 23 * 60 ? 12 : Math.floor((minutes + 60) / 120);
   const iso = solar.toISOString();
   return { date: iso.slice(0, 10), time: iso.slice(11, 16), offset: Math.round(offset), hourIndex };
+}
+
+/** Human-readable birthplace for a saved province or world-city id, e.g. "Hà Nội, Việt Nam" or "Tokyo, Japan". */
+export function placeName(id: string, lang: "en" | "vi" = "vi"): string {
+  const p = PROVINCES.find((x) => x.id === id);
+  if (p) return `${p.name}, ${lang === "vi" ? "Việt Nam" : "Vietnam"}`;
+  const w = findCity(id);
+  if (w) return w.city.name === w.country.en ? w.city.name : `${w.city.name}, ${w.country[lang]}`;
+  return id;
 }

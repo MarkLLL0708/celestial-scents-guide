@@ -10,10 +10,6 @@ export function MasterProfile({ topic, onTopic, onPick, picked }: { topic: Topic
   return (
     <>
       <section className="master-profile" aria-labelledby="wl-h">
-        <div className="master-portrait" role="img" aria-label={p.portrait}>
-          <span lang="zh" className="master-seal">{p.nameZh}</span>
-          <span className="small muted">{p.portrait}</span>
-        </div>
         <div className="stack">
           <p className="label">{p.role}</p>
           <h1 id="wl-h">{p.name} <span lang="zh">({p.nameZh})</span></h1>

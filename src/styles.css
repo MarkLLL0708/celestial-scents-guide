@@ -3226,9 +3226,7 @@ h3 {
 
 /* Master Wang Lu profile */
 .master-page { max-width: 880px; }
-.master-profile { display: grid; grid-template-columns: 220px 1fr; gap: 32px; align-items: start; }
-.master-portrait { aspect-ratio: 3 / 4; border: var(--rule) solid var(--border); display: grid; place-items: center; align-content: center; gap: 12px; padding: 16px; text-align: center; }
-.master-seal { font-size: 40px; letter-spacing: .1em; }
+.master-profile { display: grid; gap: 24px; }
 .master-creds { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
 .master-interpreter { border-left: 3px solid var(--text); padding: 8px 0 8px 20px; display: grid; gap: 8px; }
 .master-topics { display: grid; gap: 12px; }
@@ -3239,4 +3237,15 @@ h3 {
 .master-q[aria-pressed="true"] { border-color: var(--text); }
 .master-topic-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .master-honest { border-top: var(--rule) solid var(--border); padding-top: 16px; }
-@media (max-width: 640px) { .master-profile { grid-template-columns: 1fr; } .master-portrait { max-width: 180px; } }
+@media (max-width: 640px) {
+  .master-page { gap: 28px; padding-inline: 16px; }
+  .master-page h1 { font-size: 30px; line-height: 1.15; }
+  .master-page p, .master-page li { line-height: 1.65; }
+  .master-topic { padding: 14px 12px; }
+  .master-q { padding: 12px; min-height: 48px; }
+  .master-topic-actions > * { flex: 1 1 100%; min-height: 48px; }
+  .master-page .input { min-height: 48px; font-size: 16px; }
+  .master-page textarea.input { min-height: 96px; }
+}
+.you-membership { border: var(--rule) solid var(--border); padding: 16px; display: grid; gap: 10px; }
+.you-membership ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
