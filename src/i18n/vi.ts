@@ -859,6 +859,7 @@ export const vi: Dictionary = {
   lifeTitle: "Hỏi về chính cuộc đời bạn",
   lifeIntro: "Chọn hoàn cảnh hiện tại. Câu trả lời nêu năm cụ thể, chuyện cụ thể, chỉ dành cho bạn.",
   lifeRel: "Tình cảm",
+  lifeAnchor: "Đúc kết một câu",
   lifeRelSingle: "Độc thân", lifeRelDating: "Đang hẹn hò", lifeRelMarried: "Đã kết hôn", lifeRelDivorced: "Đã ly hôn hoặc ly thân",
   lifeWork: "Công việc",
   lifeWorkEmployee: "Đi làm công ty", lifeWorkOwner: "Tự kinh doanh", lifeWorkFreelance: "Làm tự do", lifeWorkTransition: "Đang tìm việc mới",

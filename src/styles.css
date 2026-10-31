@@ -3138,6 +3138,10 @@ h3 {
 .tuvi-article details + details { border-top: var(--rule) solid var(--border); padding-top: 16px; }
 .tuvi-article summary { cursor: pointer; text-transform: lowercase; color: var(--text-muted); min-height: 32px; }
 .tuvi-article ul { margin: 12px 0 0; padding-left: 18px; display: grid; gap: 8px; color: var(--text-muted); }
+.tuvi-para b { font-weight: 700; color: var(--text); }
+.tuvi-anchor { margin: 0; padding: 4px 0 4px 20px; border-left: 3px solid var(--text); display: grid; gap: 6px; }
+.tuvi-anchor p { font-family: var(--font-display, inherit); font-size: 20px; line-height: 1.5; margin: 0; }
+@media (max-width: 640px) { .tuvi-anchor p { font-size: 17px; } }
 .tuvi-gloss { display: grid; gap: 12px; margin-top: 12px; }
 .tuvi-gloss dt { color: var(--accent); }
 .tuvi-gloss dd { margin: 0; color: var(--text-muted); }

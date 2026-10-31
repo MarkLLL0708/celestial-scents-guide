@@ -42,13 +42,29 @@ function Choice<T extends string>({ label, value, set, options }: { label: strin
   );
 }
 
+/** First sentence becomes the bold hook, the rest flows after it. */
+function splitHook(text: string): [string, string] {
+  const m = text.match(/^(.+?[.!?。])\s+(.*)$/s);
+  return m ? [m[1] ?? text, m[2] ?? ""] : [text, ""];
+}
+
 function Sections({ sections }: { sections: Section[] }) {
+  const { t } = useLanguage();
   return (
     <>
       {sections.map((s) => (
         <article key={s.id} className="tuvi-article">
           <h3>{s.title}</h3>
-          {s.lines.map((l) => { const [k, v] = l.includes("|") ? l.split("|", 2) : [null, l]; return <p key={l}>{k && <strong>{k}: </strong>}{v}</p>; })}
+          {s.lines.map((l) => {
+            const i = l.indexOf("|");
+            const kind = i > 0 ? l.slice(0, i) : "";
+            const text = i > 0 ? l.slice(i + 1) : l;
+            if (kind === "anchor") return (
+              <blockquote key={l} className="tuvi-anchor"><span className="label">{t.lifeAnchor}</span><p>{text}</p></blockquote>
+            );
+            const [hook, rest] = splitHook(text);
+            return <p key={l} className="tuvi-para"><b>{hook}</b> {rest}</p>;
+          })}
         </article>
       ))}
     </>
