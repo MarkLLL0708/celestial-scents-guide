@@ -28,6 +28,7 @@ import { UnderlineInput, Skeleton, SectionHeader } from "@/components/scent/cont
 import { ScentDialog } from "@/components/scent/dialog";
 import { StateMessage, ProductSkeletons } from "./shared";
 import * as Tabs from "@radix-ui/react-tabs";
+import { MembershipCard } from "./membership-card";
 import type { Perfume } from "@/data/types";
 import { PerfumePrice, PerfumeStory, perfumeName } from "@/components/scent/catalogue-details";
 import { membershipText } from "@/i18n/membership";
@@ -666,6 +667,7 @@ export function YouPage({ state = "" }: { state?: string }) {
           <Tabs.Trigger value="settings" className="you-tab">{t.youTabSettings}</Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content value="saved" className="you-panel">
+          <section className="section"><MembershipCard /></section>
           <section className="section">
             <SectionHeader>{t.myCharts}</SectionHeader>
             <SavedList state={state} />

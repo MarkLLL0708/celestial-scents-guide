@@ -107,7 +107,14 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
   async function unlock() {
     try { setCheckout(await checkoutFn()); } catch { setError(m.payNotReady); }
   }
-  const onPaid = useCallback(() => setIsPremium(true), []);
+  const [justPaid, setJustPaid] = useState(false);
+  const onPaid = useCallback(() => { setIsPremium(true); setJustPaid(true); }, []);
+  /** Paid chapters start writing the moment the transfer lands — no reload needed. */
+  useEffect(() => {
+    if (!justPaid) return;
+    setJustPaid(false); setCheckout(null);
+    if (premium.length === 0) void runPremium();
+  }, [justPaid]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setSections([]); setPremium([]); }, [chart, rel, work, health, year, lang]);
 
   return (
