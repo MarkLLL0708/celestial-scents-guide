@@ -11,6 +11,8 @@ vi.mock("@/data/api", async () => {
   const names = (await import("@/data/perfume-names.json")).default;
   return { safeGet: () => stored, safeSet: () => {}, getPerfumes: async () => names };
 });
+// The reading writer runs on the server; this test only checks the page's own labels.
+vi.mock("@tanstack/react-start", async (orig) => ({ ...(await orig<object>()), useServerFn: () => () => new Promise(() => {}) }));
 
 const { LanguageProvider, useLanguage } = await import("@/i18n/provider");
 const { TuviChartPage } = await import("@/features/tuvi");
