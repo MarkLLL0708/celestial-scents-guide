@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { FREE_TOPICS, PREMIUM_TOPICS } from "@/lib/membership";
 
 const facts = z.object({
   gender: z.enum(["male", "female"]),
@@ -17,21 +19,35 @@ const facts = z.object({
 });
 const lang = z.enum(["en", "vi"]);
 
-/** Customer reading: every section is written live from the uploaded skill files. */
+const readingInput = z.object({
+  facts, lang,
+  ctx: z.object({ rel: z.string().max(20), work: z.string().max(20), health: z.string().max(20), year: z.number().int().min(1900).max(2200) }),
+});
+type ReadingInput = z.infer<typeof readingInput>;
+async function run(data: ReadingInput, topics: readonly string[]) {
+  const { writeSkillReading } = await import("@/lib/skills/skill-reading.server");
+  try {
+    const sections = await writeSkillReading(data.facts, data.ctx, data.lang, topics);
+    return { sections: sections.map(({ id, title, lines }) => ({ id, title, lines })), error: null as string | null };
+  } catch (e) {
+    console.error("skillReading", e);
+    return { sections: [] as { id: string; title: string; lines: string[] }[], error: readingError(e, data.lang) };
+  }
+}
+
+/** Free reading (no sign-in): personality + December 2026 – June 2027 only. */
 export const skillReading = createServerFn({ method: "POST" })
-  .inputValidator(z.object({
-    facts, lang,
-    ctx: z.object({ rel: z.string().max(20), work: z.string().max(20), health: z.string().max(20), year: z.number().int().min(1900).max(2200) }),
-  }))
-  .handler(async ({ data }) => {
-    const { writeSkillReading } = await import("@/lib/skills/skill-reading.server");
-    try {
-      const sections = await writeSkillReading(data.facts, data.ctx, data.lang);
-      return { sections: sections.map(({ id, title, lines }) => ({ id, title, lines })), error: null as string | null };
-    } catch (e) {
-      console.error("skillReading", e);
-      return { sections: [], error: readingError(e, data.lang) };
-    }
+  .inputValidator(readingInput)
+  .handler(async ({ data }) => run(data, FREE_TOPICS));
+
+/** Premium chapters: signed in and paid. The server checks the entitlement; the screen cannot unlock it. */
+export const premiumReading = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(readingInput)
+  .handler(async ({ data, context }) => {
+    const { data: ent } = await context.supabase.from("entitlements").select("premium").eq("user_id", context.userId).maybeSingle();
+    if (!ent?.premium) return { sections: [], error: data.lang === "vi" ? "Cần mở khóa bản Chuyên Luận để xem phần này." : "Unlock the full reading to see this." };
+    return run(data, PREMIUM_TOPICS);
   });
 
 export const skillMatch = createServerFn({ method: "POST" })
