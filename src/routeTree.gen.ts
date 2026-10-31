@@ -37,6 +37,7 @@ import { Route as TuViIndexRouteImport } from './routes/tu-vi.index'
 import { Route as TuViLaSoRouteImport } from './routes/tu-vi.la-so'
 import { Route as ApiPublicWriteReadingRouteImport } from './routes/api/public/write-reading'
 import { Route as ChartResultIdRouteImport } from './routes/chart.result.$id'
+import { Route as ApiPublicSepayWebhookRouteImport } from './routes/api/public/sepay/webhook'
 import { Route as ChartResultIdShelfRouteImport } from './routes/chart.result.$id_.shelf'
 import { Route as ChartResultIdReadTopicRouteImport } from './routes/chart.result.$id_.read.$topic'
 
@@ -180,6 +181,11 @@ const ChartResultIdRoute = ChartResultIdRouteImport.update({
   path: '/chart/result/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSepayWebhookRoute = ApiPublicSepayWebhookRouteImport.update({
+  id: '/api/public/sepay/webhook',
+  path: '/api/public/sepay/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChartResultIdShelfRoute = ChartResultIdShelfRouteImport.update({
   id: '/chart/result/$id_/shelf',
   path: '/chart/result/$id/shelf',
@@ -220,6 +226,7 @@ export interface FileRoutesByFullPath {
   '/tu-vi/': typeof TuViIndexRoute
   '/api/public/write-reading': typeof ApiPublicWriteReadingRoute
   '/chart/result/$id': typeof ChartResultIdRoute
+  '/api/public/sepay/webhook': typeof ApiPublicSepayWebhookRoute
   '/chart/result/$id/shelf': typeof ChartResultIdShelfRoute
   '/chart/result/$id/read/$topic': typeof ChartResultIdReadTopicRoute
 }
@@ -251,6 +258,7 @@ export interface FileRoutesByTo {
   '/tu-vi': typeof TuViIndexRoute
   '/api/public/write-reading': typeof ApiPublicWriteReadingRoute
   '/chart/result/$id': typeof ChartResultIdRoute
+  '/api/public/sepay/webhook': typeof ApiPublicSepayWebhookRoute
   '/chart/result/$id/shelf': typeof ChartResultIdShelfRoute
   '/chart/result/$id/read/$topic': typeof ChartResultIdReadTopicRoute
 }
@@ -284,6 +292,7 @@ export interface FileRoutesById {
   '/tu-vi/': typeof TuViIndexRoute
   '/api/public/write-reading': typeof ApiPublicWriteReadingRoute
   '/chart/result/$id': typeof ChartResultIdRoute
+  '/api/public/sepay/webhook': typeof ApiPublicSepayWebhookRoute
   '/chart/result/$id_/shelf': typeof ChartResultIdShelfRoute
   '/chart/result/$id_/read/$topic': typeof ChartResultIdReadTopicRoute
 }
@@ -318,6 +327,7 @@ export interface FileRouteTypes {
     | '/tu-vi/'
     | '/api/public/write-reading'
     | '/chart/result/$id'
+    | '/api/public/sepay/webhook'
     | '/chart/result/$id/shelf'
     | '/chart/result/$id/read/$topic'
   fileRoutesByTo: FileRoutesByTo
@@ -349,6 +359,7 @@ export interface FileRouteTypes {
     | '/tu-vi'
     | '/api/public/write-reading'
     | '/chart/result/$id'
+    | '/api/public/sepay/webhook'
     | '/chart/result/$id/shelf'
     | '/chart/result/$id/read/$topic'
   id:
@@ -381,6 +392,7 @@ export interface FileRouteTypes {
     | '/tu-vi/'
     | '/api/public/write-reading'
     | '/chart/result/$id'
+    | '/api/public/sepay/webhook'
     | '/chart/result/$id_/shelf'
     | '/chart/result/$id_/read/$topic'
   fileRoutesById: FileRoutesById
@@ -412,6 +424,7 @@ export interface RootRouteChildren {
   TuViIndexRoute: typeof TuViIndexRoute
   ApiPublicWriteReadingRoute: typeof ApiPublicWriteReadingRoute
   ChartResultIdRoute: typeof ChartResultIdRoute
+  ApiPublicSepayWebhookRoute: typeof ApiPublicSepayWebhookRoute
   ChartResultIdShelfRoute: typeof ChartResultIdShelfRoute
   ChartResultIdReadTopicRoute: typeof ChartResultIdReadTopicRoute
 }
@@ -614,6 +627,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChartResultIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/sepay/webhook': {
+      id: '/api/public/sepay/webhook'
+      path: '/api/public/sepay/webhook'
+      fullPath: '/api/public/sepay/webhook'
+      preLoaderRoute: typeof ApiPublicSepayWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/chart/result/$id_/shelf': {
       id: '/chart/result/$id_/shelf'
       path: '/chart/result/$id/shelf'
@@ -670,6 +690,7 @@ const rootRouteChildren: RootRouteChildren = {
   TuViIndexRoute: TuViIndexRoute,
   ApiPublicWriteReadingRoute: ApiPublicWriteReadingRoute,
   ChartResultIdRoute: ChartResultIdRoute,
+  ApiPublicSepayWebhookRoute: ApiPublicSepayWebhookRoute,
   ChartResultIdShelfRoute: ChartResultIdShelfRoute,
   ChartResultIdReadTopicRoute: ChartResultIdReadTopicRoute,
 }
