@@ -287,6 +287,10 @@ export async function login(email: string): Promise<{ ok: boolean }> {
   });
   return { ok: !error };
 }
+export async function verifyLoginCode(email: string, token: string): Promise<{ ok: boolean }> {
+  const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+  return { ok: !error };
+}
 /** Admin CSV import: validates against the controlled vocabularies, errors carry row numbers. */
 export async function importPerfumesCsv(
   file: File,

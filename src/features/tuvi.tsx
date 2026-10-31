@@ -179,7 +179,7 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
         <Link to="/tu-vi" className="quiet-link">{t.tuviEdit}</Link>
       </header>
 
-      <section aria-label={t.tuviPalaceGrid} className="tuvi-grid">
+      <div className="tuvi-grid-wrap"><section aria-label={t.tuviPalaceGrid} className="tuvi-grid">
         {chart.palaces.map((pl) => {
           const [r, c] = POS[pl.branch];
           return (
@@ -203,7 +203,7 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
           <span>{bureauLabel(chart.bureau, lang)}</span>
           <span>{pillarsLabel(chart.pillars, lang)}</span>
         </div>
-      </section>
+      </section></div>
 
       <LifeQuestions chart={chart} year={year} after={
       <section className="tuvi-balance" aria-labelledby="tuvi-bal-h">

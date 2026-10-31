@@ -152,6 +152,10 @@ export const vi: Dictionary = {
   emailPlaceholder: "Ban@example.com",
   login: "ĐĂNG NHẬP",
   magicSent: "Kiểm tra email để nhận liên kết đăng nhập.",
+  codeLabel: "Hoặc nhập mã 6 số trong email",
+  codeVerify: "Đăng nhập bằng mã",
+  codeError: "Mã không đúng hoặc đã hết hạn. Hãy yêu cầu mã mới.",
+  linkExpired: "Liên kết đăng nhập đã hết hạn hoặc đã được dùng. Yêu cầu liên kết mới bên dưới, hoặc dùng mã 6 số.",
   accountError: "Chưa thực hiện được thao tác này. Vui lòng thử lại.",
   deleteMyData: "Xóa dữ liệu của tôi",
   deleteDataConfirm:

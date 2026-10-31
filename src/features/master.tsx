@@ -54,6 +54,20 @@ export function MasterPage() {
     return i < 0 ? all : all.map((x, j) => (j === i ? q : x));
   });
   useEffect(() => {
+    try {
+      const d = sessionStorage.getItem("star-notes:master-draft");
+      if (d) {
+        const s = JSON.parse(d) as { topic?: TopicId; questions?: string[]; name?: string; dob?: string; btime?: string; place?: string; clang?: string; zalo?: string };
+        if (s.topic) setTopic(s.topic);
+        if (s.questions?.length === 5) setQuestions(s.questions);
+        if (s.name) setName(s.name);
+        if (s.dob) setDob(s.dob);
+        if (s.btime) setBtime(s.btime);
+        if (s.place) setPlace(s.place);
+        if (s.clang) setClang(s.clang);
+        if (s.zalo) setZalo(s.zalo);
+      }
+    } catch { /* ignore */ }
     const raw = safeGet(TUVI_KEY);
     if (!raw) return;
     try {
@@ -64,6 +78,12 @@ export function MasterPage() {
       if (c.province) setPlace((pl) => pl || placeName(c.province!, lang));
     } catch { /* ignore */ }
   }, []);
+  const saveDraft = () => {
+    try {
+      sessionStorage.setItem("star-notes:master-draft", JSON.stringify({ topic, questions, name, dob, btime, place, clang, zalo }));
+      sessionStorage.setItem("star-notes:after-login", "/master");
+    } catch { /* ignore */ }
+  };
   const [day, setDay] = useState("");
   const days = [...new Set(slots.map(vnDay))];
   const daySlots = slots.filter((s) => vnDay(s) === day);
