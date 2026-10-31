@@ -3280,5 +3280,12 @@ h3 {
 .reading-hint { font-size: 13px; margin: 0; }
 .reading-lock { margin-right: 4px; }
 .reading-panel { min-height: 160px; }
-.reading-wait { padding: 32px 0; text-align: center; animation: reading-pulse 1.6s ease-in-out infinite; }
+.reading-wait { padding: 32px 12px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; min-width: 0; }
+.reading-ring { width: 44px; height: 44px; border-radius: 50%; border: 3px solid color-mix(in oklch, var(--accent) 22%, transparent); border-top-color: var(--accent); animation: reading-spin 1s linear infinite; }
+.reading-step { margin: 0; color: var(--accent); font-size: 0.95rem; overflow-wrap: anywhere; animation: reading-pulse 1.6s ease-in-out infinite; }
+.reading-dots { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.reading-dots li { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in oklch, var(--accent) 25%, transparent); transition: background .4s; }
+.reading-dots li[data-on] { background: var(--accent); }
+@keyframes reading-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .reading-ring, .reading-step { animation: none; } }
 @keyframes reading-pulse { 50% { opacity: .4; } }

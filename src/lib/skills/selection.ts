@@ -1,4 +1,4 @@
-export const SKILL_CHARACTER_BUDGET = 250_000;
+export const SKILL_CHARACTER_BUDGET = 70_000;
 export interface SkillDocument { name: string; skill_set: string; text: string; domains: string[]; priority: number }
 
 /**
