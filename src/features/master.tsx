@@ -7,6 +7,11 @@ import { useAccount } from "@/data/auth";
 import { membershipText, vnd } from "@/i18n/membership";
 import { adminPayments as adminPaymentsFn, bookMaster, decideClaim as decideClaimFn, masterAvailability, myMembership, submitClaim } from "@/data/membership.functions";
 import { PaymentDialog, type Checkout } from "@/features/payment";
+import { MasterProfile } from "@/features/master-profile";
+import { masterProfileText, type TopicId } from "@/i18n/master-profile";
+import { packIntake } from "@/lib/master-booking";
+import { safeGet } from "@/data/api";
+import { TUVI_KEY } from "@/features/tuvi";
 
 type Membership = Awaited<ReturnType<typeof myMembership>>;
 
@@ -34,6 +39,30 @@ export function MasterPage() {
   const [name, setName] = useState("");
   const [zalo, setZalo] = useState("");
   const [questions, setQuestions] = useState<string[]>(["", "", "", "", ""]);
+  const p = masterProfileText(lang);
+  const [topic, setTopic] = useState<TopicId>("love");
+  const [dob, setDob] = useState("");
+  const [btime, setBtime] = useState("");
+  const [place, setPlace] = useState("");
+  const [clang, setClang] = useState("vi");
+  const setQ = (i: number, v: string) => setQuestions((all) => all.map((x, j) => (j === i ? v : x)));
+  /** Selected example question goes into the first empty slot; tapping again removes it. */
+  const pick = (q: string) => setQuestions((all) => {
+    if (all.includes(q)) return all.map((x) => (x === q ? "" : x));
+    const i = all.findIndex((x) => !x.trim());
+    return i < 0 ? all : all.map((x, j) => (j === i ? q : x));
+  });
+  useEffect(() => {
+    const raw = safeGet(TUVI_KEY);
+    if (!raw) return;
+    try {
+      const c = JSON.parse(raw) as { name?: string; date?: string; time?: string; province?: string };
+      if (c.name) setName((n) => n || c.name!);
+      if (c.date) setDob((d) => d || c.date!);
+      if (c.time) setBtime((t) => t || c.time!);
+      if (c.province) setPlace((pl) => pl || c.province!);
+    } catch { /* ignore */ }
+  }, []);
   const [day, setDay] = useState("");
   const days = [...new Set(slots.map(vnDay))];
   const daySlots = slots.filter((s) => vnDay(s) === day);
@@ -54,7 +83,9 @@ export function MasterPage() {
     if (!slot) return;
     setBusy(true); setMsg(null);
     try {
-      const r = await book({ data: { slot, name, zalo, questions: questions.map((q, i) => `${i + 1}. ${q.trim()}`).join("\n") } });
+      const topicTitle = masterProfileText("en").topics.find((t) => t.id === topic)?.title ?? topic;
+      const packed = packIntake({ topic: topicTitle, main: questions[0] ?? "", more: questions.slice(1), dob, time: btime, place, language: clang });
+      const r = await book({ data: { slot, name, zalo, questions: packed } });
       if (r.error === "taken") setMsg(m.masterTaken);
       else if (r.paid) setMsg(m.masterConfirmed);
       else if ("orderId" in r && r.orderId) setCheckout({ orderId: r.orderId, code: r.code, amount: r.amount, qrUrl: r.qrUrl, bank: r.bank, account: r.account });
@@ -70,8 +101,9 @@ export function MasterPage() {
 
   return (
     <div className="page stack master-page">
-      <header className="stack">
-        <h1>{m.masterTitle}</h1>
+      <MasterProfile topic={topic} onTopic={setTopic} onPick={pick} picked={questions} />
+      <header className="stack" id="master-form">
+        <h2>{m.masterTitle}</h2>
         <p className="muted">{m.masterIntro}</p>
         {price > 0 && <p><strong>{vnd(price)}</strong> · 60′</p>}
       </header>
@@ -100,16 +132,35 @@ export function MasterPage() {
                 </div>
               </fieldset>
             )}
-            <label>{m.masterName}<input className="input" required minLength={2} maxLength={80} value={name} onChange={(e) => setName(e.target.value)} /></label>
-            <label>{m.masterZalo}<input className="input" required inputMode="tel" pattern="[0-9+ ]{8,15}" value={zalo} onChange={(e) => setZalo(e.target.value)} /></label>
+            <label>{p.formTopic}
+              <select className="input" value={topic} onChange={(e) => setTopic(e.target.value as TopicId)}>
+                {p.topics.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+              </select>
+            </label>
+            <label>{p.formMain}<textarea id="master-main" className="input" rows={3} required maxLength={500} value={questions[0]} onChange={(e) => setQ(0, e.target.value)} /></label>
             <fieldset>
-              <legend className="label">{m.masterQuestions}</legend>
-              {questions.map((q, i) => (
-                <label key={i}>{m.masterQuestionN(i + 1)}
-                  <input className="input" required maxLength={300} value={q} onChange={(e) => setQuestions((all) => all.map((x, j) => (j === i ? e.target.value : x)))} />
+              <legend className="label">{p.formMore}</legend>
+              {questions.slice(1).map((q, i) => (
+                <label key={i}>{m.masterQuestionN(i + 2)}
+                  <input className="input" maxLength={300} value={q} onChange={(e) => setQ(i + 1, e.target.value)} />
                 </label>
               ))}
             </fieldset>
+            <label>{m.masterName}<input className="input" required minLength={2} maxLength={80} value={name} onChange={(e) => setName(e.target.value)} /></label>
+            <label>{m.masterZalo}<input className="input" required inputMode="tel" pattern="[0-9+ ]{8,15}" value={zalo} onChange={(e) => setZalo(e.target.value)} /></label>
+            <fieldset>
+              <legend className="label">{p.formBirthTitle}</legend>
+              <p className="small muted">{p.formBirthWhy}</p>
+              <label>{p.formDob}<input className="input" type="date" required value={dob} onChange={(e) => setDob(e.target.value)} /></label>
+              <label>{p.formTime}<input className="input" type="time" value={btime} onChange={(e) => setBtime(e.target.value)} /></label>
+              <label>{p.formPlace}<input className="input" required maxLength={120} value={place} onChange={(e) => setPlace(e.target.value)} /></label>
+            </fieldset>
+            <label>{p.formLang}
+              <select className="input" value={clang} onChange={(e) => setClang(e.target.value)}>
+                <option value="vi">{p.langVi}</option><option value="en">{p.langEn}</option><option value="zh">{p.langZh}</option>
+              </select>
+            </label>
+            <p className="master-interpreter small"><strong>{p.interpreterShort}</strong></p>
             <Button type="submit" disabled={busy}>{m.masterBook}</Button>
           </form>
           {msg && <p role="status">{msg}</p>}
