@@ -3279,4 +3279,3 @@ h3 {
 .reading-panel { min-height: 160px; }
 .reading-wait { padding: 32px 0; text-align: center; animation: reading-pulse 1.6s ease-in-out infinite; }
 @keyframes reading-pulse { 50% { opacity: .4; } }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
