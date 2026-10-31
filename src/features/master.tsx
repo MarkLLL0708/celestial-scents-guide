@@ -9,6 +9,7 @@ import { adminPayments as adminPaymentsFn, bookMaster, decideClaim as decideClai
 import { PaymentDialog, type Checkout } from "@/features/payment";
 import { MasterProfile } from "@/features/master-profile";
 import { masterProfileText, type TopicId } from "@/i18n/master-profile";
+import { placeName } from "@/lib/tuvi/provinces";
 import { packIntake } from "@/lib/master-booking";
 import { safeGet } from "@/data/api";
 import { TUVI_KEY } from "@/features/tuvi";
@@ -60,7 +61,7 @@ export function MasterPage() {
       if (c.name) setName((n) => n || c.name!);
       if (c.date) setDob((d) => d || c.date!);
       if (c.time) setBtime((t) => t || c.time!);
-      if (c.province) setPlace((pl) => pl || c.province!);
+      if (c.province) setPlace((pl) => pl || placeName(c.province!, lang));
     } catch { /* ignore */ }
   }, []);
   const [day, setDay] = useState("");
