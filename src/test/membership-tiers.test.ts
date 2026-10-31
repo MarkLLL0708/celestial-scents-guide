@@ -6,6 +6,6 @@ describe("reading tiers", () => {
     expect([...FREE_TOPICS].sort()).toEqual(["career", "love", "self", "wealth"]);
   });
   it("paid covers turning points, health and the 2028 timeline", () => {
-    expect([...PREMIUM_TOPICS].sort()).toEqual(["health", "timing", "window"]);
+    expect([...PREMIUM_TOPICS].sort()).toEqual(["children", "health", "inner", "network", "parents", "property", "siblings", "timing", "travel", "window"]);
   });
 });

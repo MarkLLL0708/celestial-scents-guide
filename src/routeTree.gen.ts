@@ -10,7 +10,6 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AskRouteImport } from './routes/ask'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as DesignRouteImport } from './routes/design'
 import { Route as LoginRouteImport } from './routes/login'
@@ -19,7 +18,6 @@ import { Route as QaRouteImport } from './routes/qa'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as ShopRouteImport } from './routes/shop'
-import { Route as TodayRouteImport } from './routes/today'
 import { Route as YouRouteImport } from './routes/you'
 import { Route as AdminLibraryRouteImport } from './routes/admin.library'
 import { Route as AdminPaymentsRouteImport } from './routes/admin.payments'
@@ -47,11 +45,6 @@ import { Route as ChartResultIdReadTopicRouteImport } from './routes/chart.resul
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AskRoute = AskRouteImport.update({
-  id: '/ask',
-  path: '/ask',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CartRoute = CartRouteImport.update({
@@ -92,11 +85,6 @@ const SavedRoute = SavedRouteImport.update({
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TodayRoute = TodayRouteImport.update({
-  id: '/today',
-  path: '/today',
   getParentRoute: () => rootRouteImport,
 } as any)
 const YouRoute = YouRouteImport.update({
@@ -217,7 +205,6 @@ const ChartResultIdReadTopicRoute = ChartResultIdReadTopicRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/ask': typeof AskRoute
   '/cart': typeof CartRoute
   '/design': typeof DesignRoute
   '/login': typeof LoginRoute
@@ -226,7 +213,6 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
   '/shop': typeof ShopRouteWithChildren
-  '/today': typeof TodayRoute
   '/you': typeof YouRoute
   '/admin/library': typeof AdminLibraryRoute
   '/admin/payments': typeof AdminPaymentsRoute
@@ -253,7 +239,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/ask': typeof AskRoute
   '/cart': typeof CartRoute
   '/design': typeof DesignRoute
   '/login': typeof LoginRoute
@@ -261,7 +246,6 @@ export interface FileRoutesByTo {
   '/qa': typeof QaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
-  '/today': typeof TodayRoute
   '/you': typeof YouRoute
   '/admin/library': typeof AdminLibraryRoute
   '/admin/payments': typeof AdminPaymentsRoute
@@ -289,7 +273,6 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/ask': typeof AskRoute
   '/cart': typeof CartRoute
   '/design': typeof DesignRoute
   '/login': typeof LoginRoute
@@ -298,7 +281,6 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
   '/shop': typeof ShopRouteWithChildren
-  '/today': typeof TodayRoute
   '/you': typeof YouRoute
   '/admin/library': typeof AdminLibraryRoute
   '/admin/payments': typeof AdminPaymentsRoute
@@ -327,7 +309,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/ask'
     | '/cart'
     | '/design'
     | '/login'
@@ -336,7 +317,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/saved'
     | '/shop'
-    | '/today'
     | '/you'
     | '/admin/library'
     | '/admin/payments'
@@ -363,7 +343,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/ask'
     | '/cart'
     | '/design'
     | '/login'
@@ -371,7 +350,6 @@ export interface FileRouteTypes {
     | '/qa'
     | '/reset-password'
     | '/saved'
-    | '/today'
     | '/you'
     | '/admin/library'
     | '/admin/payments'
@@ -398,7 +376,6 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/ask'
     | '/cart'
     | '/design'
     | '/login'
@@ -407,7 +384,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/saved'
     | '/shop'
-    | '/today'
     | '/you'
     | '/admin/library'
     | '/admin/payments'
@@ -435,7 +411,6 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AskRoute: typeof AskRoute
   CartRoute: typeof CartRoute
   DesignRoute: typeof DesignRoute
   LoginRoute: typeof LoginRoute
@@ -444,7 +419,6 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SavedRoute: typeof SavedRoute
   ShopRoute: typeof ShopRouteWithChildren
-  TodayRoute: typeof TodayRoute
   YouRoute: typeof YouRoute
   AdminLibraryRoute: typeof AdminLibraryRoute
   AdminPaymentsRoute: typeof AdminPaymentsRoute
@@ -475,13 +449,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ask': {
-      id: '/ask'
-      path: '/ask'
-      fullPath: '/ask'
-      preLoaderRoute: typeof AskRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cart': {
@@ -538,13 +505,6 @@ declare module '@tanstack/react-router' {
       path: '/shop'
       fullPath: '/shop'
       preLoaderRoute: typeof ShopRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/today': {
-      id: '/today'
-      path: '/today'
-      fullPath: '/today'
-      preLoaderRoute: typeof TodayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/you': {
@@ -725,7 +685,6 @@ const ShopRouteWithChildren = ShopRoute._addFileChildren(ShopRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AskRoute: AskRoute,
   CartRoute: CartRoute,
   DesignRoute: DesignRoute,
   LoginRoute: LoginRoute,
@@ -734,7 +693,6 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SavedRoute: SavedRoute,
   ShopRoute: ShopRouteWithChildren,
-  TodayRoute: TodayRoute,
   YouRoute: YouRoute,
   AdminLibraryRoute: AdminLibraryRoute,
   AdminPaymentsRoute: AdminPaymentsRoute,

@@ -15,7 +15,7 @@ vi.mock("@/data/context", () => ({
 const { ProductCard } = await import("@/components/scent/product");
 
 describe("no product card or price on astrology screens", () => {
-  it.each(["/", "/today", "/ask", "/chart/result/demo", "/chart/result/demo/read/love"])(
+  it.each(["/", "/chart/result/demo", "/chart/result/demo/read/love"])(
     "%s renders nothing",
     (p) => {
       path = p;
