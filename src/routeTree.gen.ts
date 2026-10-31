@@ -14,12 +14,14 @@ import { Route as AskRouteImport } from './routes/ask'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as DesignRouteImport } from './routes/design'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MasterRouteImport } from './routes/master'
 import { Route as QaRouteImport } from './routes/qa'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as TodayRouteImport } from './routes/today'
 import { Route as YouRouteImport } from './routes/you'
 import { Route as AdminLibraryRouteImport } from './routes/admin.library'
+import { Route as AdminPaymentsRouteImport } from './routes/admin.payments'
 import { Route as AdminPerfumesRouteImport } from './routes/admin.perfumes'
 import { Route as AdminSkillsRouteImport } from './routes/admin.skills'
 import { Route as ChartLoadingRouteImport } from './routes/chart.loading'
@@ -66,6 +68,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MasterRoute = MasterRouteImport.update({
+  id: '/master',
+  path: '/master',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const QaRoute = QaRouteImport.update({
   id: '/qa',
   path: '/qa',
@@ -94,6 +101,11 @@ const YouRoute = YouRouteImport.update({
 const AdminLibraryRoute = AdminLibraryRouteImport.update({
   id: '/admin/library',
   path: '/admin/library',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminPaymentsRoute = AdminPaymentsRouteImport.update({
+  id: '/admin/payments',
+  path: '/admin/payments',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminPerfumesRoute = AdminPerfumesRouteImport.update({
@@ -203,12 +215,14 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/design': typeof DesignRoute
   '/login': typeof LoginRoute
+  '/master': typeof MasterRoute
   '/qa': typeof QaRoute
   '/saved': typeof SavedRoute
   '/shop': typeof ShopRouteWithChildren
   '/today': typeof TodayRoute
   '/you': typeof YouRoute
   '/admin/library': typeof AdminLibraryRoute
+  '/admin/payments': typeof AdminPaymentsRoute
   '/admin/perfumes': typeof AdminPerfumesRoute
   '/admin/skills': typeof AdminSkillsRoute
   '/chart/loading': typeof ChartLoadingRoute
@@ -236,11 +250,13 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/design': typeof DesignRoute
   '/login': typeof LoginRoute
+  '/master': typeof MasterRoute
   '/qa': typeof QaRoute
   '/saved': typeof SavedRoute
   '/today': typeof TodayRoute
   '/you': typeof YouRoute
   '/admin/library': typeof AdminLibraryRoute
+  '/admin/payments': typeof AdminPaymentsRoute
   '/admin/perfumes': typeof AdminPerfumesRoute
   '/admin/skills': typeof AdminSkillsRoute
   '/chart/loading': typeof ChartLoadingRoute
@@ -269,12 +285,14 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/design': typeof DesignRoute
   '/login': typeof LoginRoute
+  '/master': typeof MasterRoute
   '/qa': typeof QaRoute
   '/saved': typeof SavedRoute
   '/shop': typeof ShopRouteWithChildren
   '/today': typeof TodayRoute
   '/you': typeof YouRoute
   '/admin/library': typeof AdminLibraryRoute
+  '/admin/payments': typeof AdminPaymentsRoute
   '/admin/perfumes': typeof AdminPerfumesRoute
   '/admin/skills': typeof AdminSkillsRoute
   '/chart/loading': typeof ChartLoadingRoute
@@ -304,12 +322,14 @@ export interface FileRouteTypes {
     | '/cart'
     | '/design'
     | '/login'
+    | '/master'
     | '/qa'
     | '/saved'
     | '/shop'
     | '/today'
     | '/you'
     | '/admin/library'
+    | '/admin/payments'
     | '/admin/perfumes'
     | '/admin/skills'
     | '/chart/loading'
@@ -337,11 +357,13 @@ export interface FileRouteTypes {
     | '/cart'
     | '/design'
     | '/login'
+    | '/master'
     | '/qa'
     | '/saved'
     | '/today'
     | '/you'
     | '/admin/library'
+    | '/admin/payments'
     | '/admin/perfumes'
     | '/admin/skills'
     | '/chart/loading'
@@ -369,12 +391,14 @@ export interface FileRouteTypes {
     | '/cart'
     | '/design'
     | '/login'
+    | '/master'
     | '/qa'
     | '/saved'
     | '/shop'
     | '/today'
     | '/you'
     | '/admin/library'
+    | '/admin/payments'
     | '/admin/perfumes'
     | '/admin/skills'
     | '/chart/loading'
@@ -403,12 +427,14 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   DesignRoute: typeof DesignRoute
   LoginRoute: typeof LoginRoute
+  MasterRoute: typeof MasterRoute
   QaRoute: typeof QaRoute
   SavedRoute: typeof SavedRoute
   ShopRoute: typeof ShopRouteWithChildren
   TodayRoute: typeof TodayRoute
   YouRoute: typeof YouRoute
   AdminLibraryRoute: typeof AdminLibraryRoute
+  AdminPaymentsRoute: typeof AdminPaymentsRoute
   AdminPerfumesRoute: typeof AdminPerfumesRoute
   AdminSkillsRoute: typeof AdminSkillsRoute
   ChartLoadingRoute: typeof ChartLoadingRoute
@@ -466,6 +492,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/master': {
+      id: '/master'
+      path: '/master'
+      fullPath: '/master'
+      preLoaderRoute: typeof MasterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/qa': {
       id: '/qa'
       path: '/qa'
@@ -506,6 +539,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/library'
       fullPath: '/admin/library'
       preLoaderRoute: typeof AdminLibraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/payments': {
+      id: '/admin/payments'
+      path: '/admin/payments'
+      fullPath: '/admin/payments'
+      preLoaderRoute: typeof AdminPaymentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/perfumes': {
@@ -669,12 +709,14 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   DesignRoute: DesignRoute,
   LoginRoute: LoginRoute,
+  MasterRoute: MasterRoute,
   QaRoute: QaRoute,
   SavedRoute: SavedRoute,
   ShopRoute: ShopRouteWithChildren,
   TodayRoute: TodayRoute,
   YouRoute: YouRoute,
   AdminLibraryRoute: AdminLibraryRoute,
+  AdminPaymentsRoute: AdminPaymentsRoute,
   AdminPerfumesRoute: AdminPerfumesRoute,
   AdminSkillsRoute: AdminSkillsRoute,
   ChartLoadingRoute: ChartLoadingRoute,

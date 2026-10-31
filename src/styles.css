@@ -3193,3 +3193,24 @@ h3 {
 @media (prefers-reduced-motion: reduce) { .star-twinkle { animation: none; } }
 .tuvi-form label.tuvi-unknown { display: flex; flex-direction: row; align-items: center; gap: 10px; color: var(--text); }
 .tuvi-form label.tuvi-unknown input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+
+/* Membership: paywall, VietQR popup, post-reading focus line */
+.paywall { display: grid; gap: 12px; padding: 20px; border: var(--rule) solid var(--border); background: var(--surface); max-width: 68ch; }
+.paywall h2 { margin: 0; }
+.focus-line { max-width: 68ch; line-height: 1.75; font-size: 16px; }
+.pay-body { display: grid; gap: 12px; justify-items: center; text-align: center; }
+.pay-qr { width: min(240px, 70vw); height: auto; background: var(--bg); }
+.pay-facts { display: grid; gap: 6px; width: 100%; }
+.pay-facts div { display: flex; justify-content: space-between; gap: 12px; border-bottom: var(--rule) solid var(--border); padding: 4px 0; }
+.pay-facts dt { color: var(--text-muted); }
+.master-page form { max-width: 520px; }
+.master-page label { display: grid; gap: 6px; }
+@media (max-width: 640px) {
+  .tuvi-minor { display: none; }
+  .tuvi-grid { grid-template-rows: repeat(4, minmax(84px, auto)); }
+  .tuvi-cell { padding: 5px; font-size: 9px; }
+  .tuvi-facts { font-size: 13px; }
+  .tuvi-article { gap: 16px; font-size: 15px; line-height: 1.7; }
+  .tuvi-article > p strong { font-size: 16px; }
+  .paywall { padding: 16px; }
+}

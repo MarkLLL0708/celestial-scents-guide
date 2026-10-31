@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/provider";
 import { useAccount } from "@/data/auth";
 import { membershipText, vnd } from "@/i18n/membership";
-import { bookMaster, masterAvailability, myMembership, submitClaim } from "@/data/membership.functions";
+import { adminPayments as adminPaymentsFn, bookMaster, decideClaim as decideClaimFn, masterAvailability, myMembership, submitClaim } from "@/data/membership.functions";
 import { PaymentDialog, type Checkout } from "@/features/payment";
 
 type Membership = Awaited<ReturnType<typeof myMembership>>;
@@ -127,7 +127,6 @@ export function AdminPayments() {
     </div>
   );
 }
-import { adminPayments as adminPaymentsFn, decideClaim as decideClaimFn } from "@/data/membership.functions";
 function useAdminFns() {
   return { adminPayments: useServerFn(adminPaymentsFn), decideClaim: useServerFn(decideClaimFn) };
 }
