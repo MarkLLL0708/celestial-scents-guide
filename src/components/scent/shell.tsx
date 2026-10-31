@@ -55,8 +55,6 @@ export function LanguageToggle() {
 }
 const tabs = [
   { to: "/tu-vi", key: "tabChart", nav: "navChart", match: "/tu-vi", Icon: Orbit },
-  { to: "/today", key: "tabToday", nav: "navToday", match: "/today", Icon: Sun },
-  { to: "/ask", key: "tabAsk", nav: "navAsk", match: "/ask", Icon: MessageCircle },
   { to: "/qa", key: "tabRituals", nav: "navRituals", match: "/qa", Icon: HelpCircle },
 ] as const;
 function useNav() {
