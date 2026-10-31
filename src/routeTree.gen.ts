@@ -16,6 +16,7 @@ import { Route as DesignRouteImport } from './routes/design'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MasterRouteImport } from './routes/master'
 import { Route as QaRouteImport } from './routes/qa'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as TodayRouteImport } from './routes/today'
@@ -76,6 +77,11 @@ const MasterRoute = MasterRouteImport.update({
 const QaRoute = QaRouteImport.update({
   id: '/qa',
   path: '/qa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SavedRoute = SavedRouteImport.update({
@@ -217,6 +223,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/master': typeof MasterRoute
   '/qa': typeof QaRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
   '/shop': typeof ShopRouteWithChildren
   '/today': typeof TodayRoute
@@ -252,6 +259,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/master': typeof MasterRoute
   '/qa': typeof QaRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
   '/today': typeof TodayRoute
   '/you': typeof YouRoute
@@ -287,6 +295,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/master': typeof MasterRoute
   '/qa': typeof QaRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
   '/shop': typeof ShopRouteWithChildren
   '/today': typeof TodayRoute
@@ -324,6 +333,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/master'
     | '/qa'
+    | '/reset-password'
     | '/saved'
     | '/shop'
     | '/today'
@@ -359,6 +369,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/master'
     | '/qa'
+    | '/reset-password'
     | '/saved'
     | '/today'
     | '/you'
@@ -393,6 +404,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/master'
     | '/qa'
+    | '/reset-password'
     | '/saved'
     | '/shop'
     | '/today'
@@ -429,6 +441,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   MasterRoute: typeof MasterRoute
   QaRoute: typeof QaRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SavedRoute: typeof SavedRoute
   ShopRoute: typeof ShopRouteWithChildren
   TodayRoute: typeof TodayRoute
@@ -504,6 +517,13 @@ declare module '@tanstack/react-router' {
       path: '/qa'
       fullPath: '/qa'
       preLoaderRoute: typeof QaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/saved': {
@@ -711,6 +731,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   MasterRoute: MasterRoute,
   QaRoute: QaRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SavedRoute: SavedRoute,
   ShopRoute: ShopRouteWithChildren,
   TodayRoute: TodayRoute,

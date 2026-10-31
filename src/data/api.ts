@@ -291,6 +291,33 @@ export async function verifyLoginCode(email: string, token: string): Promise<{ o
   const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
   return { ok: !error };
 }
+export async function loginWithPassword(email: string, password: string) {
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  return { ok: !error };
+}
+export async function signUpWithPassword(email: string, password: string) {
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { emailRedirectTo: `${window.location.origin}/login` },
+  });
+  return { ok: !error, signedIn: !!data?.session };
+}
+export async function sendPasswordReset(email: string) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/reset-password`,
+  });
+  return { ok: !error };
+}
+export async function setNewPassword(password: string) {
+  const { error } = await supabase.auth.updateUser({ password });
+  return { ok: !error };
+}
+export async function loginWithGoogle() {
+  const { lovable } = await import("@/integrations/lovable/index");
+  const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: `${window.location.origin}/login` });
+  return { ok: !r.error };
+}
 /** Admin CSV import: validates against the controlled vocabularies, errors carry row numbers. */
 export async function importPerfumesCsv(
   file: File,
