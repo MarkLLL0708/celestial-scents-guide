@@ -206,19 +206,7 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
         </div>
       </section></div>
 
-      <LifeQuestions chart={chart} year={year} after={
-      <section className="tuvi-balance" aria-labelledby="tuvi-bal-h">
-        <h2 id="tuvi-bal-h">{m.scentAfter}</h2>
-        <fieldset className="life-choice">
-          <legend className="label">{m.focusLabel}</legend>
-          <div role="radiogroup" aria-label={m.focusLabel} className="tuvi-tabs">
-            {([["love", m.focusLove], ["work", m.focusWork], ["money", m.focusMoney]] as [Focus, string][]).map(([v, text]) => (
-              <Button key={v} variant="text" type="button" role="radio" aria-checked={focus === v} onClick={() => setFocus(v)}>{text}</Button>
-            ))}
-          </div>
-        </fieldset>
-        <ComingSoon />
-      </section>} />
+      <LifeQuestions chart={chart} year={year} after={<ComingSoon />} />
     </div>
   );
 }
