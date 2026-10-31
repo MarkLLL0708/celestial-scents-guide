@@ -14,12 +14,14 @@ import { Route as AskRouteImport } from './routes/ask'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as DesignRouteImport } from './routes/design'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MasterRouteImport } from './routes/master'
 import { Route as QaRouteImport } from './routes/qa'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as TodayRouteImport } from './routes/today'
 import { Route as YouRouteImport } from './routes/you'
 import { Route as AdminLibraryRouteImport } from './routes/admin.library'
+import { Route as AdminPaymentsRouteImport } from './routes/admin.payments'
 import { Route as AdminPerfumesRouteImport } from './routes/admin.perfumes'
 import { Route as AdminSkillsRouteImport } from './routes/admin.skills'
 import { Route as ChartLoadingRouteImport } from './routes/chart.loading'
@@ -37,6 +39,7 @@ import { Route as TuViIndexRouteImport } from './routes/tu-vi.index'
 import { Route as TuViLaSoRouteImport } from './routes/tu-vi.la-so'
 import { Route as ApiPublicWriteReadingRouteImport } from './routes/api/public/write-reading'
 import { Route as ChartResultIdRouteImport } from './routes/chart.result.$id'
+import { Route as ApiPublicSepayWebhookRouteImport } from './routes/api/public/sepay/webhook'
 import { Route as ChartResultIdShelfRouteImport } from './routes/chart.result.$id_.shelf'
 import { Route as ChartResultIdReadTopicRouteImport } from './routes/chart.result.$id_.read.$topic'
 
@@ -63,6 +66,11 @@ const DesignRoute = DesignRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MasterRoute = MasterRouteImport.update({
+  id: '/master',
+  path: '/master',
   getParentRoute: () => rootRouteImport,
 } as any)
 const QaRoute = QaRouteImport.update({
@@ -93,6 +101,11 @@ const YouRoute = YouRouteImport.update({
 const AdminLibraryRoute = AdminLibraryRouteImport.update({
   id: '/admin/library',
   path: '/admin/library',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminPaymentsRoute = AdminPaymentsRouteImport.update({
+  id: '/admin/payments',
+  path: '/admin/payments',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminPerfumesRoute = AdminPerfumesRouteImport.update({
@@ -180,6 +193,11 @@ const ChartResultIdRoute = ChartResultIdRouteImport.update({
   path: '/chart/result/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSepayWebhookRoute = ApiPublicSepayWebhookRouteImport.update({
+  id: '/api/public/sepay/webhook',
+  path: '/api/public/sepay/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChartResultIdShelfRoute = ChartResultIdShelfRouteImport.update({
   id: '/chart/result/$id_/shelf',
   path: '/chart/result/$id/shelf',
@@ -197,12 +215,14 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/design': typeof DesignRoute
   '/login': typeof LoginRoute
+  '/master': typeof MasterRoute
   '/qa': typeof QaRoute
   '/saved': typeof SavedRoute
   '/shop': typeof ShopRouteWithChildren
   '/today': typeof TodayRoute
   '/you': typeof YouRoute
   '/admin/library': typeof AdminLibraryRoute
+  '/admin/payments': typeof AdminPaymentsRoute
   '/admin/perfumes': typeof AdminPerfumesRoute
   '/admin/skills': typeof AdminSkillsRoute
   '/chart/loading': typeof ChartLoadingRoute
@@ -220,6 +240,7 @@ export interface FileRoutesByFullPath {
   '/tu-vi/': typeof TuViIndexRoute
   '/api/public/write-reading': typeof ApiPublicWriteReadingRoute
   '/chart/result/$id': typeof ChartResultIdRoute
+  '/api/public/sepay/webhook': typeof ApiPublicSepayWebhookRoute
   '/chart/result/$id/shelf': typeof ChartResultIdShelfRoute
   '/chart/result/$id/read/$topic': typeof ChartResultIdReadTopicRoute
 }
@@ -229,11 +250,13 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/design': typeof DesignRoute
   '/login': typeof LoginRoute
+  '/master': typeof MasterRoute
   '/qa': typeof QaRoute
   '/saved': typeof SavedRoute
   '/today': typeof TodayRoute
   '/you': typeof YouRoute
   '/admin/library': typeof AdminLibraryRoute
+  '/admin/payments': typeof AdminPaymentsRoute
   '/admin/perfumes': typeof AdminPerfumesRoute
   '/admin/skills': typeof AdminSkillsRoute
   '/chart/loading': typeof ChartLoadingRoute
@@ -251,6 +274,7 @@ export interface FileRoutesByTo {
   '/tu-vi': typeof TuViIndexRoute
   '/api/public/write-reading': typeof ApiPublicWriteReadingRoute
   '/chart/result/$id': typeof ChartResultIdRoute
+  '/api/public/sepay/webhook': typeof ApiPublicSepayWebhookRoute
   '/chart/result/$id/shelf': typeof ChartResultIdShelfRoute
   '/chart/result/$id/read/$topic': typeof ChartResultIdReadTopicRoute
 }
@@ -261,12 +285,14 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/design': typeof DesignRoute
   '/login': typeof LoginRoute
+  '/master': typeof MasterRoute
   '/qa': typeof QaRoute
   '/saved': typeof SavedRoute
   '/shop': typeof ShopRouteWithChildren
   '/today': typeof TodayRoute
   '/you': typeof YouRoute
   '/admin/library': typeof AdminLibraryRoute
+  '/admin/payments': typeof AdminPaymentsRoute
   '/admin/perfumes': typeof AdminPerfumesRoute
   '/admin/skills': typeof AdminSkillsRoute
   '/chart/loading': typeof ChartLoadingRoute
@@ -284,6 +310,7 @@ export interface FileRoutesById {
   '/tu-vi/': typeof TuViIndexRoute
   '/api/public/write-reading': typeof ApiPublicWriteReadingRoute
   '/chart/result/$id': typeof ChartResultIdRoute
+  '/api/public/sepay/webhook': typeof ApiPublicSepayWebhookRoute
   '/chart/result/$id_/shelf': typeof ChartResultIdShelfRoute
   '/chart/result/$id_/read/$topic': typeof ChartResultIdReadTopicRoute
 }
@@ -295,12 +322,14 @@ export interface FileRouteTypes {
     | '/cart'
     | '/design'
     | '/login'
+    | '/master'
     | '/qa'
     | '/saved'
     | '/shop'
     | '/today'
     | '/you'
     | '/admin/library'
+    | '/admin/payments'
     | '/admin/perfumes'
     | '/admin/skills'
     | '/chart/loading'
@@ -318,6 +347,7 @@ export interface FileRouteTypes {
     | '/tu-vi/'
     | '/api/public/write-reading'
     | '/chart/result/$id'
+    | '/api/public/sepay/webhook'
     | '/chart/result/$id/shelf'
     | '/chart/result/$id/read/$topic'
   fileRoutesByTo: FileRoutesByTo
@@ -327,11 +357,13 @@ export interface FileRouteTypes {
     | '/cart'
     | '/design'
     | '/login'
+    | '/master'
     | '/qa'
     | '/saved'
     | '/today'
     | '/you'
     | '/admin/library'
+    | '/admin/payments'
     | '/admin/perfumes'
     | '/admin/skills'
     | '/chart/loading'
@@ -349,6 +381,7 @@ export interface FileRouteTypes {
     | '/tu-vi'
     | '/api/public/write-reading'
     | '/chart/result/$id'
+    | '/api/public/sepay/webhook'
     | '/chart/result/$id/shelf'
     | '/chart/result/$id/read/$topic'
   id:
@@ -358,12 +391,14 @@ export interface FileRouteTypes {
     | '/cart'
     | '/design'
     | '/login'
+    | '/master'
     | '/qa'
     | '/saved'
     | '/shop'
     | '/today'
     | '/you'
     | '/admin/library'
+    | '/admin/payments'
     | '/admin/perfumes'
     | '/admin/skills'
     | '/chart/loading'
@@ -381,6 +416,7 @@ export interface FileRouteTypes {
     | '/tu-vi/'
     | '/api/public/write-reading'
     | '/chart/result/$id'
+    | '/api/public/sepay/webhook'
     | '/chart/result/$id_/shelf'
     | '/chart/result/$id_/read/$topic'
   fileRoutesById: FileRoutesById
@@ -391,12 +427,14 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   DesignRoute: typeof DesignRoute
   LoginRoute: typeof LoginRoute
+  MasterRoute: typeof MasterRoute
   QaRoute: typeof QaRoute
   SavedRoute: typeof SavedRoute
   ShopRoute: typeof ShopRouteWithChildren
   TodayRoute: typeof TodayRoute
   YouRoute: typeof YouRoute
   AdminLibraryRoute: typeof AdminLibraryRoute
+  AdminPaymentsRoute: typeof AdminPaymentsRoute
   AdminPerfumesRoute: typeof AdminPerfumesRoute
   AdminSkillsRoute: typeof AdminSkillsRoute
   ChartLoadingRoute: typeof ChartLoadingRoute
@@ -412,6 +450,7 @@ export interface RootRouteChildren {
   TuViIndexRoute: typeof TuViIndexRoute
   ApiPublicWriteReadingRoute: typeof ApiPublicWriteReadingRoute
   ChartResultIdRoute: typeof ChartResultIdRoute
+  ApiPublicSepayWebhookRoute: typeof ApiPublicSepayWebhookRoute
   ChartResultIdShelfRoute: typeof ChartResultIdShelfRoute
   ChartResultIdReadTopicRoute: typeof ChartResultIdReadTopicRoute
 }
@@ -451,6 +490,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/master': {
+      id: '/master'
+      path: '/master'
+      fullPath: '/master'
+      preLoaderRoute: typeof MasterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/qa': {
@@ -493,6 +539,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/library'
       fullPath: '/admin/library'
       preLoaderRoute: typeof AdminLibraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/payments': {
+      id: '/admin/payments'
+      path: '/admin/payments'
+      fullPath: '/admin/payments'
+      preLoaderRoute: typeof AdminPaymentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/perfumes': {
@@ -614,6 +667,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChartResultIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/sepay/webhook': {
+      id: '/api/public/sepay/webhook'
+      path: '/api/public/sepay/webhook'
+      fullPath: '/api/public/sepay/webhook'
+      preLoaderRoute: typeof ApiPublicSepayWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/chart/result/$id_/shelf': {
       id: '/chart/result/$id_/shelf'
       path: '/chart/result/$id/shelf'
@@ -649,12 +709,14 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   DesignRoute: DesignRoute,
   LoginRoute: LoginRoute,
+  MasterRoute: MasterRoute,
   QaRoute: QaRoute,
   SavedRoute: SavedRoute,
   ShopRoute: ShopRouteWithChildren,
   TodayRoute: TodayRoute,
   YouRoute: YouRoute,
   AdminLibraryRoute: AdminLibraryRoute,
+  AdminPaymentsRoute: AdminPaymentsRoute,
   AdminPerfumesRoute: AdminPerfumesRoute,
   AdminSkillsRoute: AdminSkillsRoute,
   ChartLoadingRoute: ChartLoadingRoute,
@@ -670,6 +732,7 @@ const rootRouteChildren: RootRouteChildren = {
   TuViIndexRoute: TuViIndexRoute,
   ApiPublicWriteReadingRoute: ApiPublicWriteReadingRoute,
   ChartResultIdRoute: ChartResultIdRoute,
+  ApiPublicSepayWebhookRoute: ApiPublicSepayWebhookRoute,
   ChartResultIdShelfRoute: ChartResultIdShelfRoute,
   ChartResultIdReadTopicRoute: ChartResultIdReadTopicRoute,
 }

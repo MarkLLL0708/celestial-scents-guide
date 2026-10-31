@@ -10,9 +10,9 @@ d("skill routing defaults", () => {
     expect(defaultsFor("mangpai", "ps-zonglun", "skill")).toMatchObject({ domains: ["core"], priority: 1, enabled: true, risky: false });
     expect(defaultsFor("mangpai", "ps-tiwei-zuogong", "skill").priority).toBe(2);
   });
-  it("risky skills start disabled", () => {
-    for (const n of ["ps-xiazhongqi-jiankang", "ps-xiazhongqi-zaihai", "ps-minglizhenbao-gangban"])
-      expect(defaultsFor("mangpai", n, "skill")).toMatchObject({ risky: true, enabled: false });
+  it("risky skills stay enabled but flagged (owner rule)", () => {
+    for (const n of ["ps-xiazhongqi-jiankang", "ps-xiazhongqi-zaihai"])
+      expect(defaultsFor("mangpai", n, "skill")).toMatchObject({ risky: true, enabled: true });
   });
   it("never-load skills and references start disabled", () => {
     for (const n of ["ps-anli-ku", "ps-duan-guibao", "ps-jinkoujue"]) expect(defaultsFor("mangpai", n, "skill").enabled).toBe(false);

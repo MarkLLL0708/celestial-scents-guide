@@ -6,7 +6,8 @@
 
 - [x] Reposition customer-facing journey copy: chart discovery → available deeper interpretation → scent and shade
 - [x] Verify bilingual chart-to-products journey, mobile/desktop layouts, tests and protected-file diffs
-- [ ] Subscription upgrade blocked: no subscription, paid entitlement or payment integration exists; requires a separate authorized implementation
+- [x] Free/paid reading (Dec 2026–2028), SePay VietQR checkout + webhook, Grand Master booking, Option B 30% credit, post-reading scent/lip, home shelf removed
+- [ ] Owner: SePay API key + bank name/account; confirm prices (199,000₫ / 1,500,000₫)
 
 - [x] Manually compare 14 Ask backup questions in English/Vietnamese and report examples and issues
 - [x] Fix Ask backup issues: ritual text matches button, same perfume in answer and card, question-specific chart lines, first-date scent intent, paragraph spacing

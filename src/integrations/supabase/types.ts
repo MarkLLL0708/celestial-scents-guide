@@ -53,6 +53,75 @@ export type Database = {
         }
         Relationships: []
       }
+      consultation_bookings: {
+        Row: {
+          created_at: string
+          credit_applied_vnd: number
+          duration_min: number
+          full_name: string
+          id: string
+          meeting_link: string | null
+          price_vnd: number
+          questions: string
+          slot_at: string
+          status: string
+          user_id: string
+          zalo: string
+        }
+        Insert: {
+          created_at?: string
+          credit_applied_vnd?: number
+          duration_min?: number
+          full_name: string
+          id?: string
+          meeting_link?: string | null
+          price_vnd: number
+          questions?: string
+          slot_at: string
+          status?: string
+          user_id: string
+          zalo: string
+        }
+        Update: {
+          created_at?: string
+          credit_applied_vnd?: number
+          duration_min?: number
+          full_name?: string
+          id?: string
+          meeting_link?: string | null
+          price_vnd?: number
+          questions?: string
+          slot_at?: string
+          status?: string
+          user_id?: string
+          zalo?: string
+        }
+        Relationships: []
+      }
+      entitlements: {
+        Row: {
+          credit_vnd: number
+          premium: boolean
+          premium_since: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          credit_vnd?: number
+          premium?: boolean
+          premium_since?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          credit_vnd?: number
+          premium?: boolean
+          premium_since?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       feedback: {
         Row: {
           created_at: string
@@ -91,6 +160,47 @@ export type Database = {
           },
         ]
       }
+      guarantee_claims: {
+        Row: {
+          created_at: string
+          credit_vnd: number
+          decided_at: string | null
+          id: string
+          order_id: string
+          reason: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          credit_vnd?: number
+          decided_at?: string | null
+          id?: string
+          order_id: string
+          reason: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          credit_vnd?: number
+          decided_at?: string | null
+          id?: string
+          order_id?: string
+          reason?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guarantee_claims_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       library_generation_state: {
         Row: {
           id: string
@@ -108,6 +218,53 @@ export type Database = {
           pause_reason?: string | null
         }
         Relationships: []
+      }
+      orders: {
+        Row: {
+          amount_vnd: number
+          booking_id: string | null
+          created_at: string
+          id: string
+          kind: string
+          paid_at: string | null
+          sepay_tx_id: number | null
+          status: string
+          transfer_code: string
+          user_id: string
+        }
+        Insert: {
+          amount_vnd: number
+          booking_id?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          paid_at?: string | null
+          sepay_tx_id?: number | null
+          status?: string
+          transfer_code: string
+          user_id: string
+        }
+        Update: {
+          amount_vnd?: number
+          booking_id?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          paid_at?: string | null
+          sepay_tx_id?: number | null
+          status?: string
+          transfer_code?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "consultation_bookings"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       perfumes: {
         Row: {
@@ -341,6 +498,27 @@ export type Database = {
           },
         ]
       }
+      sepay_transactions: {
+        Row: {
+          id: number
+          matched_order: string | null
+          payload: Json
+          received_at: string
+        }
+        Insert: {
+          id: number
+          matched_order?: string | null
+          payload: Json
+          received_at?: string
+        }
+        Update: {
+          id?: number
+          matched_order?: string | null
+          payload?: Json
+          received_at?: string
+        }
+        Relationships: []
+      }
       skills_manifest: {
         Row: {
           domains: string[]
@@ -446,6 +624,10 @@ export type Database = {
       delete_my_natal_data: { Args: never; Returns: undefined }
       has_role: { Args: { role: string; user_id: string }; Returns: boolean }
       no_private_birth_fields: { Args: { payload: Json }; Returns: boolean }
+      settle_sepay_payment: {
+        Args: { _amount: number; _code: string; _payload: Json; _tx: number }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

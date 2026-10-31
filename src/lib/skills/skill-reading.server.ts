@@ -24,11 +24,12 @@ export interface SkillSection { id: string; title: string; lines: string[]; sour
 /** Topic → manifest domains it draws on. Every enabled skill belongs to at least one topic. */
 export const TOPICS: { id: string; domains: string[]; en: string; vi: string; ask: string }[] = [
   { id: "self", domains: ["personality", "core"], en: "How you are built", vi: "Con người bạn", ask: "Describe how this person actually behaves, decides and handles pressure, and their biggest blind spot, in concrete everyday situations." },
-  { id: "career", domains: ["career", "study"], en: "Work and career", vi: "Công việc và sự nghiệp", ask: "What kind of work pays this person, employed vs own business, which roles/industries fit, when job changes or promotions happen (give years and ages), and the main career trap. Tailor to their current work situation." },
-  { id: "wealth", domains: ["wealth", "support"], en: "Money", vi: "Tiền bạc", ask: "How money comes in, how it leaks (lending, partnerships, family), which years money is tight or rises (give years and ages), and whether property/assets suit them." },
-  { id: "love", domains: ["love", "family"], en: "Love, marriage and family", vi: "Tình cảm, hôn nhân và gia đình", ask: "Tailored to their relationship status: what the partner is like and where they meet, marriage timing or the state of the current marriage, risk years for separation, children and parents. Give years and ages." },
-  { id: "health", domains: ["health", "accident", "legal"], en: "Health, accidents and legal risk", vi: "Sức khỏe, tai nạn và rủi ro pháp lý", ask: "Which body systems/organs are weakest, which years carry health checks, surgery, injury or accident risk, and any legal/dispute risk years. Give years and ages and practical prevention. Tailor to their health focus. Never predict death dates." },
-  { id: "timing", domains: ["timing"], en: "Your current cycle and key years", vi: "Giai đoạn hiện tại và những năm đáng chú ý", ask: "Cover only the supplied current ten-year cycle and the current/next year. Name concrete situations and age conventions accurately. Never list all twelve decades or invent month-season precision without calculated annual/monthly evidence." },
+  { id: "window", domains: ["timing", "career", "love"], en: "December 2026 – June 2027", vi: "Tháng 12/2026 – tháng 6/2027", ask: "Only the period December 2026 to June 2027: the one or two concrete turning points (work, money, relationship or health) and the months they are most likely. Nothing after June 2027." },
+  { id: "career", domains: ["career", "study"], en: "Work and career, 2027–2028", vi: "Công việc và sự nghiệp, 2027–2028", ask: "Within December 2026 to December 2028 only: what kind of work pays this person, employed vs own business, which roles fit, when job changes or promotions happen (months/years and ages), and the main career trap. Tailor to their current work situation." },
+  { id: "wealth", domains: ["wealth", "support"], en: "Money, 2027–2028", vi: "Tiền bạc, 2027–2028", ask: "Within December 2026 to December 2028 only: how money comes in, how it leaks (lending, partnerships, family), which periods money is tight or rises, and whether property/assets suit them now." },
+  { id: "love", domains: ["love", "family"], en: "Love, marriage and family, 2027–2028", vi: "Tình cảm, hôn nhân và gia đình, 2027–2028", ask: "Within December 2026 to December 2028 only, tailored to their relationship status: what the partner is like and where they meet, marriage timing or the state of the current marriage, risk periods for separation, children and parents." },
+  { id: "health", domains: ["health", "accident", "legal"], en: "Health, accidents and legal risk, 2027–2028", vi: "Sức khỏe, tai nạn và rủi ro pháp lý, 2027–2028", ask: "Within December 2026 to December 2028 only: name the SPECIFIC body parts traditionally linked to this chart (e.g. lungs, throat, stomach, liver, kidneys, heart, lower back, knees, legs, arms, eyes, skin), which months/years carry check-up, injury or accident risk for each, any legal/dispute risk period, and practical prevention. Tailor to their health focus. Never predict death." },
+  { id: "timing", domains: ["timing"], en: "Month by month to the end of 2028", vi: "Từng giai đoạn đến hết năm 2028", ask: "A compact timeline from December 2026 to December 2028 only: for each quarter or key month, one concrete situation to expect. Stop at December 2028." },
 ];
 
 const CJK = /[\u3400-\u9fff\uf900-\ufaff]/;
@@ -65,6 +66,7 @@ REALITY: 1–2 sentences naming the concrete situation for this person now.
 YEARS: the key calendar years with ages and what happens in each (e.g. "2027 (age 46): ...; 2030 (age 49): ...").
 TRAP: the one specific pitfall, leak or conflict to watch for.
 MOVE: one practical step to take.
+- Only discuss the period December 2026 to December 2028. Never forecast beyond December 2028.
 - Be specific: name ages and calendar years, situations, people, places, amounts of change.
 - NEVER mention star names, palace names, stems, branches, pillars, Ten Gods, book or skill names, or any Chinese characters. The customer does not know these terms.
 - Be direct but distinguish traditional interpretations from established facts. Never fabricate past events, amounts, diagnoses, surgical necessity, lifespan, death dates, or guaranteed future outcomes. Health body-area associations are symbolic, not diagnostic; risk windows are possibilities, not clinical forecasts. Recommend medical assessment for symptoms; never substitute astrology for care. Keep the health safety note brief.
@@ -111,15 +113,16 @@ export const toLines = (text: string, lang: Lang = "en") =>
       return tag ? `${LABELS[lang][tag]}|${m?.[2] ?? ""}` : l;
     });
 
-export async function writeSkillReading(facts: ChartFacts, ctx: ReadingContext, lang: Lang, signal?: AbortSignal): Promise<SkillSection[]> {
+export async function writeSkillReading(facts: ChartFacts, ctx: ReadingContext, lang: Lang, topicIds: readonly string[], signal?: AbortSignal): Promise<SkillSection[]> {
+  const topics = TOPICS.filter((t) => topicIds.includes(t.id));
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const structure = ziweiStructure(facts, ctx.year);
   const age = ctx.year - facts.birthYear;
   const situation = `Current year ${ctx.year}, age ${age}. Relationship status: ${ctx.rel}. Work: ${ctx.work}. Health focus: ${ctx.health}.`;
   // Preflight every library before billing; stop the whole reading on terminal AI failures.
-  const libraries = await Promise.all(TOPICS.map((t) => loadSkills(t.domains, supabaseAdmin)));
+  const libraries = await Promise.all(topics.map((t) => loadSkills(t.domains, supabaseAdmin)));
   const sections: SkillSection[] = [];
-  for (const [i, t] of TOPICS.entries()) {
+  for (const [i, t] of topics.entries()) {
       const library = libraries[i];
       if (!library) throw new Error("Missing topic library.");
       const { text, sources } = library;
