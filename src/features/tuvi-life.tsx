@@ -78,7 +78,7 @@ const TABS: { id: string; paid: boolean; en: string; vi: string }[] = [
   { id: "timing", paid: true, en: "Timeline to 2028", vi: "Lộ trình đến 2028" },
 ];
 const CTX = { rel: "unspecified", work: "unspecified", health: "unspecified" };
-const cacheKey = (c: TuviChart, lang: string, id: string) => `star-notes:reading:${c.pillars}|${c.input.gender}|${c.birthYear}|${lang}|${id}`;
+const cacheKey = (c: TuviChart, lang: string, id: string) => `star-notes:reading:v2:${c.pillars}|${c.input.gender}|${c.birthYear}|${lang}|${id}`;
 function cached(key: string): Section | null { try { const r = sessionStorage.getItem(key); return r ? JSON.parse(r) as Section : null; } catch { return null; } }
 
 export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: number; after?: ReactNode }) {
