@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { validatePreview, metadata } from "@/features/shared";
-import { ProductDetail } from "@/features/store-pages";
 import { productQuery } from "@/data/queries";
+import { ComingSoon } from "@/components/scent/coming-soon";
 function Page() {
-  const { state } = Route.useSearch();
-  const { id } = Route.useParams();
-  return <ProductDetail id={id} state={state} />;
+  return (
+    <div className="narrow flow">
+      <ComingSoon />
+    </div>
+  );
 }
 export const Route = createFileRoute("/shop/$id")({
   validateSearch: validatePreview,

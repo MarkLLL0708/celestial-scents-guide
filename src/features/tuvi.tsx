@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "re
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/provider";
+import { ComingSoon } from "@/components/scent/coming-soon";
 import { StateMessage } from "@/features/shared";
 import { getPerfumes, safeGet, safeSet } from "@/data/api";
 import type { Perfume } from "@/data/types";
@@ -216,17 +217,7 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
             ))}
           </div>
         </fieldset>
-        {perfumeRec && lipRec && <p className="focus-line">{focusLine(focus, lang, perfumeRec.name, lipRec.name, ELEMENT[chart.bureau.charAt(0)] ?? "")}</p>}
-        <div className="archive-categories">
-        <section className="archive-category"><h3>{t.tuviPerfumes}</h3>
-        {perfumeRec ? <RecCard rec={perfumeRec} art={<Bottle family={perfumes.find((x) => x.id === perfumeRec.id)?.scent_family ?? ""} name={perfumeRec.name} />} link={(x) => <span>{x.name}</span>} /> : <p><strong>{lipName(lip)}</strong></p>}
-        {perfumeRec && <Button asChild><Link to="/shop/$id" params={{ id: perfumeRec.id }}>{m.buy}</Link></Button>}</section>
-        <section className="archive-category"><h3>{t.tuviLip}</h3>
-        {lipRec ? <RecCard rec={lipRec} art={<LipArtwork />} link={(x) => <strong>{x.name}</strong>} /> : <>
-        <p><strong>{lipName(lip)}</strong></p>
-        <p>{lipLine(lang, elements, lip)}</p></>}
-        </section>
-        </div>
+        <ComingSoon />
       </section>} />
     </div>
   );
