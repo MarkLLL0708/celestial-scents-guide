@@ -10,12 +10,16 @@ import { COUNTRIES, findCity } from "@/lib/tuvi/places";
 import type { TuviChart, TuviInput, TuviPalace } from "@/lib/tuvi/types";
 import { TOPICS, tuviElements, type TopicKey } from "@/lib/tuvi/reading";
 import { branchLabel, brightLabel, bureauLabel, lunarLabel, mutagenLabel, noMajorLabel, palaceLabel, pillarsLabel, starLabel, stemLabel } from "@/lib/tuvi/labels";
-import { rankForBalance, variedRitual } from "@/lib/reading/balance";
+import { variedRitual } from "@/lib/reading/balance";
 import { lipLine, lipName, pickLip } from "@/lib/lips";
 import { Bottle } from "@/components/scent/artwork";
 import { LipArtwork } from "@/components/scent/lip-archive";
 import { recommendLip, recommendPerfume, type Recommendation } from "@/lib/tuvi/recommendations";
 import { LifeQuestions } from "@/features/tuvi-life";
+import { membershipText } from "@/i18n/membership";
+import { focusLine, type Focus } from "@/lib/tuvi/focus";
+
+const ELEMENT: Record<string, string> = { 木: "Wood", 火: "Fire", 土: "Earth", 金: "Metal", 水: "Water" };
 
 function RecCard({ rec, link, art }: { rec: Recommendation; link: (x: { id: string; name: string }) => ReactNode; art: ReactNode }) {
   const { t } = useLanguage();
@@ -147,8 +151,9 @@ export function TuviChartPage({ state }: { state?: string }) {
 
 function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: TuviChart; year: number; topic: TopicKey; setTopic: (k: TopicKey) => void; perfumes: Perfume[]; lang: "en" | "vi" }) {
   const { t } = useLanguage();
+  const m = membershipText(lang);
+  const [focus, setFocus] = useState<Focus>("love");
   const elements = useMemo(() => tuviElements(chart), [chart]);
-  const picks = useMemo(() => rankForBalance(perfumes, elements).slice(0, 3), [perfumes, elements]);
   const lip = useMemo(() => pickLip(elements, chart.pillars + topic), [elements, chart.pillars, topic]);
   const perfumeRec = useMemo(() => recommendPerfume(chart, perfumes, lang, variedRitual(chart.pillars + topic, lang).action), [chart, perfumes, lang, topic]);
   const lipRec = useMemo(() => recommendLip(chart, lang), [chart, lang]);
@@ -200,33 +205,29 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
         </div>
       </section>
 
-      <LifeQuestions chart={chart} year={year} />
-
-
+      <LifeQuestions chart={chart} year={year} after={
       <section className="tuvi-balance" aria-labelledby="tuvi-bal-h">
-        <p className="label archive-eyebrow">{t.scentEyebrow}</p>
-        <h2 id="tuvi-bal-h">{t.tuviBalance}</h2>
-        <p className="muted">{t.tuviBalanceLine}</p>
+        <h2 id="tuvi-bal-h">{m.scentAfter}</h2>
+        <fieldset className="life-choice">
+          <legend className="label">{m.focusLabel}</legend>
+          <div role="radiogroup" aria-label={m.focusLabel} className="tuvi-tabs">
+            {([["love", m.focusLove], ["work", m.focusWork], ["money", m.focusMoney]] as [Focus, string][]).map(([v, text]) => (
+              <Button key={v} variant="text" type="button" role="radio" aria-checked={focus === v} onClick={() => setFocus(v)}>{text}</Button>
+            ))}
+          </div>
+        </fieldset>
+        {perfumeRec && lipRec && <p className="focus-line">{focusLine(focus, lang, perfumeRec.name, lipRec.name, ELEMENT[chart.bureau.charAt(0)] ?? "")}</p>}
         <div className="archive-categories">
         <section className="archive-category"><h3>{t.tuviPerfumes}</h3>
-        {perfumeRec ? <RecCard rec={perfumeRec} art={<Bottle family={perfumes.find((x) => x.id === perfumeRec.id)?.scent_family ?? ""} name={perfumeRec.name} />} link={(x) => <Link to="/shop/$id" params={{ id: x.id }}>{x.name}</Link>} /> : (
-        <ul className="tuvi-picks">
-          {picks.map((pf) => (
-            <li key={pf.id}>
-              <Link to="/shop/$id" params={{ id: pf.id }}>{lang === "vi" && pf.name_vi ? pf.name_vi : pf.name}</Link>
-               <span className="muted"> — {[...pf.top_notes, ...pf.heart_notes].slice(0, 3).map((note) => t[note as keyof typeof t] ?? note).join(", ")}</span>
-            </li>
-          ))}
-        </ul>)}
-        <Button asChild variant="outline"><Link to="/shop">{t.fragranceCta}</Link></Button></section>
+        {perfumeRec ? <RecCard rec={perfumeRec} art={<Bottle family={perfumes.find((x) => x.id === perfumeRec.id)?.scent_family ?? ""} name={perfumeRec.name} />} link={(x) => <span>{x.name}</span>} /> : <p><strong>{lipName(lip)}</strong></p>}
+        {perfumeRec && <Button asChild><Link to="/shop/$id" params={{ id: perfumeRec.id }}>{m.buy}</Link></Button>}</section>
         <section className="archive-category"><h3>{t.tuviLip}</h3>
         {lipRec ? <RecCard rec={lipRec} art={<LipArtwork />} link={(x) => <strong>{x.name}</strong>} /> : <>
         <p><strong>{lipName(lip)}</strong></p>
         <p>{lipLine(lang, elements, lip)}</p></>}
-        <Button asChild variant="outline"><Link to="/shop" hash="lip-colour">{t.lipCta}</Link></Button></section>
+        </section>
         </div>
-        <Button asChild><Link to="/ask">{t.askCta}</Link></Button>
-      </section>
+      </section>} />
     </div>
   );
 }

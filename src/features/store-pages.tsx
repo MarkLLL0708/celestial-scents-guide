@@ -30,9 +30,11 @@ import { StateMessage, ProductSkeletons } from "./shared";
 import * as Tabs from "@radix-ui/react-tabs";
 import type { Perfume } from "@/data/types";
 import { PerfumePrice, PerfumeStory, perfumeName } from "@/components/scent/catalogue-details";
+import { membershipText } from "@/i18n/membership";
 import { SavedCapsules, BirthSettings } from "./sanctuary-controls";
 export function Landing({ state = "" }: { state?: string }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const m = membershipText(lang);
   void state;
   return (
     <>
@@ -87,21 +89,10 @@ export function Landing({ state = "" }: { state?: string }) {
       </section>
 
       <section className="wide archive-section">
-        <p className="label archive-eyebrow">{t.scentEyebrow}</p>
-        <h2>{t.scentTitle}</h2>
-        <p className="archive-body muted">{t.scentIntro}</p>
-        <div className="archive-categories">
-          <section className="archive-category">
-            <Bottle family="Woody" name={t.fragranceTitle} />
-            <h3>{t.fragranceTitle}</h3><p className="muted">{t.fragranceIntro}</p>
-            <Button asChild variant="outline"><Link to="/shop">{t.fragranceCta}<ArrowRight size={16} /></Link></Button>
-          </section>
-          <section className="archive-category">
-            <LipArtwork />
-            <h3>{t.lipTitle}</h3><p className="muted">{t.lipIntro}</p>
-            <Button asChild variant="outline"><Link to="/shop" hash="lip-colour">{t.lipCta}<ArrowRight size={16} /></Link></Button>
-          </section>
-        </div>
+        <p className="label archive-eyebrow">{m.masterTitle}</p>
+        <h2>{m.masterTitle}</h2>
+        <p className="archive-body muted">{m.masterIntro}</p>
+        <Button asChild variant="outline"><Link to="/master">{m.masterCta}<ArrowRight size={16} /></Link></Button>
       </section>
 
     </>
