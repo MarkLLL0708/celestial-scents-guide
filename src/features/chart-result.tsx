@@ -373,9 +373,6 @@ export function ScentCapsuleLive({
               </Link>
             </Button>
           )}
-          <Button asChild variant="secondary" size="lg">
-            <Link to="/ask">{t.askCta}</Link>
-          </Button>
         </div>
       )}
       <Link to="/shop" className="small muted underline">
@@ -504,10 +501,6 @@ export function ResultPage({ id, state = "" }: { id: string; state?: string }) {
 
       {(journey.readingOpened || journey.ritualOpened) && <ScentCapsule chartId={id} compact />}
 
-      <Link to="/today" className="today-strip">
-        <span className="label">{t.movingToday}</span>
-        <ArrowRight size={18} aria-hidden="true" />
-      </Link>
       {(journey.readingOpened || journey.ritualOpened) && (
         <Link to="/chart/result/$id/shelf" params={{ id }} className="quiet-link">
           {t.shelfStrip} →
@@ -957,7 +950,7 @@ export function AskPage({ state = "" }: { state?: string }) {
       </div>
       <header className="ask-header">
         <Button asChild variant="text" size="icon" className="ask-close">
-          <Link to="/today" aria-label={t.back} title={t.back}>
+          <Link to="/tu-vi" aria-label={t.back} title={t.back}>
             <ChevronLeft size={20} />
           </Link>
         </Button>

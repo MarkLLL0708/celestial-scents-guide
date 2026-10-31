@@ -32,6 +32,7 @@ import { MembershipCard } from "./membership-card";
 import type { Perfume } from "@/data/types";
 import { PerfumePrice, PerfumeStory, perfumeName } from "@/components/scent/catalogue-details";
 import { membershipText } from "@/i18n/membership";
+import { MasterCta } from "@/features/master-cta";
 import { SavedCapsules, BirthSettings } from "./sanctuary-controls";
 export function Landing({ state = "" }: { state?: string }) {
   const { t, lang } = useLanguage();
