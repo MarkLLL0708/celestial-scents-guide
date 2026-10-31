@@ -1,5 +1,5 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
-import { ArrowLeft, HelpCircle, MessageCircle, Orbit, ShoppingBag, Sun, User, X } from "lucide-react";
+import { ArrowLeft, HelpCircle, Orbit, ShoppingBag, User, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import * as api from "@/data/api";
 import { Button } from "@/components/ui/button";
@@ -55,8 +55,6 @@ export function LanguageToggle() {
 }
 const tabs = [
   { to: "/tu-vi", key: "tabChart", nav: "navChart", match: "/tu-vi", Icon: Orbit },
-  { to: "/today", key: "tabToday", nav: "navToday", match: "/today", Icon: Sun },
-  { to: "/ask", key: "tabAsk", nav: "navAsk", match: "/ask", Icon: MessageCircle },
   { to: "/qa", key: "tabRituals", nav: "navRituals", match: "/qa", Icon: HelpCircle },
 ] as const;
 function useNav() {
