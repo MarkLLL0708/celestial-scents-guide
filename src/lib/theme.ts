@@ -5,4 +5,4 @@ export function themeFor(_path: string): Theme {
   return "dark";
 }
 
-export const bareRoutes = ["/chart/loading", "/chart/reveal", "/ask"];
+export const bareRoutes = ["/chart/loading", "/chart/reveal"];

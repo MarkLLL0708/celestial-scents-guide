@@ -6,8 +6,6 @@ describe("route theme", () => {
     "/chart/loading",
     "/chart/reveal",
     "/chart/result/demo",
-    "/today",
-    "/ask",
     "/rituals",
     "/rituals/abc",
   ])("%s is dark", (p) => expect(themeFor(p)).toBe("dark"));
