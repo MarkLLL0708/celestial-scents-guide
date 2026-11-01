@@ -1,5 +1,5 @@
 /** Room for supporting skills on top of the whole primary Zi Wei library (kept small for speed). */
-export const SKILL_CHARACTER_BUDGET = 40_000;
+export const SKILL_CHARACTER_BUDGET = 15_000;
 export interface SkillDocument { name: string; skill_set: string; text: string; domains: string[]; priority: number }
 
 /**

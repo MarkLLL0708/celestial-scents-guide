@@ -7,6 +7,7 @@ import { streamText } from "ai";
 import { createLovableAiGatewayRunIdFetch } from "@/lib/ai/run-id";
 import { ziweiStructure } from "./ziwei/adapter";
 import { selectSkillDocuments } from "./selection";
+import { topicFocus } from "./ziwei/topic-focus";
 
 export type Lang = "en" | "vi";
 export interface ChartFacts {
@@ -72,7 +73,7 @@ async function loadSkills(domains: string[], admin: any): Promise<{ text: string
   const all = (data ?? []) as Row[];
   // Speed: keep the whole Zi Wei library, plus only the top topic-specific specialist packs (by priority).
   const primary = all.filter((r) => r.skill_set === "ziwei-main");
-  const topical = all.filter((r) => r.skill_set !== "ziwei-main" && r.domains.some((d) => domains.includes(d))).slice(0, 8);
+  const topical = all.filter((r) => r.skill_set !== "ziwei-main" && r.domains.some((d) => domains.includes(d))).slice(0, 3);
   const rows = [...primary, ...(topical.length ? topical : all.filter((r) => r.skill_set !== "ziwei-main").slice(0, 4))];
   const documents = await Promise.all(rows.map(async (r) => ({ ...r, text: await skillText(r.path, admin) })));
   return selectSkillDocuments(documents, domains);
@@ -90,6 +91,7 @@ Output rules:
 OVERVIEW: one paragraph (7–10 sentences) speaking to "you". FIRST sentence = a short blunt verdict (shown in bold). Then the concrete facts the QUESTION requires. End with the current 10-year cycle (exact ages) and this year's tone in plain words.
 ADVICE: one paragraph (4–6 sentences). FIRST sentence = a short directive starting with ${lang === "vi" ? '"Khuyên bạn..."' : '"We advise you to..."'} (shown in bold). Then concrete rules tied to THIS chapter's domain and THIS chart's stars: what to do, who with, when to act. Mention contracts, loans or guarantees only in Money, Property or Siblings chapters and only when the chart's afflicting stars support it.
 ANCHOR: one sentence (under 22 words) summing up the verdict, often with a contrast.
+- EVIDENCE FIRST (most important rule): read the chapter from TOPIC EVIDENCE — the topic palace's own major stars and brightness, helpers, afflictions and transformations, then its opposite and two trine palaces, then the current decade palace. masterRules / marriageRules are Master Ni Haixia's verdicts for exactly these stars: translate them into plain modern facts. A strong (bright) star reads at its best; a weak (fallen) star reads at its weak side; an empty palace reads through borrowed stars and is softer. The QUESTION lists topics to cover; answer a checklist item ONLY when this evidence supports it, otherwise skip it silently — never fill gaps with a safe default (e.g. "don't start a business", "marry late", "you are controlling", "older practical boss") unless the evidence says so.
 - CHECK REASONING FIRST (private, never output): list the 3–5 strongest signals in THIS chart for this question (palace stars + brightness, mutagens, formations, current decade). Every claim you write must trace to one of these signals. If a claim does not trace to a signal, delete it.
 - NO GENERIC ANSWER: never reuse a stock list of job fields, partner traits or money channels. Two different charts must produce visibly different facts. Choose job fields, partner profile and money channels only from what these specific stars indicate.
 - STAR ARCHETYPES (never collapse different stars into one stock role like "second-in-command"): Tử Vi/Thiên Phủ/Vũ Khúc/Liêm Trinh → capital, budget, organisational authority; Thất Sát/Phá Quân/Tham Lang → pioneer, turnaround, independent field operator; Thái Dương/Cự Môn → public voice, external markets, negotiation; Thiên Cơ/Thái Âm/Thiên Lương/Thiên Đồng → systems builder, specialist adviser, care. Describe the role from the actual stars in the palace.
@@ -157,7 +159,8 @@ export async function writeSkillReading(facts: ChartFacts, ctx: ReadingContext, 
       const library = libraries[i];
       if (!library) throw new Error("Missing topic library.");
       const { text, sources } = library;
-      const prompt = `ZI WEI PRIMARY STRUCTURE:\n${JSON.stringify(structure)}\n\nSKILLS:\n${text}\n\nCHART:\n${factsText(facts)}\n\nSITUATION: ${situation}${sameText}\n\nQUESTION: ${t.ask}`;
+      const focus = topicFocus(facts, t.id, ctx.year);
+      const prompt = `TOPIC EVIDENCE (computed in code from this chart; this is the PRIMARY basis for the chapter):\n${JSON.stringify(focus)}\n\nZI WEI PRIMARY STRUCTURE:\n${JSON.stringify(structure)}\n\nSKILLS:\n${text}\n\nCHART:\n${factsText(facts)}\n\nSITUATION: ${situation}${sameText}\n\nQUESTION: ${t.ask}`;
       const out = await callModel(SYSTEM(lang), prompt, signal);
       const lines = toLines(out, lang);
       if (lines.length !== 3 || lines.some((line) => !line.includes("|"))) throw new Error("The reading returned an incomplete answer.");
