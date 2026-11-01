@@ -176,3 +176,19 @@ export async function writeSkillMatch(a: ChartFacts, b: ChartFacts, year: number
   if (section.lines.length !== 3) throw new Error("The compatibility reading returned an incomplete answer.");
   return { ...section, score: null };
 }
+
+/** Number audit (Bát Cực Linh Số): pairs are computed in code; the writer only explains them for this chart. */
+export async function writeNumberReading(facts: ChartFacts, digits: string, kind: "phone" | "car" | "home", year: number, lang: Lang, signal?: AbortSignal): Promise<SkillSection> {
+  const { analyse, MEANING } = await import("@/lib/numbers/bacuc");
+  const a = analyse(digits);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { text, sources } = await loadSkills(["core", "personality"], supabaseAdmin);
+  const object = kind === "phone" ? "mobile phone number" : kind === "car" ? "car plate" : "home / unit number";
+  const focus = kind === "phone" ? "deals, calls, contracts, clients and money flow through this line" : kind === "car" ? "driving safety, travel, maintenance, money spent on the vehicle and trips" : "home atmosphere, sleep, family harmony, money kept at home";
+  const pairs = a.pairs.length ? a.pairs.map((p) => `${p.pair} = ${p.energy} (${MEANING[p.energy]})${p.amplified ? " [amplified by a 5]" : ""}${p.hidden ? " [weakened/hidden by a 0]" : ""}`).join("; ") : "no active pairs (quiet, neutral number)";
+  const prompt = `ZI WEI PRIMARY STRUCTURE:\n${JSON.stringify(ziweiStructure(facts, year))}\n\nSKILLS:\n${text}\n\nCHART:\n${factsText(facts)}\n\nNUMBER: last four digits ${digits} of their ${object}. Calculated eight-energy pairs in order: ${pairs}. Overall: ${a.verdict}.\nGood energies: sinhkhi (growth/benefactors) 14 41 67 76 39 93 28 82; thieny (cash flow) 13 31 68 86 49 94 27 72; diennien (leadership/stability) 19 91 78 87 34 43 26 62.\n\nQUESTION: This is a short number check, less precise than a full chart reading. Explain what THIS number does for THIS person, using the pairs above as the main facts and the chart's temperament and current 10-year cycle only to say whether it suits them. Focus on: ${focus}. OVERVIEW = the number's real-life effect, which life area it is lucky for (money, career, relationships, health) and which it hurts, and whether it suits this person's chart. ADVICE = concrete rules for using this ${object}, then name 2–3 better two-digit endings for this person picked only from the good energies above, saying which life area each helps. ANCHOR = one plain verdict sentence. Never use the energy names, pair codes like "tuyetmenh", star names or Chinese; describe effects in everyday words (digits themselves may be quoted).`;
+  const out = await callModel(SYSTEM(lang), prompt, signal);
+  const lines = toLines(out, lang);
+  if (lines.length !== 3 || lines.some((l) => !l.includes("|"))) throw new Error("The number reading returned an incomplete answer.");
+  return { id: "number", title: lang === "vi" ? `Số ${digits}` : `Number ${digits}`, lines, sources };
+}
