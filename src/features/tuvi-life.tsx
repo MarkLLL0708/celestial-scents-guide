@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { MasterCta } from "@/features/master-cta";
 import { Link } from "@tanstack/react-router";
 import { useAccount } from "@/data/auth";
@@ -89,7 +90,7 @@ const TABS: { id: string; paid: boolean; en: string; vi: string }[] = [
 const CTX = { rel: "unspecified", work: "unspecified", health: "unspecified" };
 type Same = { birthOrder?: string; father?: string; mother?: string; spouse?: string };
 const SAME_KEY = "star-notes:same-birth";
-const cacheKey = (c: TuviChart, lang: string, id: string, same: Same = {}) => `star-notes:reading:v7:${JSON.stringify(c.input)}|${JSON.stringify(same)}|${lang}|${id}`;
+const cacheKey = (c: TuviChart, lang: string, id: string, same: Same = {}) => `star-notes:reading:v8:${JSON.stringify(c.input)}|${JSON.stringify(same)}|${lang}|${id}`;
 const ZODIAC: [string, string, string][] = [["rat","Rat","Tý"],["ox","Ox","Sửu"],["tiger","Tiger","Dần"],["cat","Cat / Rabbit","Mão"],["dragon","Dragon","Thìn"],["snake","Snake","Tỵ"],["horse","Horse","Ngọ"],["goat","Goat","Mùi"],["monkey","Monkey","Thân"],["rooster","Rooster","Dậu"],["dog","Dog","Tuất"],["pig","Pig","Hợi"]];
 const ORDER: [string, string, string][] = [["only","Only child","Con một"],["eldest","Eldest","Con cả"],["middle","Middle","Con giữa"],["youngest","Youngest","Con út"],["elder-twin","Elder twin","Song sinh – anh/chị"],["younger-twin","Younger twin","Song sinh – em"]];
 function SameBirthForm({ value, onSave }: { value: Same; onSave: (v: Same) => void }) {
@@ -120,6 +121,37 @@ function SameBirthForm({ value, onSave }: { value: Same; onSave: (v: Same) => vo
   );
 }
 function cached(key: string): Section | null { try { const r = sessionStorage.getItem(key); return r ? JSON.parse(r) as Section : null; } catch { return null; } }
+
+function ChapterTabs({ lang, tab, setTab, isPremium }: { lang: string; tab: string; setTab: (id: string) => void; isPremium: boolean }) {
+  const track = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState({ start: true, end: false });
+  const measure = useCallback(() => {
+    const el = track.current; if (!el) return;
+    setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 });
+  }, []);
+  useEffect(() => { const el = track.current; if (!el) return; measure(); if (typeof ResizeObserver === "undefined") return; const ro = new ResizeObserver(measure); ro.observe(el); return () => ro.disconnect(); }, [measure]);
+  const move = (dir: number) => { const el = track.current; if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" }); };
+  const free = TABS.filter((x) => !x.paid).length;
+  const vi = lang === "vi";
+  return (
+    <div className="chapter-nav">
+      <p className="reading-hint muted">{vi ? `${TABS.length} phần: ${free} miễn phí, ${TABS.length - free} chuyên sâu. Bấm mũi tên để xem thêm.` : `${TABS.length} chapters: ${free} free, ${TABS.length - free} in-depth. Use the arrows to see more.`}</p>
+      <div className="chapter-track" data-start={edge.start || undefined} data-end={edge.end || undefined}>
+        <button type="button" className="chapter-arrow prev" aria-label={vi ? "Xem các phần trước" : "Previous chapters"} disabled={edge.start} onClick={() => move(-1)}><ChevronLeft aria-hidden="true" /></button>
+        <div ref={track} onScroll={measure} role="tablist" aria-label={vi ? "Chọn phần muốn xem" : "Choose a part to read"} className="reading-tabs">
+          {TABS.map((x) => (
+            <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} className="reading-tab" data-locked={(x.paid && !isPremium) || undefined}
+              onClick={(e) => { setTab(x.id); e.currentTarget.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); }}>
+              <span className="tier">{x.paid && !isPremium && <span aria-hidden="true" className="reading-lock">🔒</span>}{x.paid ? (vi ? "Trả phí" : "Paid") : (vi ? "Miễn phí" : "Free")}</span>
+              <span>{vi ? x.vi : x.en}</span>
+            </button>
+          ))}
+        </div>
+        <button type="button" className="chapter-arrow next" aria-label={vi ? "Xem thêm các phần" : "More chapters"} disabled={edge.end} onClick={() => move(1)}><ChevronRight aria-hidden="true" /></button>
+      </div>
+    </div>
+  );
+}
 
 export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: number; after?: ReactNode }) {
   const { lang } = useLanguage();
@@ -185,15 +217,7 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
     <section className="tuvi-reading" aria-labelledby="life-h">
       <h2 id="life-h" className="sr-only">{lang === "vi" ? "Bài luận của bạn" : "Your reading"}</h2>
       <SameBirthForm value={same} onSave={saveSame} />
-      <p className="reading-hint muted">{lang === "vi" ? "Vuốt sang để chọn phần bạn muốn xem →" : "Swipe to choose the part you want to read →"}</p>
-      <div role="tablist" aria-label={lang === "vi" ? "Chọn phần muốn xem" : "Choose a part to read"} className="reading-tabs">
-        {TABS.map((x) => (
-          <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} className="reading-tab" data-locked={(x.paid && !isPremium) || undefined} onClick={() => setTab(x.id)}>
-            <span className="tier">{x.paid && !isPremium && <span aria-hidden="true" className="reading-lock">🔒</span>}{x.paid ? (lang === "vi" ? "Trả phí" : "Paid") : (lang === "vi" ? "Miễn phí" : "Free")}</span>
-            <span>{lang === "vi" ? x.vi : x.en}</span>
-          </button>
-        ))}
-      </div>
+      <ChapterTabs lang={lang} tab={tab} setTab={setTab} isPremium={isPremium} />
 
       <div role="tabpanel" lang={lang} aria-live="polite" className="reading-panel">
         {locked ? (
