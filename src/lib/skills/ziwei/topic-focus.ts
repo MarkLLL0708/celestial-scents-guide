@@ -88,7 +88,7 @@ export function topicFocus(facts: ChartFacts, topic: string, year: number) {
     trines: trines.map(describe),
     secondary: second ? describe(second) : undefined,
     bodyPalaceHere: target.isBody,
-    currentDecadePalace: decade ? { palace: decade.name, nominalAges: decade.decade, ...describe(decade) } : null,
+    currentDecadePalace: decade ? { ...describe(decade), nominalAges: decade.decade } : null,
     lifeConstellation: constellation(lifeSet.flatMap((p) => starsOf(p).map((s) => s.name))),
     masterRules: rules,
     marriageRules: marriage,
