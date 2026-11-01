@@ -87,7 +87,38 @@ const TABS: { id: string; paid: boolean; en: string; vi: string }[] = [
   { id: "match", paid: true, en: "Partner compatibility", vi: "Độ hợp với người ấy" },
 ];
 const CTX = { rel: "unspecified", work: "unspecified", health: "unspecified" };
-const cacheKey = (c: TuviChart, lang: string, id: string) => `star-notes:reading:v5:${JSON.stringify(c.input)}|${lang}|${id}`;
+type Same = { birthOrder?: string; father?: string; mother?: string; spouse?: string };
+const SAME_KEY = "star-notes:same-birth";
+const cacheKey = (c: TuviChart, lang: string, id: string, same: Same = {}) => `star-notes:reading:v6:${JSON.stringify(c.input)}|${JSON.stringify(same)}|${lang}|${id}`;
+const ZODIAC: [string, string, string][] = [["rat","Rat","Tý"],["ox","Ox","Sửu"],["tiger","Tiger","Dần"],["cat","Cat / Rabbit","Mão"],["dragon","Dragon","Thìn"],["snake","Snake","Tỵ"],["horse","Horse","Ngọ"],["goat","Goat","Mùi"],["monkey","Monkey","Thân"],["rooster","Rooster","Dậu"],["dog","Dog","Tuất"],["pig","Pig","Hợi"]];
+const ORDER: [string, string, string][] = [["only","Only child","Con một"],["eldest","Eldest","Con cả"],["middle","Middle","Con giữa"],["youngest","Youngest","Con út"],["elder-twin","Elder twin","Song sinh – anh/chị"],["younger-twin","Younger twin","Song sinh – em"]];
+function SameBirthForm({ value, onSave }: { value: Same; onSave: (v: Same) => void }) {
+  const { lang } = useLanguage();
+  const vi = lang === "vi";
+  const [v, setV] = useState<Same>(value);
+  useEffect(() => setV(value), [value]);
+  const pick = (k: keyof Same, label: string, opts: [string, string, string][]) => (
+    <label className="same-field"><span className="small">{label}</span>
+      <select className="input" value={v[k] ?? ""} onChange={(e) => setV({ ...v, [k]: e.target.value || undefined })}>
+        <option value="">{vi ? "Không rõ / bỏ qua" : "Not sure / skip"}</option>
+        {opts.map(([id, en, vn]) => <option key={id} value={id}>{vi ? vn : en}</option>)}
+      </select>
+    </label>
+  );
+  return (
+    <details className="same-birth">
+      <summary>{vi ? "Trùng ngày giờ sinh với người khác? Thêm chi tiết (không bắt buộc)" : "Share a birth time with someone? Add details (optional)"}</summary>
+      <p className="small muted">{vi ? "Hai người sinh cùng giờ, cùng nơi có lá số giống nhau. Các chi tiết này giúp tách hai người. Bỏ trống nếu không rõ – chúng tôi sẽ không đoán." : "Two people born at the same time and place share one chart. These details tell them apart. Leave blank if unsure – we never guess."}</p>
+      <div className="same-grid">
+        {pick("birthOrder", vi ? "Thứ tự sinh" : "Birth order", ORDER)}
+        {pick("father", vi ? "Tuổi của bố" : "Father's zodiac", ZODIAC)}
+        {pick("mother", vi ? "Tuổi của mẹ" : "Mother's zodiac", ZODIAC)}
+        {pick("spouse", vi ? "Tuổi vợ/chồng" : "Spouse's zodiac", ZODIAC)}
+      </div>
+      <Button type="button" variant="secondary" onClick={() => onSave(Object.fromEntries(Object.entries(v).filter(([, x]) => x)) as Same)}>{vi ? "Cập nhật bài luận" : "Update my reading"}</Button>
+    </details>
+  );
+}
 function cached(key: string): Section | null { try { const r = sessionStorage.getItem(key); return r ? JSON.parse(r) as Section : null; } catch { return null; } }
 
 export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: number; after?: ReactNode }) {
@@ -104,6 +135,9 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isPremium, setIsPremium] = useState(false);
   const [checkout, setCheckout] = useState<Checkout | null>(null);
+  const [same, setSame] = useState<Same>({});
+  useEffect(() => { try { const r = sessionStorage.getItem(SAME_KEY); if (r) setSame(JSON.parse(r)); } catch { /* ignore */ } }, []);
+  const saveSame = useCallback((v: Same) => { setSame(v); try { sessionStorage.setItem(SAME_KEY, JSON.stringify(v)); } catch { /* ignore */ } }, []);
 
   useEffect(() => {
     if (!user) { setIsPremium(false); return; }
@@ -113,9 +147,9 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
   // Readings are kept per chart + language in this browser tab, so they never vanish on refresh or sign-in.
   useEffect(() => {
     const found: Record<string, Section> = {};
-    for (const x of TABS) { const c = cached(cacheKey(chart, lang, x.id)); if (c) found[x.id] = c; }
+    for (const x of TABS) { const c = cached(cacheKey(chart, lang, x.id, same)); if (c) found[x.id] = c; }
     setDone(found); setErrors({});
-  }, [chart, lang]);
+  }, [chart, lang, same]);
 
   const load = useCallback(async (id: string) => {
     const t = TABS.find((x) => x.id === id);
@@ -123,18 +157,18 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
     if (t.paid && !isPremium) return;
     setBusy((b) => ({ ...b, [id]: true })); setErrors((e) => ({ ...e, [id]: "" }));
     try {
-      const payload = { data: { facts: factsOf(chart), ctx: { ...CTX, year }, lang, topic: id } };
+      const payload = { data: { facts: factsOf(chart), ctx: { ...CTX, year, same }, lang, topic: id } };
       const res = await (t.paid ? readPremium(payload) : read(payload));
       const sec = res.sections[0];
       if (sec) {
         const s: Section = { ...sec, title: lang === "vi" ? t.vi : t.en };
         setDone((d) => ({ ...d, [id]: s }));
-        try { sessionStorage.setItem(cacheKey(chart, lang, id), JSON.stringify(s)); } catch { /* storage full */ }
+        try { sessionStorage.setItem(cacheKey(chart, lang, id, same), JSON.stringify(s)); } catch { /* storage full */ }
       } else setErrors((e) => ({ ...e, [id]: res.error ?? "" }));
     } catch {
       setErrors((e) => ({ ...e, [id]: lang === "vi" ? "Chưa viết được bài luận, vui lòng thử lại." : "The reading could not be written. Please try again." }));
     } finally { setBusy((b) => ({ ...b, [id]: false })); }
-  }, [chart, lang, year, done, busy, isPremium, read, readPremium]);
+  }, [chart, lang, year, same, done, busy, isPremium, read, readPremium]);
 
   useEffect(() => { void load(tab); }, [tab, load]);
 
@@ -150,6 +184,7 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
   return (
     <section className="tuvi-reading" aria-labelledby="life-h">
       <h2 id="life-h" className="sr-only">{lang === "vi" ? "Bài luận của bạn" : "Your reading"}</h2>
+      <SameBirthForm value={same} onSave={saveSame} />
       <p className="reading-hint muted">{lang === "vi" ? "Vuốt sang để chọn phần bạn muốn xem →" : "Swipe to choose the part you want to read →"}</p>
       <div role="tablist" aria-label={lang === "vi" ? "Chọn phần muốn xem" : "Choose a part to read"} className="reading-tabs">
         {TABS.map((x) => (

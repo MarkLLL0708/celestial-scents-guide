@@ -21,7 +21,7 @@ const lang = z.enum(["en", "vi"]);
 
 const readingInput = z.object({
   facts, lang,
-  ctx: z.object({ rel: z.string().max(20), work: z.string().max(20), health: z.string().max(20), year: z.number().int().min(1900).max(2200) }),
+  ctx: z.object({ rel: z.string().max(20), work: z.string().max(20), health: z.string().max(20), year: z.number().int().min(1900).max(2200), same: z.object({ birthOrder: z.string().max(24).optional(), father: z.string().max(24).optional(), mother: z.string().max(24).optional(), spouse: z.string().max(24).optional() }).optional() }),
   topic: z.string().max(20).optional(),
 });
 type ReadingInput = z.infer<typeof readingInput>;

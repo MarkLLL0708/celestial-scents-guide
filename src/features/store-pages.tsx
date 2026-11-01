@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/provider";
-import { LanguageToggle } from "@/components/scent/shell";
 import { useStore } from "@/data/context";
 import * as api from "@/data/api";
 import { perfumeQuery, productQuery, cartQuery, savedQuery } from "@/data/queries";
@@ -45,9 +44,6 @@ export function Landing({ state = "" }: { state?: string }) {
       <ShootingStar className="shooting-star-1" />
       <ShootingStar className="shooting-star-2" />
       <div className="wide landing-hero archive-hero">
-        <div className="landing-lang">
-          <LanguageToggle />
-        </div>
         <section className="landing-intro">
           <p className="label muted">{t.heroEyebrow}</p>
           <h1 className="xl">{t.hero}</h1>
@@ -738,20 +734,12 @@ export function YouPage({ state = "" }: { state?: string }) {
           </Button>
         )}
       </section>
-      {info.data?.admin && (
-        <Link to="/admin/library" className="quiet-link">
-          {t.libraryTitle}
-        </Link>
-      )}
-      {info.data?.admin && (
-        <Link to="/admin/perfumes" className="quiet-link">
-          {t.admin}
-        </Link>
-      )}
       {user && (
-        <Button variant="text" onClick={() => setConfirm(true)}>
-          {t.deleteMyData}
-        </Button>
+        <section className="section stack you-danger">
+          <Button variant="text" onClick={() => setConfirm(true)}>
+            {t.deleteMyData}
+          </Button>
+        </section>
       )}
       <ScentDialog
         open={confirm}
