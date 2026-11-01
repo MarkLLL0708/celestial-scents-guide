@@ -1,16 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { AdminPage } from "@/features/store-pages";
-import { metadata, validatePreview } from "@/features/shared";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+
+/** Perfume and shop features were removed; old links go to the Tử Vi chart. */
 export const Route = createFileRoute("/admin/perfumes")({
-  validateSearch: validatePreview,
-  head: () => ({
-    meta: [
-      ...metadata("perfume catalogue", "Manage the Star Notes perfume catalogue.").meta,
-      { name: "robots", content: "noindex,nofollow" },
-    ],
-  }),
-  component: Page,
+  beforeLoad: () => {
+    throw redirect({ to: "/tu-vi", statusCode: 301 });
+  },
 });
-function Page() {
-  return <AdminPage state={Route.useSearch().state} />;
-}

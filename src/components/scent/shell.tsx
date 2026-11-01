@@ -1,5 +1,5 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
-import { ArrowLeft, HelpCircle, Orbit, ShoppingBag, User, X } from "lucide-react";
+import { ArrowLeft, HelpCircle, Orbit, User, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import * as api from "@/data/api";
 import { Button } from "@/components/ui/button";
@@ -81,8 +81,6 @@ function useNav() {
 }
 export function Header() {
   const { t } = useLanguage();
-  const { cartItems } = useStore();
-  const count = cartItems.reduce((n, p) => n + p.quantity, 0);
   const nav = useNav();
   const path = useRouterState({ select: (s) => s.location.pathname });
   return (
@@ -106,10 +104,6 @@ export function Header() {
         <AuthLink />
         <Link to="/you" className="cart-link" aria-label={t.navYou}>
           <User size={19} />
-        </Link>
-        <Link to="/cart" className="cart-link" aria-label={`${t.navCart} (${count})`}>
-          <ShoppingBag size={19} />
-          <span className="label">{String(count).padStart(2, "0")}</span>
         </Link>
       </div>
     </header>

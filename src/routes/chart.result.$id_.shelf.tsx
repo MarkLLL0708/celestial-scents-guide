@@ -1,14 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { validatePreview, metadata } from "@/features/shared";
-import { ShelfPage } from "@/features/chart-result";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-function Page() {
-  const { id } = Route.useParams();
-  const { state } = Route.useSearch();
-  return <ShelfPage id={id} state={state ?? ""} />;
-}
+/** Perfume and shop features were removed; old links go to the Tử Vi chart. */
 export const Route = createFileRoute("/chart/result/$id_/shelf")({
-  validateSearch: validatePreview,
-  head: () => metadata("Your scent shelf", "Three to five Star Notes perfumes matched to your chart, each paired with a ritual."),
-  component: Page,
+  beforeLoad: () => {
+    throw redirect({ to: "/tu-vi", statusCode: 301 });
+  },
 });

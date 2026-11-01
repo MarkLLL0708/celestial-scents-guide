@@ -86,7 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "Explore your Zi Wei Dou Shu birth chart, twelve palaces and personal interpretation in the Star Notes celestial archive.",
       },
       { property: "og:title", content: "Star Notes" },
-      { property: "og:description", content: "Enter through the stars. Discover the deeper patterns. Express your story through scent and shade." },
+      { property: "og:description", content: "Your Tử Vi chart, read plainly: career, money, love and the year ahead." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

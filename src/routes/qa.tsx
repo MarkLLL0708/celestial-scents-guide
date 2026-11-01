@@ -16,9 +16,9 @@ export const Route = createFileRoute("/qa")({
   head: () => ({
     meta: [
       { title: "Q&A — Star Notes" },
-      { name: "description", content: "Answers to common questions about Star Notes, Tử Vi readings, scent and shade." },
+      { name: "description", content: "Answers to common questions about Star Notes, Tử Vi readings, lucky numbers and Master sessions." },
       { property: "og:title", content: "Q&A — Star Notes" },
-      { property: "og:description", content: "Answers to common questions about Star Notes, Tử Vi readings, scent and shade." },
+      { property: "og:description", content: "Answers to common questions about Star Notes, Tử Vi readings, lucky numbers and Master sessions." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

@@ -195,9 +195,7 @@ export function UpdatesPanel({ chartId }: { chartId: string }) {
           {today.data.voice && <PersonalCard value={today.data.voice} />}
           {ritual.data && !today.data.voice && (
             <div className="you-ground">
-              <p className="label muted">{t.dailyScent}</p>
-              {pick && <div className="daily-pairing"><Bottle family={pick.perfume.scent_family} name={perfumeName(pick.perfume,lang)} /><div className="stack-sm"><h3 className="question">{perfumeName(pick.perfume,lang)}</h3><p>{t.dailyScentLine.replace("{perfume}",perfumeName(pick.perfume,lang)).replace("{ritual}",ritual.data.title).replace("{notes}",pick.perfume.heart_notes.slice(0,3).map(word).join(", "))}</p><p className="small muted">{pick.reason}</p></div></div>}
-              {!pick && <p>{ritual.data.title}</p>}
+              <p>{ritual.data.title}</p>
               <Button asChild>
                 <Link to="/rituals/$id" params={{ id: ritual.data.id }}>
                   {t.youSeeRitual}
