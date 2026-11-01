@@ -1,62 +1,45 @@
-import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/provider";
 import { masterProfileText, type TopicId } from "@/i18n/master-profile";
+import { masterIntroText } from "@/i18n/master-intro";
 
-/** Master Wang Lu editorial profile, credentials, interpreter note and six question topics. */
-export function MasterProfile({ topic, onTopic, onPick, picked }: { topic: TopicId; onTopic: (t: TopicId) => void; onPick: (q: string) => void; picked: string[] }) {
+/** Master Wang Lu: short intro with boundaries, then a gold box of five example questions. */
+export function MasterProfile({ onTopic, onPick, picked }: { topic: TopicId; onTopic: (t: TopicId) => void; onPick: (q: string) => void; picked: string[] }) {
   const { lang } = useLanguage();
   const p = masterProfileText(lang);
-  const toForm = () => document.getElementById("master-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const t = masterIntroText(lang);
+  const count = picked.filter((x) => x.trim()).length;
   return (
     <>
-      <section className="master-profile" aria-labelledby="wl-h">
-        <div className="stack">
-          <p className="label">{p.role}</p>
-          <h1 id="wl-h">{p.name} <span lang="zh">({p.nameZh})</span></h1>
-          {p.intro.map((x) => <p key={x}>{x}</p>)}
-          <h2 className="label">{p.credentialsTitle}</h2>
-          <ol className="master-creds">{p.credentials.map((c) => <li key={c}>{c}</li>)}</ol>
+      <section className="master-hero stack" aria-labelledby="wl-h">
+        <p className="master-tag">{t.tag}</p>
+        <h1 id="wl-h">{p.name} <span lang="zh">({p.nameZh})</span></h1>
+        <p>{t.bio}</p>
+        <ul className="master-badges">{t.badges.map((b) => <li key={b}>{b}</li>)}</ul>
+        <p className="master-session">{t.session}</p>
+        <div className="master-bounds">
+          <div><h2 className="label">{t.canTitle}</h2><ul>{t.can.map((x) => <li key={x}>{x}</li>)}</ul></div>
+          <div><h2 className="label">{t.cannotTitle}</h2><ul>{t.cannot.map((x) => <li key={x}>{x}</li>)}</ul></div>
         </div>
       </section>
 
-      <aside className="master-interpreter" aria-labelledby="int-h">
-        <h2 id="int-h">{p.interpreterTitle}</h2>
-        <p>{p.interpreterBody}</p>
-      </aside>
-
-      <section className="stack" aria-labelledby="topics-h">
-        <h2 id="topics-h">{p.topicsTitle}</h2>
-        <p className="muted">{p.topicsHint}</p>
-        <div className="master-topics">
-          {p.topics.map((t) => (
-            <details key={t.id} className="master-topic" open={topic === t.id} onToggle={(e) => { if ((e.target as HTMLDetailsElement).open) onTopic(t.id); }}>
-              <summary><strong>{t.title}</strong><span className="small muted">{t.intro}</span></summary>
-              <ul>
-                {t.questions.map((q) => {
-                  const on = picked.includes(q);
-                  return (
-                    <li key={q}>
-                      <button type="button" className="master-q" aria-pressed={on} onClick={() => { onTopic(t.id); onPick(q); }}>
-                        {q}{on && <span className="small muted"> · {p.added}</span>}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-              <div className="master-topic-actions">
-                <Button type="button" onClick={() => { onTopic(t.id); toForm(); }}>{p.bookCta}</Button>
-                <Button type="button" variant="outline" onClick={() => { onTopic(t.id); toForm(); setTimeout(() => document.getElementById("master-main")?.focus(), 400); }}>{p.ownQuestion}</Button>
-              </div>
-            </details>
-          ))}
-        </div>
+      <section className="master-examples stack" aria-labelledby="ex-h">
+        <h2 id="ex-h">{t.examplesTitle}</h2>
+        <p className="small muted">{t.examplesHint}</p>
+        <ul>
+          {t.examples.map((e) => {
+            const on = picked.includes(e.q);
+            return (
+              <li key={e.q}>
+                <button type="button" className="master-ex" aria-pressed={on} onClick={() => { onTopic(e.topic); onPick(e.q); }}>
+                  <span className="master-ex-label">{e.label}{on && <span className="master-ex-on"> {t.added}</span>}</span>
+                  <span>{e.q}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="small muted">{t.pickedCount(count)}</p>
       </section>
-
-      <aside className="master-honest stack">
-        <h2 className="label">{p.honestTitle}</h2>
-        <p className="small">{p.honestBody}</p>
-        <p><strong>{p.closing}</strong></p>
-      </aside>
     </>
   );
 }
