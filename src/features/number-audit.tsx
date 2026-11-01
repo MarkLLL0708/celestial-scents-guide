@@ -41,7 +41,7 @@ export function NumberAudit() {
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
 
   return (
-    <div className="master-cta number-audit">
+    <div id="number-check" className="master-cta number-audit">
       <p className="label master-cta-badge">{vi ? "Xem phong thủy 4 số cuối" : "Lucky number check"}</p>
       <h2>{vi ? "4 số cuối của bạn hợp hay khắc?" : "Do your last 4 digits work for you?"}</h2>
       <p>{vi ? "Nhập 4 số cuối sim, biển số xe hoặc số nhà kèm ngày giờ sinh. Biết ngay số này giúp bạn giữ tiền, gặp quý nhân, êm ấm gia đạo — hay đang kéo xui, hao tài. Kèm gợi ý đuôi số hợp mệnh hơn." : "Enter the last 4 digits of your phone, car plate or home number with your birth details. See whether it brings money, career, love or trouble — and which endings suit you better."}</p>

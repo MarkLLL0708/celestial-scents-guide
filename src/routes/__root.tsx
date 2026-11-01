@@ -15,7 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { LanguageProvider, useLanguage } from "@/i18n/provider";
 import { StoreProvider } from "@/data/context";
-import { Header, Toast, TabBar, PageBack, DebugPanel } from "@/components/scent/shell";
+import { Header, Toast, TabBar, PageBack, DebugPanel, DesktopTip, InstallPrompt } from "@/components/scent/shell";
 import { Button } from "@/components/ui/button";
 import { StarField } from "@/components/scent/cosmos";
 import { themeFor, bareRoutes } from "@/lib/theme";
@@ -79,7 +79,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { name: "theme-color", content: "#0b0b0f" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-title", content: "Star Notes" },
       { title: "Star Notes — A Personal Celestial Archive" },
       {
         name: "description",
@@ -96,6 +100,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/icon-192.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -137,6 +143,7 @@ function RootComponent() {
           <StoreProvider>
             <div className="theme-shell" data-theme={theme}>
               {theme === "dark" && <StarField />}
+              {!bare && <DesktopTip />}
               {!bare && <Header />}
               <main id="main-content">
                 <PageBack />
@@ -145,6 +152,7 @@ function RootComponent() {
               </main>
               {!bare && <TabBar />}
               <Toast />
+              <InstallPrompt />
             </div>
           </StoreProvider>
         </AuthProvider>

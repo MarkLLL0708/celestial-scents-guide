@@ -1,5 +1,6 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
-import { ArrowLeft, HelpCircle, Orbit, User, X } from "lucide-react";
+import { ArrowLeft, HelpCircle, Orbit, User, X, Menu } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useState } from "react";
 import * as api from "@/data/api";
 import { Button } from "@/components/ui/button";
@@ -80,9 +81,17 @@ function useNav() {
   }));
 }
 export function Header() {
-  const { t } = useLanguage();
-  const nav = useNav();
+  const { t, lang } = useLanguage();
+  const [open, setOpen] = useState(false);
   const path = useRouterState({ select: (s) => s.location.pathname });
+  useEffect(() => setOpen(false), [path]);
+  const vi = lang === "vi";
+  const links = [
+    { href: "/tu-vi", label: vi ? "Lá Số Tử Vi" : "Tử Vi Birth Chart", sub: vi ? "Luận giải lá số của bạn" : "Your chart, read plainly" },
+    { href: "/#number-check", label: vi ? "Phong Thủy 4 Số Cuối" : "Lucky Number Check", sub: vi ? "Sim, biển số xe, số nhà" : "Phone, car plate, home number" },
+    { href: "/master", label: vi ? "Đại Sư Vương Lộ" : "Grand Master Wang Lu", sub: vi ? "Đặt lịch tư vấn riêng" : "Book a private session" },
+    { href: "/you", label: vi ? "Tài Khoản" : "My Account", sub: vi ? "Lá số đã lưu, gói thành viên" : "Saved charts and membership" },
+  ];
   return (
     <header className="site-header">
       <Link to="/" className="wordmark">
@@ -92,19 +101,41 @@ export function Header() {
       <Link to="/" className="label mobile-wordmark">
         {t.brand}
       </Link>
-      <nav className="header-nav" aria-label={t.tabsLabel}>
-        {nav.map((n) => (
-          <Link key={n.to} to={n.href} aria-current={n.active ? "page" : undefined}>
-            {t[n.nav]}
-          </Link>
-        ))}
-      </nav>
       <div className="header-tools">
         <LanguageToggle />
         <AuthLink />
         <Link to="/you" className="cart-link" aria-label={t.navYou}>
           <User size={19} />
         </Link>
+        <Dialog.Root open={open} onOpenChange={setOpen}>
+          <Dialog.Trigger asChild>
+            <button type="button" className="menu-trigger" aria-label={vi ? "Mở menu" : "Open menu"}>
+              <Menu size={22} strokeWidth={1.5} />
+            </button>
+          </Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Overlay className="menu-overlay" />
+            <Dialog.Content className="menu-drawer" aria-describedby={undefined}>
+              <div className="menu-drawer-head">
+                <Dialog.Title className="label">{t.brand}</Dialog.Title>
+                <Dialog.Close className="menu-trigger" aria-label={t.close}>
+                  <X size={22} strokeWidth={1.5} />
+                </Dialog.Close>
+              </div>
+              <nav aria-label={t.tabsLabel} className="menu-links">
+                {links.map((l) => (
+                  <a key={l.href} href={l.href} onClick={() => setOpen(false)} aria-current={path === l.href ? "page" : undefined}>
+                    <span className="menu-link-title">{l.label}</span>
+                    <span className="menu-link-sub">{l.sub}</span>
+                  </a>
+                ))}
+              </nav>
+              <div className="menu-drawer-foot">
+                <LanguageToggle />
+              </div>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
       </div>
     </header>
   );
@@ -183,4 +214,60 @@ export function DebugPanel() {
 function sessionStorageFlag() {
   if (new URLSearchParams(window.location.search).get("debug") === "1") api.safeSet("natal-notes:debug", "1");
   return api.safeGet("natal-notes:debug") === "1";
+}
+
+/** Small dismissible tip on phones: the full chart reads best on a computer. */
+export function DesktopTip() {
+  const { lang } = useLanguage();
+  const [show, setShow] = useState(false);
+  useEffect(() => { setShow(api.safeGet("sn:desktop-tip") !== "off"); }, []);
+  if (!show) return null;
+  return (
+    <div className="desktop-tip" role="note">
+      <p>{lang === "vi" ? "Khuyên dùng máy tính để xem lá số chi tiết và trọn vẹn nhất." : "Desktop view recommended for the most detailed chart viewing experience."}</p>
+      <button type="button" aria-label={lang === "vi" ? "Đóng" : "Close"} onClick={() => { api.safeSet("sn:desktop-tip", "off"); setShow(false); }}><X size={16} /></button>
+    </div>
+  );
+}
+
+type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+/** Add-to-home-screen card: native prompt on Android, Share-menu steps on iPhone. */
+export function InstallPrompt() {
+  const { lang } = useLanguage();
+  const vi = lang === "vi";
+  const [evt, setEvt] = useState<InstallEvent | null>(null);
+  const [ios, setIos] = useState(false);
+  const [hidden, setHidden] = useState(true);
+  useEffect(() => {
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone;
+    if (standalone || api.safeGet("sn:install") === "off" || window.innerWidth > 900) return;
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    setIos(isIos);
+    if (isIos) setHidden(false);
+    const on = (e: Event) => { e.preventDefault(); setEvt(e as InstallEvent); setHidden(false); };
+    window.addEventListener("beforeinstallprompt", on);
+    return () => window.removeEventListener("beforeinstallprompt", on);
+  }, []);
+  if (hidden) return null;
+  const close = () => { api.safeSet("sn:install", "off"); setHidden(true); };
+  return (
+    <div className="install-card" role="dialog" aria-label={vi ? "Thêm vào màn hình chính" : "Add to Home Screen"}>
+      <div>
+        <p className="install-title">{vi ? "Cài Star Notes lên điện thoại" : "Add Star Notes to your phone"}</p>
+        <p className="install-sub">
+          {ios
+            ? vi ? "Chạm nút Chia sẻ ⎋ rồi chọn “Thêm vào MH chính”." : "Tap the Share button ⎋, then “Add to Home Screen”."
+            : vi ? "Mở nhanh từ màn hình chính, không cần tải từ cửa hàng ứng dụng." : "Open it from your home screen — no app store needed."}
+        </p>
+      </div>
+      <div className="install-actions">
+        {evt && (
+          <Button onClick={async () => { await evt.prompt(); await evt.userChoice; close(); }}>
+            {vi ? "Cài đặt" : "Install"}
+          </Button>
+        )}
+        <button type="button" className="install-close" aria-label={vi ? "Đóng" : "Close"} onClick={close}><X size={16} /></button>
+      </div>
+    </div>
+  );
 }
