@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/provider";
 import { useAccount } from "@/data/auth";
 import { membershipText, vnd } from "@/i18n/membership";
-import { adminPayments as adminPaymentsFn, bookMaster, decideClaim as decideClaimFn, masterAvailability, myMembership, submitClaim } from "@/data/membership.functions";
+import { adminPayments as adminPaymentsFn, bookMaster, decideClaim as decideClaimFn, masterAvailability, myMembership } from "@/data/membership.functions";
 import { PaymentDialog, type Checkout } from "@/features/payment";
 import { MasterProfile } from "@/features/master-profile";
 import { masterProfileText, type TopicId } from "@/i18n/master-profile";
@@ -32,7 +32,6 @@ export function MasterPage() {
   const load = useServerFn(myMembership);
   const avail = useServerFn(masterAvailability);
   const book = useServerFn(bookMaster);
-  const claim = useServerFn(submitClaim);
   const [me, setMe] = useState<Membership | null>(null);
   const [slots, setSlots] = useState<string[]>([]);
   const [price, setPrice] = useState(0);
@@ -87,9 +86,7 @@ export function MasterPage() {
   const [day, setDay] = useState("");
   const days = [...new Set(slots.map(vnDay))];
   const daySlots = slots.filter((s) => vnDay(s) === day);
-  const [reason, setReason] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
-  const [claimMsg, setClaimMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [checkout, setCheckout] = useState<Checkout | null>(null);
 
@@ -113,17 +110,12 @@ export function MasterPage() {
       await refresh();
     } catch { setMsg(m.masterTaken); } finally { setBusy(false); }
   }
-  async function sendClaim(e: FormEvent) {
-    e.preventDefault();
-    const r = await claim({ data: { reason } }).catch(() => ({ error: "closed" as const }));
-    setClaimMsg(r.error === null ? m.claimSent : r.error === "not_premium" ? m.claimNeedPremium : r.error === "closed" ? m.claimClosed : m.claimSent);
-  }
   const onPaid = useCallback(() => { setMsg(m.masterConfirmed); void refresh(); }, [m.masterConfirmed, refresh]);
 
   return (
     <div className="page stack master-page">
       <MasterProfile topic={topic} onTopic={setTopic} onPick={pick} picked={questions} />
-      <header className="stack" id="master-form">
+      <header className="stack master-book-head" id="master-form">
         <h2>{m.masterTitle}</h2>
         <p className="muted">{m.masterIntro}</p>
         {price > 0 && <p><strong>{vnd(price)}</strong> · 60′</p>}
@@ -190,17 +182,6 @@ export function MasterPage() {
               <ul>{me.bookings.map((b) => <li key={b.id}>{slotLabel(b.slot_at, lang)} · {b.status}{b.credit_applied_vnd > 0 ? ` · ${m.creditApplied(vnd(b.credit_applied_vnd))}` : ""}</li>)}</ul>
             </section>
           )}
-          <section className="paywall stack" aria-labelledby="claim-h">
-            <h2 id="claim-h">{m.claimTitle}</h2>
-            <p className="muted">{m.claimIntro}</p>
-            {!me?.premium ? <p className="small muted">{m.claimNeedPremium}</p> : !me.claimOpen ? <p className="small muted">{m.claimClosed}</p> : (
-              <form onSubmit={sendClaim} className="stack">
-                <label>{m.claimReason}<textarea className="input" rows={4} minLength={20} maxLength={1500} required value={reason} onChange={(e) => setReason(e.target.value)} /></label>
-                <Button type="submit" variant="outline">{m.claimSend}</Button>
-              </form>
-            )}
-            {claimMsg && <p role="status">{claimMsg}</p>}
-          </section>
         </>
       )}
       <PaymentDialog checkout={checkout} onClose={() => setCheckout(null)} onPaid={onPaid} />
