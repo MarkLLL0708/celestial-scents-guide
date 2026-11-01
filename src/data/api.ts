@@ -64,16 +64,8 @@ export async function getPerfumes(filters?: {
   style?: string;
   maxPrice?: number;
 }): Promise<Perfume[]> {
-  let rows: Awaited<ReturnType<typeof cloud.publicPerfumes>> = [];
-  try {
-    rows = await cloud.publicPerfumes();
-  } catch {
-    rows = [];
-  }
-  inventory = namedPerfumes.map((entry) => {
-    const live = rows.find((r) => r.id === entry.id);
-    return { ...entry, ...live, smell_words: live?.smell_words ?? [], name_vi: live?.name_vi ?? entry.name_vi, story_hook: live?.story_hook ?? entry.story_hook, story_vi: live?.story_vi ?? entry.story_vi, review_note: live?.review_note ?? entry.review_note ?? undefined, bestseller_rank: live?.bestseller_rank ?? entry.bestseller_rank ?? undefined, style: (live?.style ?? entry.style) as Perfume["style"], image_url: live?.image_url ?? undefined, sample_price: live?.sample_price ?? undefined };
-  });
+  // Legacy bundled list only; the perfume database table has been removed.
+  inventory = namedPerfumes.map((entry) => ({ ...entry, smell_words: [], review_note: entry.review_note ?? undefined, bestseller_rank: entry.bestseller_rank ?? undefined, style: entry.style as Perfume["style"] }));
   inventory.sort((a,b) => (a.bestseller_rank ?? 99) - (b.bestseller_rank ?? 99) || a.id.localeCompare(b.id));
   return inventory.filter(
     (p) =>
@@ -318,18 +310,6 @@ export async function loginWithGoogle() {
   const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: `${window.location.origin}/login` });
   return { ok: !r.error };
 }
-/** Admin CSV import: validates against the controlled vocabularies, errors carry row numbers. */
-export async function importPerfumesCsv(
-  file: File,
-): Promise<{ imported: number; errors: ImportError[] }> {
-  return cloud.importCatalogue({ data: { csv: await file.text() } });
-}
-export async function updatePerfume(p: Perfume): Promise<Perfume> {
-  const { error } = await supabase.from("perfumes").update(p).eq("id", p.id);
-  if (error) throw new Error(error.message);
-  return p;
-}
-
 export async function getChartById(id: string): Promise<ChartRecord> {
   try {
     return loadChart(id);
