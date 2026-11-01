@@ -5,7 +5,7 @@ interface Example { label: string; q: string; topic: TopicId }
 
 const en = {
   tag: "✦ 80th-generation Maoshan Shangqing lineage · Mang Pai BaZi",
-  bio: "Master Wang Lu (王禄) is an 80th-generation disciple of the Zhengyi Maoshan Shangqing lineage and inheritor of the Traditional Mang Pai BaZi school. He gives direct, practical counsel on turning points, career moves, wealth timing and marriage — read from your real chart, with no vague horoscope filler.",
+  bio: "Direct counsel on relationship crises, life crossroads, money timing and health risk years — read straight from your chart, with no vague filler.",
   badges: [
     "80th-gen disciple, Zhengyi Maoshan Shangqing",
     "Inheritor, Traditional Mang Pai BaZi",
@@ -34,7 +34,7 @@ export type MasterIntroText = typeof en;
 
 const vi: MasterIntroText = {
   tag: "✦ Truyền thừa Mao Sơn Thượng Thanh đời 80 · Bát Tự Mang Phái",
-  bio: "Đại sư Vương Lộc (王禄) là đệ tử đời thứ 80 dòng Chính Nhất – Mao Sơn – Thượng Thanh, người kế thừa Bát Tự Mang Phái cổ truyền. Ông tư vấn thẳng và thực tế về bước ngoặt, công việc, thời điểm tài chính và hôn nhân — dựa trên lá số thật của bạn, không nói chung chung.",
+  bio: "Tư vấn thẳng về khủng hoảng tình cảm, ngã rẽ cuộc đời, thời điểm tiền bạc và năm dễ đau ốm — đọc từ lá số của bạn, không nói chung chung.",
   badges: [
     "Đệ tử đời 80, Chính Nhất Mao Sơn Thượng Thanh",
     "Người kế thừa Bát Tự Mang Phái",
