@@ -3388,3 +3388,10 @@ h3 {
 .same-field { display: grid; gap: 0.25rem; min-width: 0; }
 .same-field select { min-height: 44px; width: 100%; }
 .you-danger { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+
+/* Phone header: keep language, log in/out and icons on one row */
+@media (max-width: 767px) {
+  .site-header .header-tools { flex-wrap: nowrap; gap: 6px; min-width: 0; }
+  .site-header .wordmark { white-space: nowrap; font-size: 15px; }
+  .site-header .header-auth { min-width: 0; padding: 0 4px; font-size: .7rem; display: inline-flex; align-items: center; min-height: 44px; }
+}

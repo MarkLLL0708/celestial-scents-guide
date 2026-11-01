@@ -45,9 +45,6 @@ export function Landing({ state = "" }: { state?: string }) {
       <ShootingStar className="shooting-star-1" />
       <ShootingStar className="shooting-star-2" />
       <div className="wide landing-hero archive-hero">
-        <div className="landing-lang">
-          <LanguageToggle />
-        </div>
         <section className="landing-intro">
           <p className="label muted">{t.heroEyebrow}</p>
           <h1 className="xl">{t.hero}</h1>
