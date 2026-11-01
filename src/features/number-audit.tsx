@@ -21,7 +21,7 @@ export function NumberAudit() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ title: string; lines: string[] } | null>(null);
-  const kinds: [NumberKind, string][] = [["phone", vi ? "Số điện thoại" : "Phone number"], ["car", vi ? "Biển số xe" : "Car plate"], ["home", vi ? "Số nhà / căn hộ" : "Home / unit no."]];
+  const kinds: [NumberKind, string][] = [["phone", vi ? "Sim điện thoại" : "Phone number"], ["car", vi ? "Biển số xe" : "Car plate"], ["home", vi ? "Số nhà / căn hộ" : "Home / unit no."]];
 
   async function submit(e: FormEvent) {
     e.preventDefault();
