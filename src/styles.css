@@ -3397,7 +3397,8 @@ h3 {
 }
 
 /* Lucky number check */
-.number-audit { max-width: 72ch; min-width: 0; }
+.number-audit { max-width: 72ch; min-width: 0; grid-template-columns: minmax(0, 1fr); box-sizing: border-box; }
+.number-audit form, .number-audit .input { min-width: 0; max-width: 100%; box-sizing: border-box; }
 .number-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .number-kind { min-height: 44px; padding: 8px; border: 1px solid var(--border); background: var(--surface); color: inherit; font: inherit; font-size: 0.9rem; cursor: pointer; }
 .number-kind.is-on { border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
