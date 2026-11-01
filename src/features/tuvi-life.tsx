@@ -90,7 +90,7 @@ const TABS: { id: string; paid: boolean; en: string; vi: string }[] = [
 const CTX = { rel: "unspecified", work: "unspecified", health: "unspecified" };
 type Same = { birthOrder?: string; father?: string; mother?: string; spouse?: string };
 const SAME_KEY = "star-notes:same-birth";
-const cacheKey = (c: TuviChart, lang: string, id: string, same: Same = {}) => `star-notes:reading:v8:${JSON.stringify(c.input)}|${JSON.stringify(same)}|${lang}|${id}`;
+const cacheKey = (c: TuviChart, lang: string, id: string, same: Same = {}) => `star-notes:reading:v9:${JSON.stringify(c.input)}|${JSON.stringify(same)}|${lang}|${id}`;
 const ZODIAC: [string, string, string][] = [["rat","Rat","Tý"],["ox","Ox","Sửu"],["tiger","Tiger","Dần"],["cat","Cat / Rabbit","Mão"],["dragon","Dragon","Thìn"],["snake","Snake","Tỵ"],["horse","Horse","Ngọ"],["goat","Goat","Mùi"],["monkey","Monkey","Thân"],["rooster","Rooster","Dậu"],["dog","Dog","Tuất"],["pig","Pig","Hợi"]];
 const ORDER: [string, string, string][] = [["only","Only child","Con một"],["eldest","Eldest","Con cả"],["middle","Middle","Con giữa"],["youngest","Youngest","Con út"],["elder-twin","Elder twin","Song sinh – anh/chị"],["younger-twin","Younger twin","Song sinh – em"]];
 function SameBirthForm({ value, onSave }: { value: Same; onSave: (v: Same) => void }) {
