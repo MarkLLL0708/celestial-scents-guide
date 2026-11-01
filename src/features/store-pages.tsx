@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/provider";
-import { LanguageToggle } from "@/components/scent/shell";
 import { useStore } from "@/data/context";
 import * as api from "@/data/api";
 import { perfumeQuery, productQuery, cartQuery, savedQuery } from "@/data/queries";
