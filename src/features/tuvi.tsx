@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "re
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/provider";
-import { ComingSoon } from "@/components/scent/coming-soon";
 import { StateMessage } from "@/features/shared";
 import { getPerfumes, safeGet, safeSet } from "@/data/api";
 import type { Perfume } from "@/data/types";
@@ -206,7 +205,7 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
         </div>
       </section></div>
 
-      <LifeQuestions chart={chart} year={year} after={<ComingSoon />} />
+      <LifeQuestions chart={chart} year={year} />
     </div>
   );
 }

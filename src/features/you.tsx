@@ -7,8 +7,6 @@ import type { Dictionary } from "@/i18n/en";
 import * as api from "@/data/api";
 import { signs } from "@/lib/library/keys";
 import type { Block, Chart, Planet } from "@/data/types";
-import { Bottle } from "@/components/scent/artwork";
-import { perfumeName } from "@/components/scent/catalogue-details";
 import { glyphs, transitText, FeedbackRow, PersonalCard } from "./chart-result";
 import { StateMessage } from "./shared";
 import { Skeleton } from "@/components/scent/controls";
@@ -132,8 +130,6 @@ export function UpdatesPanel({ chartId }: { chartId: string }) {
     enabled: !!today.data?.ritualId,
   });
   const chart = useQuery({ queryKey: ["chart", chartId], queryFn: () => api.getChartById(chartId) });
-  const scent = useQuery({ queryKey: ["daily-scent", chartId, date, today.data?.ritualId, lang], queryFn: () => api.getCapsule(chartId, lang, today.data?.ritualId), enabled: !!today.data });
-  const pick = scent.data?.[0];
   const weekday = new Intl.DateTimeFormat(lang === "vi" ? "vi-VN" : "en-GB", { weekday: "short" });
   const rows: { kind: "power" | "pressure" | "trouble"; label: string; block: Block | null }[] = today.data
     ? [
@@ -195,9 +191,7 @@ export function UpdatesPanel({ chartId }: { chartId: string }) {
           {today.data.voice && <PersonalCard value={today.data.voice} />}
           {ritual.data && !today.data.voice && (
             <div className="you-ground">
-              <p className="label muted">{t.dailyScent}</p>
-              {pick && <div className="daily-pairing"><Bottle family={pick.perfume.scent_family} name={perfumeName(pick.perfume,lang)} /><div className="stack-sm"><h3 className="question">{perfumeName(pick.perfume,lang)}</h3><p>{t.dailyScentLine.replace("{perfume}",perfumeName(pick.perfume,lang)).replace("{ritual}",ritual.data.title).replace("{notes}",pick.perfume.heart_notes.slice(0,3).map(word).join(", "))}</p><p className="small muted">{pick.reason}</p></div></div>}
-              {!pick && <p>{ritual.data.title}</p>}
+              <p>{ritual.data.title}</p>
               <Button asChild>
                 <Link to="/rituals/$id" params={{ id: ritual.data.id }}>
                   {t.youSeeRitual}

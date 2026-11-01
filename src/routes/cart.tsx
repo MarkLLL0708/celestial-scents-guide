@@ -1,12 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { validatePreview, metadata } from "@/features/shared";
-import { CartPage } from "@/features/store-pages";
-function Page() {
-  const { state } = Route.useSearch();
-  return <CartPage state={state} />;
-}
+import { createFileRoute, redirect } from "@tanstack/react-router";
+
+/** Perfume and shop features were removed; old links go to the Tử Vi chart. */
 export const Route = createFileRoute("/cart")({
-  validateSearch: validatePreview,
-  head: () => metadata("cart", "Your cart."),
-  component: Page,
+  beforeLoad: () => {
+    throw redirect({ to: "/tu-vi", statusCode: 301 });
+  },
 });
