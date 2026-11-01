@@ -871,7 +871,7 @@ export const en = {
   tuviSolar: "True solar time",
   tuviLunar: "Lunar date",
   tuviPillars: "Four pillars",
-  tuviBureau: "Bureau",
+  tuviBureau: "Element type",
   tuviHooks: "The patterns to reflect on",
   tuviYes: "Yes",
   tuviNo: "No",
