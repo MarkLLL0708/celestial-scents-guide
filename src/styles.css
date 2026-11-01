@@ -3379,3 +3379,12 @@ h3 {
 .master-page form > button[type="submit"] { margin-top: 0.5rem; min-height: 52px; }
 .master-hero .master-session { align-self: flex-start; width: fit-content; max-width: 100%; }
 .header-auth{white-space:nowrap;font-size:.75rem}
+
+/* Same-birth optional details */
+.same-birth { border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem 1rem; margin-bottom: 1rem; min-width: 0; }
+.same-birth summary { cursor: pointer; font-size: 0.9rem; min-height: 44px; display: flex; align-items: center; }
+.same-birth[open] { display: grid; gap: 0.75rem; }
+.same-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; }
+.same-field { display: grid; gap: 0.25rem; min-width: 0; }
+.same-field select { min-height: 44px; width: 100%; }
+.you-danger { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border); }

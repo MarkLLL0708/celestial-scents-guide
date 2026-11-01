@@ -738,20 +738,12 @@ export function YouPage({ state = "" }: { state?: string }) {
           </Button>
         )}
       </section>
-      {info.data?.admin && (
-        <Link to="/admin/library" className="quiet-link">
-          {t.libraryTitle}
-        </Link>
-      )}
-      {info.data?.admin && (
-        <Link to="/admin/perfumes" className="quiet-link">
-          {t.admin}
-        </Link>
-      )}
       {user && (
-        <Button variant="text" onClick={() => setConfirm(true)}>
-          {t.deleteMyData}
-        </Button>
+        <section className="section stack you-danger">
+          <Button variant="text" onClick={() => setConfirm(true)}>
+            {t.deleteMyData}
+          </Button>
+        </section>
       )}
       <ScentDialog
         open={confirm}
