@@ -24,6 +24,7 @@ const en = {
     { label: "Health", topic: "cycles", q: "Which years carry illness or accident risk for me?" },
     { label: "Career", topic: "career", q: "Should I stay in my job or start a business this year?" },
     { label: "Bad luck", topic: "wealth", q: "Which years are bad luck for money — when should I not invest?" },
+    { label: "Moving", topic: "direction", q: "Should I move to another city or country, and when?" },
 
   ] as Example[],
   added: "✓ Added",
@@ -52,6 +53,7 @@ const vi: MasterIntroText = {
     { label: "Sức khỏe", topic: "cycles", q: "Năm nào tôi dễ gặp bệnh tật hoặc tai nạn?" },
     { label: "Công việc", topic: "career", q: "Năm nay nên giữ việc hay ra kinh doanh riêng?" },
     { label: "Vận xấu", topic: "wealth", q: "Năm nào vận tiền xấu — lúc nào không nên đầu tư?" },
+    { label: "Chuyển nơi ở", topic: "direction", q: "Có nên chuyển sang thành phố hoặc nước khác không, khi nào?" },
 
   ],
   added: "✓ Đã thêm",
