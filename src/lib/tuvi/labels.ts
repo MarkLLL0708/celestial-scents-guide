@@ -18,7 +18,7 @@ export const BRIGHT_EN: Record<string, string> = { 庙: "Temple", 旺: "Prospero
 export const MUTAGEN_EN: Record<string, string> = { 禄: "Hua Lu", 权: "Hua Quan", 科: "Hua Ke", 忌: "Hua Ji" };
 const STEM_EN: Record<string, string> = { 甲: "Jia", 乙: "Yi", 丙: "Bing", 丁: "Ding", 戊: "Wu", 己: "Ji", 庚: "Geng", 辛: "Xin", 壬: "Ren", 癸: "Gui" };
 const BRANCH_EN: Record<string, string> = { 子: "Zi", 丑: "Chou", 寅: "Yin", 卯: "Mao", 辰: "Chen", 巳: "Si", 午: "Wu", 未: "Wei", 申: "Shen", 酉: "You", 戌: "Xu", 亥: "Hai" };
-const BUREAU_EN: Record<string, string> = { 水二局: "Water Bureau (2)", 木三局: "Wood Bureau (3)", 金四局: "Metal Bureau (4)", 土五局: "Earth Bureau (5)", 火六局: "Fire Bureau (6)" };
+const BUREAU_EN: Record<string, string> = { 水二局: "Water · life cycles start at age 2", 木三局: "Wood · life cycles start at age 3", 金四局: "Metal · life cycles start at age 4", 土五局: "Earth · life cycles start at age 5", 火六局: "Fire · life cycles start at age 6" };
 export const PALACE_NAME_EN: Record<string, string> = {
   命宫: "Life", 兄弟: "Siblings", 夫妻: "Spouse", 子女: "Children", 财帛: "Wealth", 疾厄: "Health",
   迁移: "Travel", 仆役: "Friends", 官禄: "Career", 田宅: "Property", 福德: "Fortune", 父母: "Parents",

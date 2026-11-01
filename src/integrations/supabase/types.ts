@@ -365,6 +365,27 @@ export type Database = {
         }
         Relationships: []
       }
+      reading_cache: {
+        Row: {
+          created_at: string
+          key: string
+          lines: Json
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          key: string
+          lines: Json
+          title: string
+        }
+        Update: {
+          created_at?: string
+          key?: string
+          lines?: Json
+          title?: string
+        }
+        Relationships: []
+      }
       readings: {
         Row: {
           cost: string

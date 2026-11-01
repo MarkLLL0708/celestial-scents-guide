@@ -141,7 +141,7 @@ function ChapterTabs({ lang, tab, setTab, isPremium }: { lang: string; tab: stri
         <div ref={track} onScroll={measure} role="tablist" aria-label={vi ? "Chọn phần muốn xem" : "Choose a part to read"} className="reading-tabs">
           {TABS.map((x) => (
             <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} className="reading-tab" data-locked={(x.paid && !isPremium) || undefined}
-              onClick={(e) => { setTab(x.id); e.currentTarget.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); }}>
+              onClick={(e) => { setTab(x.id); e.currentTarget.scrollIntoView?.({ behavior: "smooth", inline: "center", block: "nearest" }); }}>
               <span className="tier">{x.paid && !isPremium && <span aria-hidden="true" className="reading-lock">🔒</span>}{x.paid ? (vi ? "Trả phí" : "Paid") : (vi ? "Miễn phí" : "Free")}</span>
               <span>{vi ? x.vi : x.en}</span>
             </button>
