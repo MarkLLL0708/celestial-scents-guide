@@ -63,7 +63,24 @@ export function topicFocus(facts: ChartFacts, topic: string, year: number) {
   const rules = ruleStars.filter((n) => STAR_DETAIL[n]).map((n) => ({ star: n, rule: STAR_DETAIL[n]![field], master: STAR_DETAIL[n]!.niHaixia }));
   const marriage = topic === "love" ? ruleStars.filter((n) => STAR_IN_FUQI_GU[n]).map((n) => ({ star: n, ...STAR_IN_FUQI_GU[n] })) : [];
   const second = SECOND[topic] ? byName(SECOND[topic]!) : undefined;
+  const verdicts: Record<string, string> = {};
+  const has = (...n: string[]) => ruleStars.some((x) => n.includes(x));
+  if (topic === "career") {
+    verdicts.workMode = has("七杀", "破军", "贪狼", "武曲")
+      ? "INDEPENDENT FAVOURED: own business, commission, deal-making or running their own unit suits them; say when and with what preparation, do NOT tell them to avoid starting a business."
+      : has("紫微", "天府", "天相", "天梁", "太阴", "天同", "天机")
+        ? "INSTITUTION FAVOURED: authority inside an organisation (management, specialist, adviser) suits them better than founding a company."
+        : "EITHER: role defined by public/legal/negotiation work; describe both paths, no blanket ban.";
+  }
+  if (topic === "love") {
+    const harsh = has("武曲", "七杀", "破军", "紫微", "天机", "巨门") || main.afflictions.length > 0;
+    verdicts.marriageTiming = harsh
+      ? "LATER MARRIAGE IS SUPPORTED by these stars; explain why in plain words."
+      : "NO LATE-MARRIAGE SIGNAL: do NOT say they must marry late or that early marriage breaks; describe the relationship's real character instead.";
+    verdicts.partnerTone = main.transformations.some((t) => t.endsWith("禄")) || main.helpers.length ? "Partner is a resource: supportive, brings money, contacts or charm." : main.afflictions.length ? "Real friction signals present: name them concretely." : "Neutral: read from the stars' nature only.";
+  }
   return {
+    codeVerdicts: verdicts,
     topicPalace: main,
     emptyPalaceNote: main.empty ? "No major star here: read it through the opposite palace's borrowed stars, weaker and more dependent on circumstances." : undefined,
     borrowedFromOpposite: borrowed,
