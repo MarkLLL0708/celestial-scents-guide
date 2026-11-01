@@ -33,7 +33,7 @@ import type { Perfume } from "@/data/types";
 import { PerfumePrice, PerfumeStory, perfumeName } from "@/components/scent/catalogue-details";
 import { membershipText } from "@/i18n/membership";
 import { MasterCta } from "@/features/master-cta";
-import { SavedCapsules, BirthSettings } from "./sanctuary-controls";
+import { BirthSettings } from "./sanctuary-controls";
 export function Landing({ state = "" }: { state?: string }) {
   const { t, lang } = useLanguage();
   const m = membershipText(lang);
@@ -657,8 +657,8 @@ export function SavedList({ state = "" }: { state?: string }) {
         <div className="mt-8">
           {data.map((r) => (
             <Link key={r.id} to="/chart/result/$id" params={{ id: r.id }} className="plain-row">
-              <div>
-                <p>{r.name}</p>
+              <div className="saved-chart-text">
+                <p className="saved-chart-name">{r.name}</p>
                 <p className="small muted">{r.date}</p>
               </div>
               <ArrowRight size={18} />
@@ -666,33 +666,6 @@ export function SavedList({ state = "" }: { state?: string }) {
           ))}
         </div>
       )}
-    </div>
-  );
-}
-function SavedRituals() {
-  const { t, lang } = useLanguage();
-  const q = useQuery({
-    queryKey: ["saved-rituals", lang],
-    queryFn: () => api.listSavedRituals(lang),
-  });
-  if (q.isPending) return <Skeleton />;
-  if (q.isError) return <StateMessage message={t.ritualsError} retry={() => void q.refetch()} />;
-  if (!q.data.length)
-    return (
-      <StateMessage message={t.noSavedRituals}>
-        <Link to="/rituals" className="quiet-link">
-          {t.seeRituals} →
-        </Link>
-      </StateMessage>
-    );
-  return (
-    <div>
-      {q.data.map((r) => (
-        <Link key={r.id} to="/rituals/$id" params={{ id: r.id }} className="plain-row">
-          <span>{r.title}</span>
-          <span className="label muted">{t.progressCount.replace("{done}", String(r.completedSteps)).replace("{total}", String(r.steps.length))}</span>
-        </Link>
-      ))}
     </div>
   );
 }
@@ -840,11 +813,6 @@ export function YouPage({ state = "" }: { state?: string }) {
             <SectionHeader>{t.myCharts}</SectionHeader>
             <SavedList state={state} />
           </section>
-          <section className="section">
-            <SectionHeader>{t.savedRituals}</SectionHeader>
-            <SavedRituals />
-          </section>
-          <section className="section"><SectionHeader>{t.savedCapsules}</SectionHeader><SavedCapsules /></section>
         </Tabs.Content>
         <Tabs.Content value="settings" className="you-panel">
           {panels}
