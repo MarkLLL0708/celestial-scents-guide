@@ -46,12 +46,6 @@ export function MasterPage() {
   const [place, setPlace] = useState("");
   const [clang, setClang] = useState("vi");
   const setQ = (i: number, v: string) => setQuestions((all) => all.map((x, j) => (j === i ? v : x)));
-  /** Selected example question goes into the first empty slot; tapping again removes it. */
-  const pick = (q: string) => setQuestions((all) => {
-    if (all.includes(q)) return all.map((x) => (x === q ? "" : x));
-    const i = all.findIndex((x) => !x.trim());
-    return i < 0 ? all : all.map((x, j) => (j === i ? q : x));
-  });
   useEffect(() => {
     try {
       const d = sessionStorage.getItem("star-notes:master-draft");
@@ -114,7 +108,7 @@ export function MasterPage() {
 
   return (
     <div className="page stack master-page">
-      <MasterProfile topic={topic} onTopic={setTopic} onPick={pick} picked={questions} />
+      <MasterProfile />
       <header className="stack master-book-head" id="master-form">
         <h2>{m.masterTitle}</h2>
         <p className="muted">{m.masterIntro}</p>
@@ -150,15 +144,7 @@ export function MasterPage() {
                 {p.topics.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
               </select>
             </label>
-            <label>{p.formMain}<textarea id="master-main" className="input" rows={3} required maxLength={500} value={questions[0]} onChange={(e) => setQ(0, e.target.value)} /></label>
-            <fieldset>
-              <legend className="label">{p.formMore}</legend>
-              {questions.slice(1).map((q, i) => (
-                <label key={i}>{m.masterQuestionN(i + 2)}
-                  <input className="input" maxLength={300} value={q} onChange={(e) => setQ(i + 1, e.target.value)} />
-                </label>
-              ))}
-            </fieldset>
+            <label>{lang === "vi" ? "Bạn muốn hỏi Đại sư Vương Lộc điều gì?" : "What would you like to ask Master Wang Lu?"}<textarea id="master-main" className="input" rows={5} required maxLength={1500} value={questions[0]} onChange={(e) => setQ(0, e.target.value)} /></label>
             <label>{m.masterName}<input className="input" required minLength={2} maxLength={80} value={name} onChange={(e) => setName(e.target.value)} /></label>
             <label>{m.masterZalo}<input className="input" required inputMode="tel" pattern="[0-9+ ]{8,15}" value={zalo} onChange={(e) => setZalo(e.target.value)} /></label>
             <fieldset>
