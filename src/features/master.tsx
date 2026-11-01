@@ -46,12 +46,6 @@ export function MasterPage() {
   const [place, setPlace] = useState("");
   const [clang, setClang] = useState("vi");
   const setQ = (i: number, v: string) => setQuestions((all) => all.map((x, j) => (j === i ? v : x)));
-  /** Selected example question goes into the first empty slot; tapping again removes it. */
-  const pick = (q: string) => setQuestions((all) => {
-    if (all.includes(q)) return all.map((x) => (x === q ? "" : x));
-    const i = all.findIndex((x) => !x.trim());
-    return i < 0 ? all : all.map((x, j) => (j === i ? q : x));
-  });
   useEffect(() => {
     try {
       const d = sessionStorage.getItem("star-notes:master-draft");
