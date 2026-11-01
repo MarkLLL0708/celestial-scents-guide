@@ -3333,5 +3333,6 @@ h3 {
   .tuvi-center strong { font-size: 13px; }
 }
 @media (max-width: 767px) {
-  body { padding-bottom: calc(var(--control-height) + 32px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .tab { height: 64px !important; min-height: 56px; }
 }
