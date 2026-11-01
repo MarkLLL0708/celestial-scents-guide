@@ -3451,7 +3451,8 @@ h3 {
 .menu-link-title, .menu-link-sub { white-space: normal; overflow-wrap: anywhere; }
 
 /* Chapter tabs: arrows + edge fades so customers see there are more chapters. */
-.chapter-track { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.chapter-nav { min-width: 0; max-width: 100%; }
+.chapter-track { width: 100%; position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; }
 .chapter-track .reading-tabs { flex: 1; min-width: 0; }
 .chapter-track::after { content: ""; position: absolute; top: 0; bottom: 12px; right: 44px; width: 40px; pointer-events: none; background: linear-gradient(to right, transparent, var(--bg)); transition: opacity .2s; }
 .chapter-track[data-end]::after { opacity: 0; }
