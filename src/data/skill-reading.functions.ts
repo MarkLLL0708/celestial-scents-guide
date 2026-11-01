@@ -77,3 +77,17 @@ function readingError(error: unknown, lang: "en" | "vi") {
   }
   return lang === "vi" ? "Chưa viết được bài luận lúc này. Vui lòng kiểm tra quyền truy cập AI trước khi thử lại." : "The reading is unavailable right now. Check AI access before starting another request.";
 }
+
+/** Free 4-digit number check (phone, car plate, home). Only calculated chart facts and the digits are sent. */
+export const numberReading = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ facts, digits: z.string().regex(/^\d{4}$/), kind: z.enum(["phone", "car", "home"]), year: z.number().int().min(1900).max(2200), lang }))
+  .handler(async ({ data }) => {
+    const { writeNumberReading } = await import("@/lib/skills/skill-reading.server");
+    try {
+      const s = await writeNumberReading(data.facts, data.digits, data.kind, data.year, data.lang);
+      return { title: s.title, lines: s.lines, error: null as string | null };
+    } catch (e) {
+      console.error("numberReading", e);
+      return { title: "", lines: [] as string[], error: readingError(e, data.lang) };
+    }
+  });

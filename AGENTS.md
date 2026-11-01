@@ -43,3 +43,4 @@
 - Private reading skills (.md) live in the private 'skills' storage bucket with an admin-only skills_manifest; uploads go through admin-verified server functions and default routing comes from src/lib/skills/routing.ts, so skill text never reaches customers.
 
 - Paid access lives in entitlements/orders/consultation_bookings/guarantee_claims, written only by server code or the service-role settle_sepay_payment function from the verified SePay webhook, so customers can never unlock themselves; pricing and claim windows live in the tested src/lib/membership.ts.
+- The home-page lucky number check computes Bát Cực Linh Số pairs in the pure src/lib/numbers/bacuc.ts (tested) and only asks the live skill writer to explain them against the calculated chart, so energies are never AI-invented.

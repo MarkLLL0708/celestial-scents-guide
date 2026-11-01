@@ -15,7 +15,7 @@ import { premiumReading, skillMatch, skillReading } from "@/data/skill-reading.f
 interface Section { id: string; title: string; lines: string[] }
 
 /** Calculated chart facts only — no name, birth date or place leaves the browser. */
-function factsOf(c: TuviChart) {
+export function factsOf(c: TuviChart) {
   return {
     gender: c.input.gender, birthYear: c.birthYear, pillars: c.pillars, bureau: c.bureau, soul: c.soul, body: c.body,
     palaces: c.palaces.map((p) => ({
@@ -46,7 +46,7 @@ function splitHook(text: string): [string, string] {
   return m ? [m[1] ?? text, m[2] ?? ""] : [text, ""];
 }
 
-function Sections({ sections }: { sections: Section[] }) {
+export function Sections({ sections }: { sections: Section[] }) {
   const { t } = useLanguage();
   return (
     <>

@@ -32,6 +32,7 @@ import type { Perfume } from "@/data/types";
 import { PerfumePrice, PerfumeStory, perfumeName } from "@/components/scent/catalogue-details";
 import { membershipText } from "@/i18n/membership";
 import { MasterCta } from "@/features/master-cta";
+import { NumberAudit } from "@/features/number-audit";
 import { BirthSettings } from "./sanctuary-controls";
 export function Landing({ state = "" }: { state?: string }) {
   const { t, lang } = useLanguage();
@@ -77,6 +78,10 @@ export function Landing({ state = "" }: { state?: string }) {
             </ol>
           </div>
         </div>
+      </section>
+
+      <section className="wide archive-section" id="lucky-number">
+        <NumberAudit />
       </section>
 
       <section className="wide archive-section">
