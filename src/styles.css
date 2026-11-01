@@ -3445,3 +3445,7 @@ h3 {
 .install-sub { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
 .install-actions { display: flex; align-items: center; gap: 6px; }
 .install-close { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; color: var(--text-muted); cursor: pointer; }
+.menu-drawer, .menu-drawer * { box-sizing: border-box; }
+.menu-drawer { max-width: 88vw; overflow-y: auto; overflow-x: hidden; }
+.menu-links, .menu-links a { min-width: 0; width: 100%; }
+.menu-link-title, .menu-link-sub { white-space: normal; overflow-wrap: anywhere; }
