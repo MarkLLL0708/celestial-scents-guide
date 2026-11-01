@@ -8,7 +8,6 @@ import * as api from "@/data/api";
 import { signs } from "@/lib/library/keys";
 import type { Block, Chart, Planet } from "@/data/types";
 import { Bottle } from "@/components/scent/artwork";
-import { perfumeName } from "@/components/scent/catalogue-details";
 import { glyphs, transitText, FeedbackRow, PersonalCard } from "./chart-result";
 import { StateMessage } from "./shared";
 import { Skeleton } from "@/components/scent/controls";
@@ -132,8 +131,6 @@ export function UpdatesPanel({ chartId }: { chartId: string }) {
     enabled: !!today.data?.ritualId,
   });
   const chart = useQuery({ queryKey: ["chart", chartId], queryFn: () => api.getChartById(chartId) });
-  const scent = useQuery({ queryKey: ["daily-scent", chartId, date, today.data?.ritualId, lang], queryFn: () => api.getCapsule(chartId, lang, today.data?.ritualId), enabled: !!today.data });
-  const pick = scent.data?.[0];
   const weekday = new Intl.DateTimeFormat(lang === "vi" ? "vi-VN" : "en-GB", { weekday: "short" });
   const rows: { kind: "power" | "pressure" | "trouble"; label: string; block: Block | null }[] = today.data
     ? [
