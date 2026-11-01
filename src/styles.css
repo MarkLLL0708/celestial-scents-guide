@@ -3397,14 +3397,16 @@ h3 {
 }
 
 /* Lucky number check */
-.number-audit { max-width: 72ch; min-width: 0; grid-template-columns: minmax(0, 1fr); box-sizing: border-box; }
+.number-audit { max-width: 72ch; min-width: 0; grid-template-columns: minmax(0, 1fr); box-sizing: border-box; padding: 28px; gap: 16px; }
+.number-audit form { display: grid; gap: 18px; padding: 20px; border: 1px solid color-mix(in oklab, var(--accent) 40%, var(--border)); background: var(--surface); }
 .number-audit form, .number-audit .input { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.number-audit .input { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--border); background: var(--bg); color: inherit; font: inherit; font-size: 16px; border-radius: 0; }
+.number-audit .input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .number-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.number-kind { min-height: 44px; padding: 8px; border: 1px solid var(--border); background: var(--surface); color: inherit; font: inherit; font-size: 0.9rem; cursor: pointer; }
+.number-kind { min-height: 48px; padding: 8px; border: 1px solid var(--border); background: var(--bg); color: inherit; font: inherit; font-size: 0.9rem; cursor: pointer; }
 .number-kind.is-on { border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.number-digits { font-size: 1.6rem; letter-spacing: 0.4em; text-align: center; }
-.number-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.number-grid label, .number-audit label { display: grid; gap: 6px; min-width: 0; }
-.number-grid .input { width: 100%; min-width: 0; min-height: 44px; }
+.number-audit .number-digits { font-size: 1.8rem; letter-spacing: 0.5em; text-align: center; min-height: 64px; border-color: var(--accent); }
+.number-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.number-grid label, .number-audit label { display: grid; gap: 6px; min-width: 0; font-size: 0.85rem; letter-spacing: 0.04em; }
 .number-bridge { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--accent); }
-@media (max-width: 520px) { .number-grid { grid-template-columns: 1fr; } .number-kind { font-size: 0.8rem; } }
+@media (max-width: 520px) { .number-audit { padding: 16px; } .number-audit form { padding: 14px; } .number-grid { grid-template-columns: 1fr; } .number-kind { font-size: 0.8rem; } }

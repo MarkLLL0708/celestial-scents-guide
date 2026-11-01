@@ -42,9 +42,9 @@ export function NumberAudit() {
 
   return (
     <div className="master-cta number-audit">
-      <p className="label master-cta-badge">{vi ? "Xem số may mắn" : "Lucky number check"}</p>
-      <h2>{vi ? "4 số cuối có hợp với bạn không?" : "Do your last 4 digits work for you?"}</h2>
-      <p>{vi ? "Nhập 4 số cuối điện thoại, biển số xe hoặc số nhà cùng ngày giờ sinh. Biết ngay số này mang lại tiền, sự nghiệp, tình cảm hay rắc rối — và đuôi số nào hợp với bạn hơn." : "Enter the last 4 digits of your phone, car plate or home number with your birth details. See whether it brings money, career, love or trouble — and which endings suit you better."}</p>
+      <p className="label master-cta-badge">{vi ? "Xem phong thủy 4 số cuối" : "Lucky number check"}</p>
+      <h2>{vi ? "4 số cuối của bạn hợp hay khắc?" : "Do your last 4 digits work for you?"}</h2>
+      <p>{vi ? "Nhập 4 số cuối sim, biển số xe hoặc số nhà kèm ngày giờ sinh. Biết ngay số này giúp bạn giữ tiền, gặp quý nhân, êm ấm gia đạo — hay đang kéo xui, hao tài. Kèm gợi ý đuôi số hợp mệnh hơn." : "Enter the last 4 digits of your phone, car plate or home number with your birth details. See whether it brings money, career, love or trouble — and which endings suit you better."}</p>
       <form onSubmit={submit} className="stack">
         <div className="number-kinds" role="radiogroup" aria-label={vi ? "Loại số" : "Number type"}>
           {kinds.map(([k, label]) => (
@@ -52,7 +52,7 @@ export function NumberAudit() {
           ))}
         </div>
         <label>{vi ? "4 số cuối" : "Last 4 digits"}
-          <input className="input number-digits" inputMode="numeric" pattern="\d{4}" maxLength={4} required placeholder="5697" value={digits} onChange={(e) => setDigits(e.target.value.replace(/\D/g, "").slice(0, 4))} />
+          <input className="input number-digits" inputMode="numeric" pattern="\d{4}" maxLength={4} required placeholder="0000" value={digits} onChange={(e) => setDigits(e.target.value.replace(/\D/g, "").slice(0, 4))} />
         </label>
         <div className="number-grid">
           <label>{vi ? "Tên" : "Name"}<input className="input" value={f.name} onChange={(e) => set("name", e.target.value)} /></label>
@@ -69,16 +69,16 @@ export function NumberAudit() {
             </select>
           </label>
         </div>
-        <Button type="submit" className="master-cta-btn" disabled={busy}>{busy ? (vi ? "Đang xem số…" : "Reading your number…") : (vi ? "Xem số của tôi →" : "Check my number →")}</Button>
+        <Button type="submit" className="master-cta-btn" disabled={busy}>{busy ? (vi ? "Đang luận số…" : "Reading your number…") : (vi ? "Luận số ngay →" : "Check my number →")}</Button>
       </form>
       {error && <p role="alert">{error}</p>}
       {result && (
         <div className="stack" role="status" lang={lang}>
           <Sections sections={[{ id: "number", title: result.title, lines: result.lines }]} />
           <div className="number-bridge">
-            <p className="label master-cta-badge">{vi ? "Con số chỉ là công cụ" : "A number is only a tool"}</p>
-            <p>{vi ? "Lá số Tử Vi của bạn đã được lập. Xem toàn bộ sự nghiệp, tiền bạc và tình cảm theo đúng ngày giờ sinh." : "Your Tử Vi chart is already calculated. See your full career, money and love reading from your exact birth time."}</p>
-            <Button asChild className="master-cta-btn"><Link to="/tu-vi/la-so">{vi ? "Xem lá số đầy đủ →" : "View my full chart reading →"}</Link></Button>
+            <p className="label master-cta-badge">{vi ? "Số chỉ là trợ lực, gốc vẫn là lá số" : "A number is only a tool"}</p>
+            <p>{vi ? "Lá số Tử Vi của bạn đã lập xong. Xem rõ công danh, tiền bạc, tình duyên theo đúng giờ sinh của bạn." : "Your Tử Vi chart is already calculated. See your full career, money and love reading from your exact birth time."}</p>
+            <Button asChild className="master-cta-btn"><Link to="/tu-vi/la-so">{vi ? "Xem trọn lá số →" : "View my full chart reading →"}</Link></Button>
           </div>
         </div>
       )}
