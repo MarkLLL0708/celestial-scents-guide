@@ -1,0 +1,86 @@
+import { useState, type FormEvent } from "react";
+import { Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/i18n/provider";
+import { PROVINCES } from "@/lib/tuvi/provinces";
+import { numberReading } from "@/data/skill-reading.functions";
+import { factsOf, Sections } from "@/features/tuvi-life";
+import { TUVI_KEY } from "@/features/tuvi";
+import type { NumberKind } from "@/lib/numbers/bacuc";
+
+/** Home-page 4-digit number check. Birth details stay in the browser; only calculated chart facts are sent. */
+export function NumberAudit() {
+  const { lang } = useLanguage();
+  const vi = lang === "vi";
+  const read = useServerFn(numberReading);
+  const [kind, setKind] = useState<NumberKind>("phone");
+  const [digits, setDigits] = useState("");
+  const [f, setF] = useState({ name: "", gender: "female" as "male" | "female", date: "", time: "12:00", province: "ha-noi" });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<{ title: string; lines: string[] } | null>(null);
+  const kinds: [NumberKind, string][] = [["phone", vi ? "Số điện thoại" : "Phone number"], ["car", vi ? "Biển số xe" : "Car plate"], ["home", vi ? "Số nhà / căn hộ" : "Home / unit no."]];
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!/^\d{4}$/.test(digits) || !f.date) return;
+    setBusy(true); setError(null); setResult(null);
+    try {
+      const p = PROVINCES.find((x) => x.id === f.province) ?? PROVINCES[0]!;
+      const input = { ...f, name: f.name.trim(), province: p.id, lon: p.lon };
+      const { buildChart } = await import("@/lib/tuvi/engine");
+      const chart = buildChart(input);
+      try { localStorage.setItem(TUVI_KEY, JSON.stringify(input)); } catch { /* storage off */ }
+      const res = await read({ data: { facts: factsOf(chart), digits, kind, year: new Date().getFullYear(), lang } });
+      if (res.error) setError(res.error); else setResult(res);
+    } catch { setError(vi ? "Chưa xem được số này, vui lòng thử lại." : "The number check failed. Please try again."); }
+    finally { setBusy(false); }
+  }
+  const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
+
+  return (
+    <div className="master-cta number-audit">
+      <p className="label master-cta-badge">{vi ? "Xem số may mắn" : "Lucky number check"}</p>
+      <h2>{vi ? "4 số cuối có hợp với bạn không?" : "Do your last 4 digits work for you?"}</h2>
+      <p>{vi ? "Nhập 4 số cuối điện thoại, biển số xe hoặc số nhà cùng ngày giờ sinh. Biết ngay số này mang lại tiền, sự nghiệp, tình cảm hay rắc rối — và đuôi số nào hợp với bạn hơn." : "Enter the last 4 digits of your phone, car plate or home number with your birth details. See whether it brings money, career, love or trouble — and which endings suit you better."}</p>
+      <form onSubmit={submit} className="stack">
+        <div className="number-kinds" role="radiogroup" aria-label={vi ? "Loại số" : "Number type"}>
+          {kinds.map(([k, label]) => (
+            <button key={k} type="button" role="radio" aria-checked={kind === k} className={kind === k ? "number-kind is-on" : "number-kind"} onClick={() => setKind(k)}>{label}</button>
+          ))}
+        </div>
+        <label>{vi ? "4 số cuối" : "Last 4 digits"}
+          <input className="input number-digits" inputMode="numeric" pattern="\d{4}" maxLength={4} required placeholder="5697" value={digits} onChange={(e) => setDigits(e.target.value.replace(/\D/g, "").slice(0, 4))} />
+        </label>
+        <div className="number-grid">
+          <label>{vi ? "Tên" : "Name"}<input className="input" value={f.name} onChange={(e) => set("name", e.target.value)} /></label>
+          <label>{vi ? "Giới tính" : "Gender"}
+            <select className="input" value={f.gender} onChange={(e) => set("gender", e.target.value as "male" | "female")}>
+              <option value="female">{vi ? "Nữ" : "Female"}</option><option value="male">{vi ? "Nam" : "Male"}</option>
+            </select>
+          </label>
+          <label>{vi ? "Ngày sinh" : "Birth date"}<input className="input" type="date" required value={f.date} onChange={(e) => set("date", e.target.value)} /></label>
+          <label>{vi ? "Giờ sinh" : "Birth time"}<input className="input" type="time" value={f.time} onChange={(e) => set("time", e.target.value)} /></label>
+          <label>{vi ? "Nơi sinh" : "Birthplace"}
+            <select className="input" value={f.province} onChange={(e) => set("province", e.target.value)}>
+              {PROVINCES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+          </label>
+        </div>
+        <Button type="submit" className="master-cta-btn" disabled={busy}>{busy ? (vi ? "Đang xem số…" : "Reading your number…") : (vi ? "Xem số của tôi →" : "Check my number →")}</Button>
+      </form>
+      {error && <p role="alert">{error}</p>}
+      {result && (
+        <div className="stack" role="status" lang={lang}>
+          <Sections sections={[{ id: "number", title: result.title, lines: result.lines }]} />
+          <div className="number-bridge">
+            <p className="label master-cta-badge">{vi ? "Con số chỉ là công cụ" : "A number is only a tool"}</p>
+            <p>{vi ? "Lá số Tử Vi của bạn đã được lập. Xem toàn bộ sự nghiệp, tiền bạc và tình cảm theo đúng ngày giờ sinh." : "Your Tử Vi chart is already calculated. See your full career, money and love reading from your exact birth time."}</p>
+            <Button asChild className="master-cta-btn"><Link to="/tu-vi/la-so">{vi ? "Xem lá số đầy đủ →" : "View my full chart reading →"}</Link></Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
