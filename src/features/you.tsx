@@ -7,7 +7,6 @@ import type { Dictionary } from "@/i18n/en";
 import * as api from "@/data/api";
 import { signs } from "@/lib/library/keys";
 import type { Block, Chart, Planet } from "@/data/types";
-import { Bottle } from "@/components/scent/artwork";
 import { glyphs, transitText, FeedbackRow, PersonalCard } from "./chart-result";
 import { StateMessage } from "./shared";
 import { Skeleton } from "@/components/scent/controls";
