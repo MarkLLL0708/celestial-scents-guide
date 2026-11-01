@@ -3312,3 +3312,26 @@ h3 {
 @keyframes reading-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .reading-ring, .reading-step { animation: none; } }
 @keyframes reading-pulse { 50% { opacity: .4; } }
+
+/* Account page: plan + guarantee cards, safe chart names, phone fit */
+.you-cards { display: grid; gap: 16px; }
+.you-plan { display: grid; gap: 10px; padding: 20px; border: var(--rule) solid var(--border); border-radius: 12px; }
+.you-plan-paid { border-color: var(--accent); background: color-mix(in oklch, var(--accent) 9%, transparent); }
+.you-plan h2 { margin: 0; font-size: 20px; line-height: 1.4; }
+.you-plan-badge { color: var(--accent); }
+.you-membership { border-radius: 12px; }
+.plain-row { min-width: 0; }
+.saved-chart-text { min-width: 0; flex: 1; }
+.saved-chart-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.you-page, .you-panel { min-width: 0; max-width: 100%; }
+.tuvi-grid-wrap > .tuvi-grid { min-width: 0; }
+@media (max-width: 640px) {
+  .tuvi-cell { padding: 4px; font-size: 8px; gap: 3px; }
+  .tuvi-major { font-size: 10px; }
+  .tuvi-major small, .tuvi-major em { font-size: 8px; }
+  .tuvi-center { font-size: 10px; gap: 4px; padding: 4px; }
+  .tuvi-center strong { font-size: 13px; }
+}
+@media (max-width: 767px) {
+  body { padding-bottom: calc(var(--control-height) + 32px + env(safe-area-inset-bottom)); }
+}
