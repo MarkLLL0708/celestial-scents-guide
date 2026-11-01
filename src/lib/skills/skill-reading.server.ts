@@ -117,6 +117,14 @@ function factsText(f: ChartFacts) {
   return JSON.stringify(f);
 }
 
+/** Bump READING_VERSION whenever prompts/rules change so old saved readings are not reused. */
+const READING_VERSION = "v9";
+async function readingKey(facts: ChartFacts, ctx: ReadingContext, lang: Lang, topic: string) {
+  const raw = JSON.stringify([READING_VERSION, facts, ctx, lang, topic]);
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 async function callModel(system: string, prompt: string, signal?: AbortSignal) {
   const apiKey = process.env["LOVABLE_API_KEY"];
   if (!apiKey) throw new Error("Reading engine is not configured.");
@@ -131,6 +139,7 @@ async function callModel(system: string, prompt: string, signal?: AbortSignal) {
     model: provider.chat("google/gemini-3.8-flash"),
     system,
     prompt,
+    temperature: 0,
     abortSignal: signal,
     maxRetries: 0,
   });
@@ -166,12 +175,18 @@ export async function writeSkillReading(facts: ChartFacts, ctx: ReadingContext, 
       const library = libraries[i];
       if (!library) throw new Error("Missing topic library.");
       const { text, sources } = library;
+      // Same chart + same context + same topic/language = the same saved reading, whatever account asks.
+      const key = await readingKey(facts, ctx, lang, t.id);
+      const { data: hit } = await supabaseAdmin.from("reading_cache").select("title,lines").eq("key", key).maybeSingle();
+      if (hit && Array.isArray(hit.lines) && hit.lines.length === 3) return { id: t.id, title: hit.title, lines: hit.lines as string[], sources };
       const focus = topicFocus(facts, t.id, ctx.year);
       const prompt = `TOPIC EVIDENCE (computed in code from this chart; this is the PRIMARY basis for the chapter):\n${JSON.stringify(focus)}\n\nZI WEI PRIMARY STRUCTURE:\n${JSON.stringify(structure)}\n\nSKILLS:\n${text}\n\nCHART:\n${factsText(facts)}\n\nSITUATION: ${situation}${sameText}\n\nQUESTION: ${t.ask}`;
       const out = await callModel(SYSTEM(lang), prompt, signal);
       const lines = toLines(out, lang);
       if (lines.length !== 3 || lines.some((line) => !line.includes("|"))) throw new Error("The reading returned an incomplete answer.");
-      return { id: t.id, title: lang === "vi" ? t.vi : t.en, lines, sources };
+      const title = lang === "vi" ? t.vi : t.en;
+      await supabaseAdmin.from("reading_cache").upsert({ key, title, lines }, { onConflict: "key", ignoreDuplicates: true });
+      return { id: t.id, title, lines, sources };
     }),
   );
 }
