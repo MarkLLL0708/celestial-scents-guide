@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { MasterCta } from "@/features/master-cta";
 import { Link } from "@tanstack/react-router";
 import { useAccount } from "@/data/auth";
