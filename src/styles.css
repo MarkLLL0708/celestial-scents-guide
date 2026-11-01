@@ -3337,18 +3337,21 @@ h3 {
   .tab { height: 64px !important; min-height: 56px; }
 }
 
-/* Master Wang Lu page */
+/* Master Wang Lu page — editorial, one gold frame, no nested boxes */
+.master-hero { border-top: 3px solid var(--accent); padding-top: 1.5rem; gap: 1rem; min-width: 0; }
 .master-hero h1 { margin: 0; }
-.master-tag, .master-session { color: var(--accent); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; margin: 0; }
-.master-badges { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0.5rem; }
-.master-badges li { border: 1px solid color-mix(in oklab, var(--accent) 45%, transparent); border-radius: 10px; padding: 0.55rem 0.75rem; font-size: 0.85rem; background: color-mix(in oklab, var(--accent) 6%, transparent); }
-.master-bounds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem; border-top: 1px solid var(--border); padding-top: 1rem; }
-.master-bounds ul { margin: 0.4rem 0 0; padding-left: 1.1rem; font-size: 0.9rem; }
-.master-examples { border: 1px solid var(--accent); border-top: 3px solid var(--accent); border-radius: 14px; padding: 1.1rem; background: color-mix(in oklab, var(--accent) 8%, transparent); min-width: 0; }
-.master-examples h2 { margin: 0; }
-.master-examples ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
-.master-ex { width: 100%; text-align: left; display: grid; gap: 0.2rem; padding: 0.8rem 0.9rem; min-height: 48px; border: 1px solid var(--border); border-radius: 10px; background: var(--background); color: inherit; font: inherit; cursor: pointer; overflow-wrap: anywhere; }
-.master-ex[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.master-ex-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 600; }
-.master-ex-on { text-transform: none; letter-spacing: 0; }
+.master-bio { font-size: 1.05rem; line-height: 1.7; max-width: 62ch; margin: 0; }
+.master-creds-line { margin: 0; line-height: 1.6; }
+.master-tag, .master-session { color: var(--accent); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; margin: 0; }
+.master-bounds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1.5rem; border-top: 1px solid color-mix(in oklab, var(--accent) 35%, transparent); padding-top: 1.25rem; }
+.master-bounds .label, .master-examples .label { color: var(--accent); margin: 0 0 0.5rem; }
+.master-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.55rem; }
+.master-list li { position: relative; padding-left: 1.3rem; line-height: 1.6; overflow-wrap: anywhere; }
+.master-list li::before { content: "✦"; position: absolute; left: 0; top: 0.1em; color: var(--accent); font-size: 0.8em; }
+.master-list-muted li { color: var(--text-muted); }
+.master-examples { border-top: 1px solid color-mix(in oklab, var(--accent) 35%, transparent); padding-top: 1.25rem; gap: 0.6rem; min-width: 0; }
+.master-ex { background: none; border: 0; padding: 0.2rem 0; min-height: 44px; text-align: left; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--accent) 40%, transparent); text-underline-offset: 4px; }
+.master-ex:hover, .master-ex[aria-pressed="true"] { text-decoration-color: var(--accent); }
+.master-ex[aria-pressed="true"] { font-weight: 600; }
+.master-ex-on { color: var(--accent); font-size: 0.85em; white-space: nowrap; }
 .master-book-head { border-top: 1px solid var(--border); padding-top: 1.25rem; }
