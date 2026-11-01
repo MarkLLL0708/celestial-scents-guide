@@ -17,7 +17,7 @@
 - Define all visual values in the global token/style system and use shared scent controls; original SVG artwork is the only product imagery.
 - Keep the only main element in the root shell and use Radix primitives for keyboard-managed dialogs and city search.
 - Chart questions live in one ChartFlow driven by the optional ?step search param, with answers held in the store provider so moving back never loses input.
-- Phones use a fixed bottom tab bar instead of a menu overlay; /saved permanently redirects to /you.
+- The header has no inline links: every screen size uses one Radix menu drawer (plus the phone bottom tab bar); the web manifest gives manifest-only home-screen install with no service worker, so previews never cache stale builds; /saved permanently redirects to /you.
 - All routes use the same theme from themeFor(), applied to the document and shell during SSR; global font aliases share the navigation family so navigation cannot introduce theme or typography flashes.
 - Astrology maths lives in src/lib/astro (placements, aspects, chart, today; tested against fixed reference numbers) and runs only in the browser so birth details never leave the device; screens reach it only through api.ts.
 - sessionStorage keeps only the current chart record, including optional browser-only birth inputs for editing; Cloud projections omit those inputs, and the demo id resolves to a real fixed-birth chart.
