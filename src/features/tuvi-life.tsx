@@ -129,7 +129,7 @@ function ChapterTabs({ lang, tab, setTab, isPremium }: { lang: string; tab: stri
     const el = track.current; if (!el) return;
     setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 });
   }, []);
-  useEffect(() => { const el = track.current; if (!el) return; measure(); const ro = new ResizeObserver(measure); ro.observe(el); return () => ro.disconnect(); }, [measure]);
+  useEffect(() => { const el = track.current; if (!el) return; measure(); if (typeof ResizeObserver === "undefined") return; const ro = new ResizeObserver(measure); ro.observe(el); return () => ro.disconnect(); }, [measure]);
   const move = (dir: number) => { const el = track.current; if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" }); };
   const free = TABS.filter((x) => !x.paid).length;
   const vi = lang === "vi";
