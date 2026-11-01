@@ -29,7 +29,7 @@ async function generate(data: VoiceInput, signal: AbortSignal): Promise<VoiceRea
     return fetch(input, { ...init, headers });
   } } });
   void client;
-  const { namedPerfumes } = await import("@/data/catalogue-names");
+  const namedPerfumes = (await import("@/data/perfume-names.json")).default as Array<{ id: string; name: string; name_vi?: string; top_notes: string[]; heart_notes: string[]; base_notes: string[] }>;
   const rows = namedPerfumes.map((p) => ({ id: p.id, name: p.name, name_vi: p.name_vi ?? null, top_notes: p.top_notes, heart_notes: p.heart_notes, base_notes: p.base_notes, smell_words: [] as string[] }));
   const eligible = rows.filter((p) => !data.allowedPerfumeIds || data.allowedPerfumeIds.includes(p.id));
   const ranked = rankForBalance(eligible, data.elements);
