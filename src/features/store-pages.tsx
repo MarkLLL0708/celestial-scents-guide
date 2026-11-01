@@ -669,33 +669,6 @@ export function SavedList({ state = "" }: { state?: string }) {
     </div>
   );
 }
-function SavedRituals() {
-  const { t, lang } = useLanguage();
-  const q = useQuery({
-    queryKey: ["saved-rituals", lang],
-    queryFn: () => api.listSavedRituals(lang),
-  });
-  if (q.isPending) return <Skeleton />;
-  if (q.isError) return <StateMessage message={t.ritualsError} retry={() => void q.refetch()} />;
-  if (!q.data.length)
-    return (
-      <StateMessage message={t.noSavedRituals}>
-        <Link to="/rituals" className="quiet-link">
-          {t.seeRituals} →
-        </Link>
-      </StateMessage>
-    );
-  return (
-    <div>
-      {q.data.map((r) => (
-        <Link key={r.id} to="/rituals/$id" params={{ id: r.id }} className="plain-row">
-          <span>{r.title}</span>
-          <span className="label muted">{t.progressCount.replace("{done}", String(r.completedSteps)).replace("{total}", String(r.steps.length))}</span>
-        </Link>
-      ))}
-    </div>
-  );
-}
 export function YouPage({ state = "" }: { state?: string }) {
   const { t, lang } = useLanguage();
   const { user, notify } = useStore();
