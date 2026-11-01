@@ -3377,3 +3377,4 @@ h3 {
 .master-page fieldset { gap: 12px; }
 .master-page fieldset > legend { margin-bottom: 8px; }
 .master-page form > button[type="submit"] { margin-top: 0.5rem; min-height: 52px; }
+.master-hero .master-session { align-self: flex-start; width: fit-content; max-width: 100%; }
