@@ -10,7 +10,7 @@ export function MasterProfile() {
   return (
     <section className="master-hero stack" aria-labelledby="wl-h">
       <h1 id="wl-h">{p.name} <span lang="zh">({p.nameZh})</span></h1>
-      <p className="master-bio">{t.bio}</p>
+      <ul className="master-list master-creds">{t.badges.map((x) => <li key={x}>{x}</li>)}</ul>
       <p className="master-session">{t.session}</p>
       <div className="master-scope">
         <h2 className="label">{t.canTitle}</h2>
