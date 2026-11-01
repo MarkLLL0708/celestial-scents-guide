@@ -6,6 +6,19 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/provider";
 import { useStore } from "@/data/context";
 import { Logo } from "./artwork";
+import { supabase } from "@/integrations/supabase/client";
+function AuthLink() {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const [signed, setSigned] = useState(false);
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => setSigned(!!data.session));
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSigned(!!s));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  if (!signed) return <Link to="/login" className="label header-auth">{t.login}</Link>;
+  return <Button variant="text" className="label header-auth" onClick={async () => { await supabase.auth.signOut(); void router.navigate({ to: "/", replace: true }); }}>{t.logout}</Button>;
+}
 export function PageBack() {
   const router = useRouter();
   const { t } = useLanguage();
@@ -90,6 +103,7 @@ export function Header() {
       </nav>
       <div className="header-tools">
         <LanguageToggle />
+        <AuthLink />
         <Link to="/you" className="cart-link" aria-label={t.navYou}>
           <User size={19} />
         </Link>

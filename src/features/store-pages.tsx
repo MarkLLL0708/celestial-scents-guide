@@ -718,10 +718,6 @@ export function YouPage({ state = "" }: { state?: string }) {
         </form>
       )}
       <BirthSettings />
-      <section className="section">
-        <SectionHeader>{t.language}</SectionHeader>
-        <LanguageToggle />
-      </section>
       <section className="section stack">
         <p className="small muted">{user ? t.signedIn : t.signedOut}</p>
         {user ? (
@@ -731,7 +727,7 @@ export function YouPage({ state = "" }: { state?: string }) {
               await client.cancelQueries();
               client.clear();
               await supabase.auth.signOut();
-              await navigate({ to: "/login", replace: true });
+              await navigate({ to: "/", replace: true });
             }}
           >
             {t.logout}
@@ -793,15 +789,9 @@ export function YouPage({ state = "" }: { state?: string }) {
             {info.data?.profile.display_name || t.youTitle.replace(".", "")}
             {handle && <span className="muted you-handle"> @{handle}</span>}
           </h1>
+          {user && <Button variant="text" onClick={async () => { await client.cancelQueries(); client.clear(); await supabase.auth.signOut(); await navigate({ to: "/", replace: true }); }}>{t.logout}</Button>}
         </div>
       </header>
-      {info.data?.admin && (
-        <section className="section stack">
-          <Button asChild>
-            <Link to="/admin/skills">{t.adminSkills}</Link>
-          </Button>
-        </section>
-      )}
       <Tabs.Root value={tab} onValueChange={setTab}>
         <Tabs.List className="you-tabs" aria-label={t.youTabs}>
           <Tabs.Trigger value="saved" className="you-tab">{t.youTabSaved}</Tabs.Trigger>
