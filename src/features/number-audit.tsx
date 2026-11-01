@@ -7,6 +7,7 @@ import { PROVINCES } from "@/lib/tuvi/provinces";
 import { numberReading } from "@/data/skill-reading.functions";
 import { factsOf, Sections } from "@/features/tuvi-life";
 import { TUVI_KEY } from "@/features/tuvi";
+import { safeSet } from "@/data/api";
 import type { NumberKind } from "@/lib/numbers/bacuc";
 
 /** Home-page 4-digit number check. Birth details stay in the browser; only calculated chart facts are sent. */
@@ -31,7 +32,7 @@ export function NumberAudit() {
       const input = { ...f, name: f.name.trim(), province: p.id, lon: p.lon };
       const { buildChart } = await import("@/lib/tuvi/engine");
       const chart = buildChart(input);
-      try { localStorage.setItem(TUVI_KEY, JSON.stringify(input)); } catch { /* storage off */ }
+      safeSet(TUVI_KEY, JSON.stringify(input));
       const res = await read({ data: { facts: factsOf(chart), digits, kind, year: new Date().getFullYear(), lang } });
       if (res.error) setError(res.error); else setResult(res);
     } catch { setError(vi ? "Chưa xem được số này, vui lòng thử lại." : "The number check failed. Please try again."); }
