@@ -32,6 +32,7 @@ import type { Perfume } from "@/data/types";
 import { PerfumePrice, PerfumeStory, perfumeName } from "@/components/scent/catalogue-details";
 import { membershipText } from "@/i18n/membership";
 import { MasterCta } from "@/features/master-cta";
+import { ReadingFaq } from "@/features/faq";
 import { NumberAudit } from "@/features/number-audit";
 import { BirthSettings } from "./sanctuary-controls";
 export function Landing({ state = "" }: { state?: string }) {
@@ -86,6 +87,10 @@ export function Landing({ state = "" }: { state?: string }) {
 
       <section className="wide archive-section">
         <MasterCta />
+      </section>
+
+      <section className="wide archive-section">
+        <ReadingFaq limit={5} />
       </section>
 
     </>
