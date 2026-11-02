@@ -65,3 +65,4 @@
 - [x] Master page: photo placeholder removed, full birthplace name, booking tested end to end, phone spacing
 - [x] Account page: guarantee/credit/claims card; paid chapters start writing as soon as the transfer lands
 - [ ] Owner: send Master Wang Lu's real photo when available; cancel test booking SNZ9H4MPK9 (Wed 04/11 10:00) in payments admin
+- [x] Support AI (Contact page + chat bubble) replies in the language the customer wrote in, whatever interface language is selected
