@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { MasterCta } from "@/features/master-cta";
+import { ShareReading } from "@/features/share";
+import { IncenseOffering } from "@/features/incense";
 import { Link } from "@tanstack/react-router";
 import { useAccount } from "@/data/auth";
 import { membershipText, vnd } from "@/i18n/membership";
@@ -231,7 +233,7 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
         ) : tab === "match" ? (
           <MatchForm chart={chart} year={year} />
         ) : section ? (
-          <Sections sections={[section]} />
+          <><Sections sections={[section]} /><ShareReading quote={section.lines[section.lines.length - 1]?.replace(/^\W*(ANCHOR|NEO)\s*:?\s*/i, "")} /></>
         ) : errors[tab] ? (
           <div className="stack"><p role="alert">{errors[tab]}</p><Button type="button" variant="outline" onClick={() => void load(tab)}>{lang === "vi" ? "Thử lại" : "Try again"}</Button></div>
         ) : (
@@ -240,6 +242,7 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
       </div>
 
       {done["self"] && <MasterCta />}
+      {done["self"] && <IncenseOffering />}
       <PaymentDialog checkout={checkout} onClose={() => setCheckout(null)} onPaid={onPaid} />
       {done["self"] && after}
     </section>
