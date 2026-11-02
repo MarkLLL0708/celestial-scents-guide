@@ -3240,7 +3240,7 @@ h3 {
 .master-page fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
 
 /* Master Wang Lu profile */
-.master-page { max-width: 880px; }
+.master-page { max-width: 880px; width: 100%; margin-inline: auto; padding-inline: clamp(16px, 5vw, 32px); box-sizing: border-box; }
 .master-profile { display: grid; gap: 24px; }
 .master-creds { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
 .master-interpreter { border-left: 3px solid var(--text); padding: 8px 0 8px 20px; display: grid; gap: 8px; }
