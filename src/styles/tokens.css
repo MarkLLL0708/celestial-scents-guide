@@ -1,18 +1,24 @@
 :root {
-  --bg: oklch(0 0 0);
-  --surface: oklch(0.13 0 0);
-  --border: oklch(0.72 0 0);
-  --border-input: oklch(0.72 0 0);
-  --text: oklch(0.96 0.008 85);
-  --text-muted: oklch(0.71 0.012 85);
-  --accent: oklch(0.79 0.086 82);
-  --on-accent: oklch(0 0 0);
-  --bg-invert: oklch(0 0 0);
-  --surface-invert: oklch(0.13 0 0);
-  --border-invert: oklch(0.72 0 0);
-  --text-invert: oklch(0.96 0.008 85);
-  --text-invert-muted: oklch(0.71 0.012 85);
-  --accent-invert: oklch(0.79 0.086 82);
+  /* Palette: Chinese Black #0C1519, Dark Jungle Green #162127, Jet #3A3534, Coffee #724B39, Antique Brass #CF9D7B */
+  --bg: #0c1519;
+  --surface: #162127;
+  --border: #3a3534;
+  --border-input: #724b39;
+  --text: oklch(0.95 0.015 70);
+  --text-muted: oklch(0.74 0.03 55);
+  --accent: #cf9d7b;
+  --accent-deep: #724b39;
+  --on-accent: #0c1519;
+  --bg-invert: #0c1519;
+  --surface-invert: #162127;
+  --border-invert: #3a3534;
+  --text-invert: oklch(0.95 0.015 70);
+  --text-invert-muted: oklch(0.74 0.03 55);
+  --accent-invert: #cf9d7b;
+  --atmosphere:
+    radial-gradient(ellipse 90% 45% at 50% 0%, color-mix(in oklab, #cf9d7b 16%, transparent), transparent 70%),
+    radial-gradient(ellipse 70% 40% at 85% 30%, color-mix(in oklab, #724b39 22%, transparent), transparent 70%),
+    linear-gradient(180deg, #0c1519 0%, #162127 55%, #0c1519 100%);
   --danger: oklch(0.78 0.13 25);
   --danger-invert: oklch(0.78 0.13 25);
   --success: oklch(0.76 0.13 155);
@@ -66,7 +72,9 @@
   --accent: var(--accent-invert);
   --on-accent: oklch(0 0 0);
   --danger: var(--danger-invert);
-  background: var(--bg);
+  background: var(--atmosphere);
+  background-color: var(--bg);
+  background-attachment: fixed;
   color: var(--text);
 }
 [data-theme="light"] {
