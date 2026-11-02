@@ -75,7 +75,7 @@ export const bookMaster = createServerFn({ method: "POST" })
   .inputValidator(z.object({
     slot: z.string().datetime(),
     name: z.string().trim().min(2).max(80),
-    zalo: z.string().trim().regex(/^[0-9+ ]{8,15}$/),
+    email: z.string().trim().email().max(255),
     questions: z.string().trim().max(4000),
   }))
   .handler(async ({ data, context }) => {
@@ -84,7 +84,7 @@ export const bookMaster = createServerFn({ method: "POST" })
     const { data: ent } = await supabaseAdmin.from("entitlements").select("credit_vnd").eq("user_id", context.userId).maybeSingle();
     const { applied, due } = bookingDue(MASTER_PRICE_VND, ent?.credit_vnd ?? 0);
     const { data: booking, error } = await supabaseAdmin.from("consultation_bookings").insert({
-      user_id: context.userId, slot_at: data.slot, duration_min: MASTER_MINUTES, full_name: data.name, zalo: data.zalo,
+      user_id: context.userId, slot_at: data.slot, duration_min: MASTER_MINUTES, full_name: data.name, contact_email: data.email,
       questions: data.questions, price_vnd: MASTER_PRICE_VND, credit_applied_vnd: applied, status: due === 0 ? "confirmed" : "pending_payment",
     }).select("id").single();
     if (error || !booking) return { error: "taken" as const };

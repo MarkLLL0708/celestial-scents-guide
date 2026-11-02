@@ -37,7 +37,7 @@ export function MasterPage() {
   const [price, setPrice] = useState(0);
   const [slot, setSlot] = useState("");
   const [name, setName] = useState("");
-  const [zalo, setZalo] = useState("");
+  const [email, setEmail] = useState("");
   const [questions, setQuestions] = useState<string[]>(["", "", "", "", ""]);
   const p = masterProfileText(lang);
   const [topic, setTopic] = useState<TopicId>("love");
@@ -50,7 +50,7 @@ export function MasterPage() {
     try {
       const d = sessionStorage.getItem("star-notes:master-draft");
       if (d) {
-        const s = JSON.parse(d) as { topic?: TopicId; questions?: string[]; name?: string; dob?: string; btime?: string; place?: string; clang?: string; zalo?: string };
+        const s = JSON.parse(d) as { topic?: TopicId; questions?: string[]; name?: string; dob?: string; btime?: string; place?: string; clang?: string; email?: string };
         if (s.topic) setTopic(s.topic);
         if (s.questions?.length === 5) setQuestions(s.questions);
         if (s.name) setName(s.name);
@@ -58,7 +58,7 @@ export function MasterPage() {
         if (s.btime) setBtime(s.btime);
         if (s.place) setPlace(s.place);
         if (s.clang) setClang(s.clang);
-        if (s.zalo) setZalo(s.zalo);
+        if (s.email) setEmail(s.email);
       }
     } catch { /* ignore */ }
     const raw = safeGet(TUVI_KEY);
@@ -73,7 +73,7 @@ export function MasterPage() {
   }, []);
   const saveDraft = () => {
     try {
-      sessionStorage.setItem("star-notes:master-draft", JSON.stringify({ topic, questions, name, dob, btime, place, clang, zalo }));
+      sessionStorage.setItem("star-notes:master-draft", JSON.stringify({ topic, questions, name, dob, btime, place, clang, email }));
       sessionStorage.setItem("star-notes:after-login", "/master");
     } catch { /* ignore */ }
   };
@@ -88,6 +88,7 @@ export function MasterPage() {
     const [a, b] = await Promise.all([load(), avail()]);
     setMe(a); setSlots(b.slots); setPrice(b.price);
   }, [load, avail]);
+  useEffect(() => { if (user?.email) setEmail((e) => e || user.email!); }, [user]);
   useEffect(() => { if (user) void refresh().catch(() => undefined); }, [user, refresh]);
 
   async function submit(e: FormEvent) {
@@ -97,7 +98,7 @@ export function MasterPage() {
     try {
       const topicTitle = masterProfileText("en").topics.find((t) => t.id === topic)?.title ?? topic;
       const packed = packIntake({ topic: topicTitle, main: questions[0] ?? "", more: questions.slice(1), dob, time: btime, place, language: clang });
-      const r = await book({ data: { slot, name, zalo, questions: packed } });
+      const r = await book({ data: { slot, name, email, questions: packed } });
       if (r.error === "taken") setMsg(m.masterTaken);
       else if (r.paid) setMsg(m.masterConfirmed);
       else if ("orderId" in r && r.orderId) setCheckout({ orderId: r.orderId, code: r.code, amount: r.amount, qrUrl: r.qrUrl, bank: r.bank, account: r.account });
@@ -148,7 +149,7 @@ export function MasterPage() {
             </label>
             <label>{lang === "vi" ? "Bạn muốn hỏi Đại sư Vương Lộc điều gì?" : "What would you like to ask Master Wang Lu?"}<textarea id="master-main" className="input" rows={5} required maxLength={1500} value={questions[0]} onChange={(e) => setQ(0, e.target.value)} /></label>
             <label>{m.masterName}<input className="input" required minLength={2} maxLength={80} value={name} onChange={(e) => setName(e.target.value)} /></label>
-            <label>{m.masterZalo}<input className="input" required inputMode="tel" pattern="[0-9+ ]{8,15}" value={zalo} onChange={(e) => setZalo(e.target.value)} /></label>
+            <label>{m.masterEmail}<input className="input" type="email" required maxLength={255} value={email} onChange={(e) => setEmail(e.target.value)} /></label>
             <fieldset>
               <legend className="label">{p.formBirthTitle}</legend>
               <p className="small muted">{p.formBirthWhy}</p>
@@ -192,7 +193,7 @@ export function AdminPayments() {
       <ul className="stack">{data.claims.map((c) => <li key={c.id}><p>{c.created_at.slice(0, 10)} · {c.status} · {c.reason}</p>
         {c.status === "submitted" && <div><Button size="sm" onClick={() => decideClaim({ data: { id: c.id, approve: true } }).then(load)}>Approve</Button> <Button size="sm" variant="outline" onClick={() => decideClaim({ data: { id: c.id, approve: false } }).then(load)}>Reject</Button></div>}</li>)}</ul>
       <h2>Bookings</h2>
-      <ul>{data.bookings.map((b) => <li key={b.id}>{slotLabel(b.slot_at, "vi")} · {b.full_name} · Zalo {b.zalo} · {b.status} · {b.questions}</li>)}</ul>
+      <ul>{data.bookings.map((b) => <li key={b.id}>{slotLabel(b.slot_at, "vi")} · {b.full_name} · {b.contact_email ?? b.zalo} · {b.status} · {b.questions}</li>)}</ul>
       <h2>Orders</h2>
       <ul>{data.orders.map((o) => <li key={o.id}>{o.created_at.slice(0, 10)} · {o.kind} · {vnd(o.amount_vnd)} · {o.transfer_code} · {o.status}</li>)}</ul>
     </div>
