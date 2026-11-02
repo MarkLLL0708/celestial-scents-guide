@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { StarField } from "@/components/scent/cosmos";
 import { themeFor, bareRoutes } from "@/lib/theme";
 import { AuthProvider } from "@/data/auth";
+import { ChatBubble } from "@/features/chat-bubble";
 
 function NotFoundComponent() {
   const { t } = useLanguage();
@@ -153,6 +154,7 @@ function RootComponent() {
               {!bare && <TabBar />}
               <Toast />
               <InstallPrompt />
+              {!bare && <ChatBubble />}
             </div>
           </StoreProvider>
         </AuthProvider>
