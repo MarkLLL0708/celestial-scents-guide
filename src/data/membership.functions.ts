@@ -115,7 +115,7 @@ export const adminPayments = createServerFn({ method: "POST" })
     const sb = context.supabase;
     const [orders, bookings, claims] = await Promise.all([
       sb.from("orders").select("id,kind,amount_vnd,status,transfer_code,created_at").order("created_at", { ascending: false }).limit(100),
-      sb.from("consultation_bookings").select("id,slot_at,full_name,zalo,questions,status,price_vnd,credit_applied_vnd").order("slot_at").limit(100),
+      sb.from("consultation_bookings").select("id,slot_at,full_name,zalo,contact_email,questions,status,price_vnd,credit_applied_vnd").order("slot_at").limit(100),
       sb.from("guarantee_claims").select("id,order_id,reason,status,credit_vnd,created_at").order("created_at", { ascending: false }).limit(100),
     ]);
     return { orders: orders.data ?? [], bookings: bookings.data ?? [], claims: claims.data ?? [] };
