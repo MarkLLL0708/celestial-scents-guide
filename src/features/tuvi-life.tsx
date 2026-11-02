@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { MasterCta } from "@/features/master-cta";
 import { ShareReading } from "@/features/share";
 import { IncenseOffering } from "@/features/incense";
+import { ReadingGuarantee } from "@/features/reading-guarantee";
 import { Link } from "@tanstack/react-router";
 import { useAccount } from "@/data/auth";
 import { membershipText, vnd } from "@/i18n/membership";
@@ -241,7 +242,7 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
         )}
       </div>
 
-      {done["self"] && <MasterCta />}
+      {done["self"] && (isPremium ? <ReadingGuarantee /> : <MasterCta />)}
       {done["self"] && <IncenseOffering />}
       <PaymentDialog checkout={checkout} onClose={() => setCheckout(null)} onPaid={onPaid} />
       {done["self"] && after}

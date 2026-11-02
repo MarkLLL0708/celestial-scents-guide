@@ -143,6 +143,24 @@ export const decideClaim = createServerFn({ method: "POST" })
   });
 
 /** Donation order for a digital incense offering; amount comes from the tier list, never the screen. */
+/** One click after a paid reading: 30% of the paid fee moves to the member's Grand Master credit, once per order. */
+export const applyReadingCredit = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: order } = await context.supabase.from("orders").select("id,amount_vnd").eq("kind", "premium").eq("status", "paid").order("paid_at", { ascending: false }).limit(1).maybeSingle();
+    if (!order) return { error: "not_premium" as const, credit: 0 };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: existing } = await supabaseAdmin.from("guarantee_claims").select("id,credit_vnd").eq("order_id", order.id).maybeSingle();
+    const { data: ent } = await supabaseAdmin.from("entitlements").select("credit_vnd").eq("user_id", context.userId).maybeSingle();
+    if (existing) return { error: null, credit: ent?.credit_vnd ?? 0 };
+    const credit = guaranteeCredit(order.amount_vnd);
+    const { error } = await supabaseAdmin.from("guarantee_claims").insert({ user_id: context.userId, order_id: order.id, reason: "Reading credit transferred to Grand Master consultation", status: "approved", credit_vnd: credit, decided_at: new Date().toISOString() });
+    if (error) return { error: null, credit: ent?.credit_vnd ?? 0 };
+    const total = (ent?.credit_vnd ?? 0) + credit;
+    await supabaseAdmin.from("entitlements").upsert({ user_id: context.userId, credit_vnd: total, updated_at: new Date().toISOString() });
+    return { error: null, credit: total };
+  });
+
 export const startIncenseOffering = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ tier: z.enum(["binh-an", "khai-van", "dai-cat"]) }))
