@@ -12,8 +12,9 @@ import { PaymentDialog, type Checkout } from "@/features/payment";
 
 const T = {
   en: {
-    title: "Light a heartfelt incense",
-    help: "Choose an offering. Once it is received, write your wish and light the altar — it burns for you for 3 hours.",
+    title: "Light a Heartfelt Incense · The Sacred Altar Offering",
+    help: "As the ancients taught: “Never inspect destiny empty-handed; opening heaven's patterns requires an offering of gratitude.” Traditional belief holds that peeking into destiny without a token offering wears down personal merit, leaving life's path unbalanced.",
+    help2: "Lighting a heartfelt incense is an ancient ritual of gratitude to heaven and earth. It seals your karmic balance, dispels leaks, and holds your personal prayer in sacred light for the next 3 hours.",
     signIn: "Sign in to make an offering",
     paid: "Your offering is received. Write your wish, then light the altar.",
     wish: "Your wish or prayer", wishPh: "Write your heartfelt wish…", light: "Light the altar",
@@ -21,19 +22,22 @@ const T = {
     done: "Your incense has burned completely. May your wish be fulfilled.",
     again: "Make another offering",
     tiers: { "binh-an": "Peace incense", "khai-van": "Opening-luck incense", "dai-cat": "Grand-blessing incense" },
-    what: { "binh-an": "1 stick", "khai-van": "3 sticks", "dai-cat": "3 sticks + 2 candles" },
+    what: { "binh-an": "1 stick", "khai-van": "3 sticks", "dai-cat": "3 sticks + 2 red candles" },
+    mean: { "binh-an": "Altar token to calm the spirit and smooth minor friction.", "khai-van": "Three sticks to empower wealth and open career doors.", "dai-cat": "Complete offering to dispel obstacles and welcome major fortune." },
   },
   vi: {
-    title: "Thắp nén tâm hương",
-    help: "Chọn lễ cúng dường. Khi đã nhận, hãy viết lời nguyện và thắp hương — hương sẽ cháy cho bạn trong 3 giờ.",
-    signIn: "Đăng nhập để cúng dường",
+    title: "Thắp Nén Tâm Hương · Đặt Lễ Định Tâm",
+    help: "Cổ nhân có câu: “Xem mệnh không xem không, khai thiên cơ phải có lễ nghênh phúc.” Người xưa quan niệm thấu tỏ số mệnh mà không đặt lễ dễ hao tổn phúc phần, quẻ khó đơm hoa.",
+    help2: "Một nén tâm hương dâng lên là lời tạ ơn trời đất, thay cho lễ đặt quẻ để giữ vẹn duyên lành, hóa giải điểm nghẽn và thỉnh nguyện bình an cho chính bạn trong 3 giờ tới.",
+    signIn: "Đăng nhập để đặt lễ",
     paid: "Đã nhận tấm lòng của bạn. Hãy viết lời nguyện rồi thắp hương.",
     wish: "Lời nguyện ước", wishPh: "Viết lời nguyện ước của bạn…", light: "Thắp hương",
     burning: (left: string) => `Đang thắp hương nguyện ước · Còn ${left}`,
     done: "Nén tâm hương đã cháy trọn vẹn. Nguyện ước của bạn được viên mãn.",
-    again: "Cúng dường thêm",
+    again: "Đặt lễ thêm",
     tiers: { "binh-an": "Hương Bình An", "khai-van": "Hương Khai Vận", "dai-cat": "Hương Đại Cát" },
-    what: { "binh-an": "1 nén hương", "khai-van": "3 nén hương", "dai-cat": "3 nén hương + 2 nến" },
+    what: { "binh-an": "1 nén hương", "khai-van": "3 nén hương", "dai-cat": "3 nén hương + 2 nến đỏ" },
+    mean: { "binh-an": "Tạ lễ đặt quẻ, cầu tâm an & hóa giải điểm nghẽn nhẹ.", "khai-van": "Tam muội chân hương, trợ lực tài lộc & mở đường sự nghiệp.", "dai-cat": "Đại lễ định mệnh, tiêu trừ tai ách & chiêu tài đại lợi." },
   },
 };
 
@@ -106,12 +110,12 @@ export function IncenseOffering() {
           </div>
         ) : (
           <>
-            {finished && offering ? <div className="incense-card" role="status"><p className="incense-status">{t.done}</p><blockquote>“{offering.wish}”</blockquote></div> : <p className="muted small">{t.help}</p>}
+            {finished && offering ? <div className="incense-card" role="status"><p className="incense-status">{t.done}</p><blockquote>“{offering.wish}”</blockquote></div> : <><p className="muted small">{t.help}</p><p className="muted small">{t.help2}</p></>}
             {user ? (
               <div className="incense-tiers" role="group" aria-label={finished ? t.again : t.title}>
                 {INCENSE_TIERS.map((tier) => (
-                  <button key={tier.id} type="button" className="tier" data-featured={tier.id === "khai-van"} onClick={() => void offer(tier.id)}>
-                    <span>{t.tiers[tier.id]}</span><em>{t.what[tier.id]}</em><strong>{vnd(tier.amount)}</strong>
+                  <button key={tier.id} type="button" className="tier" data-featured={tier.id === "khai-van"} onClick={() => void offer(tier.id)} title={t.mean[tier.id]}>
+                    <span>{t.tiers[tier.id]}</span><em>{t.what[tier.id]}</em><small className="tier-mean">{t.mean[tier.id]}</small><strong>{vnd(tier.amount)}</strong>
                   </button>
                 ))}
               </div>
