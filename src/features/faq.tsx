@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useLanguage } from "@/i18n/provider";
 
 type QA = { q: string; a: string };
@@ -47,22 +48,35 @@ const FAQ: Record<"en" | "vi", { title: string; kicker: string; items: QA[] }> =
   },
 };
 
-/** Bilingual 15-question FAQ shown under the reading. */
-export function ReadingFaq() {
+/** Bilingual FAQ; `limit` shows a preview with a link to the full /qa page. */
+export function ReadingFaq({ limit, asPage }: { limit?: number; asPage?: boolean } = {}) {
   const { lang } = useLanguage();
-  const f = FAQ[lang === "vi" ? "vi" : "en"];
+  const vi = lang === "vi";
+  const f = FAQ[vi ? "vi" : "en"];
+  const items = limit ? f.items.slice(0, limit) : f.items;
+  const H = asPage ? "h1" : "h2";
   return (
     <section className="reading-faq" aria-labelledby="faq-h">
       <p className="label">{f.kicker}</p>
-      <h2 id="faq-h">{f.title}</h2>
+      <H id="faq-h">{f.title}</H>
       <div className="faq-list">
-        {f.items.map((x) => (
+        {items.map((x) => (
           <details key={x.q} className="faq-item">
             <summary>{x.q}</summary>
             <p>{x.a}</p>
           </details>
         ))}
       </div>
+      {limit && (
+        <p className="mt-4">
+          <Link to="/qa" className="label">{vi ? `Xem tất cả ${f.items.length} câu hỏi →` : `See all ${f.items.length} questions →`}</Link>
+        </p>
+      )}
+      {asPage && (
+        <p className="mt-6">
+          <Link to="/tu-vi" className="label">{vi ? "Lập lá số của bạn →" : "Calculate your own chart →"}</Link>
+        </p>
+      )}
     </section>
   );
 }

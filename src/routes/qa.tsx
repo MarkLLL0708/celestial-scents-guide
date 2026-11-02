@@ -1,13 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useLanguage } from "@/i18n/provider";
+import { ReadingFaq } from "@/features/faq";
 
 function QaPage() {
-  const { lang } = useLanguage();
-  const vi = lang === "vi";
   return (
     <div className="narrow">
-      <h1 className="xl">{vi ? "hỏi đáp" : "questions and answers"}</h1>
-      <p className="muted mt-4">{vi ? "Các câu hỏi thường gặp sẽ sớm có ở đây." : "Common questions will appear here soon."}</p>
+      <ReadingFaq asPage />
     </div>
   );
 }

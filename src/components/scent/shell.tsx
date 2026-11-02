@@ -90,6 +90,7 @@ export function Header() {
     { href: "/tu-vi", label: vi ? "Lá Số Tử Vi" : "Tử Vi Birth Chart", sub: vi ? "Luận giải lá số của bạn" : "Your chart, read plainly" },
     { href: "/#number-check", label: vi ? "Phong Thủy 4 Số Cuối" : "Lucky Number Check", sub: vi ? "Sim, biển số xe, số nhà" : "Phone, car plate, home number" },
     { href: "/master", label: vi ? "Đại Sư Vương Lộ" : "Grand Master Wang Lu", sub: vi ? "Đặt lịch tư vấn riêng" : "Book a private session" },
+    { href: "/qa", label: vi ? "Hỏi & Đáp" : "Questions & Answers", sub: vi ? "Phương pháp, Đại Sư, thanh toán" : "Method, masters, payment" },
     { href: "/you", label: vi ? "Tài Khoản" : "My Account", sub: vi ? "Lá số đã lưu, gói thành viên" : "Saved charts and membership" },
   ];
   return (
