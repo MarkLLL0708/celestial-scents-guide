@@ -62,3 +62,13 @@ export const vietQrUrl = (bank: string, acc: string, amount: number, code: strin
 /** Backup image from the national VietQR service. */
 export const vietQrBackupUrl = (bank: string, acc: string, amount: number, code: string) =>
   `https://img.vietqr.io/image/${encodeURIComponent(bank)}-${encodeURIComponent(acc)}-qr_only.png?amount=${amount}&addInfo=${code}`;
+
+/** Voluntary incense offerings (Thắp Nén Tâm Hương). One free stick; three donation tiers. */
+export const INCENSE_TIERS = [
+  { id: "binh-an", amount: 19_000, sticks: 1 },
+  { id: "khai-van", amount: 49_000, sticks: 3 },
+  { id: "dai-cat", amount: 99_000, sticks: 3 },
+] as const;
+export type IncenseTierId = (typeof INCENSE_TIERS)[number]["id"];
+export const INCENSE_INTENTIONS = ["peace", "wealth", "love", "clarity"] as const;
+export const incenseAmount = (id: string) => INCENSE_TIERS.find((t) => t.id === id)?.amount ?? null;
