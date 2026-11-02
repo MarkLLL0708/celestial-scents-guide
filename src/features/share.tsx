@@ -1,31 +1,75 @@
 import { useState } from "react";
-import { Share2, Link2, MessageCircle, Facebook } from "lucide-react";
+import { Share2, Link2, MessageCircle, Facebook, Sparkles, Check, Loader2 } from "lucide-react";
 import { useLanguage } from "@/i18n/provider";
+import { supabase } from "@/integrations/supabase/client";
+import type { ShareChapter } from "@/lib/shareSummary";
 
 const T = {
-  en: { title: "Share with a friend", invite: "Discover your own free Tử Vi chart on Star Notes →", native: "Share", copy: "Copy link", copied: "Copied", zalo: "Zalo" },
-  vi: { title: "Chia sẻ cho bạn bè", invite: "Xem lá số Tử Vi miễn phí của bạn tại Star Notes →", native: "Chia sẻ", copy: "Chép liên kết", copied: "Đã chép", zalo: "Zalo" },
+  en: {
+    kicker: "✦ Share your celestial blueprint",
+    title: "Send your reading summary to a friend",
+    body: "We create a private summary page of your chapters — no name or birth details — with an invitation for your friend to calculate their own chart for free.",
+    create: "Create my summary link", creating: "Preparing your summary…",
+    ready: "Your summary page is ready", native: "Share", copy: "Copy link", copied: "Link copied!", view: "Preview page",
+    invite: "See my Tử Vi reading on Star Notes — then calculate your own chart for free:", failed: "Could not create the link. Please try again.",
+  },
+  vi: {
+    kicker: "✦ Chia sẻ bản đồ vận mệnh",
+    title: "Gửi bản tóm tắt lá số cho bạn bè",
+    body: "Chúng tôi tạo một trang tóm tắt các phần luận giải — không kèm tên hay ngày sinh — cùng lời mời bạn bè tự lập lá số miễn phí.",
+    create: "Tạo liên kết tóm tắt", creating: "Đang chuẩn bị bản tóm tắt…",
+    ready: "Trang tóm tắt đã sẵn sàng", native: "Chia sẻ", copy: "Sao chép", copied: "Đã sao chép liên kết!", view: "Xem trang",
+    invite: "Xem lá số Tử Vi của mình trên Star Notes — rồi tự lập lá số miễn phí của bạn:", failed: "Chưa tạo được liên kết, vui lòng thử lại.",
+  },
 };
 
-/** Share buttons for a reading: shares the one-line takeaway plus an invite for friends to try their own chart. Birth details are never included. */
-export function ShareReading({ quote }: { quote?: string }) {
+export type ShareSnapshot = { tier: "free" | "premium"; chapters: ShareChapter[] };
+
+/** Premium share card: builds a public summary page of the reading, then offers share actions. */
+export function ShareReading({ prepare }: { prepare: () => Promise<ShareSnapshot> }) {
   const { lang } = useLanguage();
-  const t = T[lang === "vi" ? "vi" : "en"];
+  const l = lang === "vi" ? "vi" : "en";
+  const t = T[l];
+  const [url, setUrl] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
   const [copied, setCopied] = useState(false);
-  const url = typeof window === "undefined" ? "/tu-vi" : `${window.location.origin}/tu-vi`;
-  const text = `${quote ? `“${quote.slice(0, 180)}”\n\n` : ""}${t.invite}`;
-  const full = `${text}\n${url}`;
+
+  async function create() {
+    setBusy(true); setErr("");
+    try {
+      const snap = await prepare();
+      const { data, error } = await supabase.from("shared_readings").insert({ lang: l, tier: snap.tier, chapters: snap.chapters }).select("id").single();
+      if (error || !data) throw error;
+      setUrl(`${window.location.origin}/share/${data.id}`);
+    } catch { setErr(t.failed); } finally { setBusy(false); }
+  }
+  const text = t.invite;
+  const copy = () => void navigator.clipboard?.writeText(`${text}\n${url}`).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800); });
   const canNative = typeof navigator !== "undefined" && "share" in navigator;
-  const copy = () => void navigator.clipboard?.writeText(full).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
 
   return (
-    <div className="share-line" role="group" aria-label={t.title}>
-      <span className="share-label">{t.title}</span>
-      {canNative && <button type="button" className="share-icon" aria-label={t.native} title={t.native} onClick={() => void navigator.share({ title: "Star Notes", text, url }).catch(() => {})}><Share2 size={16} aria-hidden /></button>}
-      <a className="share-icon" aria-label="Zalo" title="Zalo" href={`https://zalo.me/share?url=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" onClick={copy}><MessageCircle size={16} aria-hidden /></a>
-      <a className="share-icon" aria-label="Facebook" title="Facebook" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer"><Facebook size={16} aria-hidden /></a>
-      <button type="button" className="share-icon" aria-label={t.copy} title={t.copy} onClick={copy}><Link2 size={16} aria-hidden /></button>
-      {copied && <span className="share-label" role="status">{t.copied}</span>}
-    </div>
+    <aside className="share-premium" aria-label={t.title}>
+      <p className="share-kicker">{t.kicker}</p>
+      <h3 className="share-title">{t.title}</h3>
+      <p className="share-body">{t.body}</p>
+      {!url ? (
+        <button type="button" className="share-cta" onClick={create} disabled={busy}>
+          {busy ? <Loader2 size={16} className="spin" aria-hidden /> : <Sparkles size={16} aria-hidden />}
+          {busy ? t.creating : t.create}
+        </button>
+      ) : (
+        <>
+          <p className="share-ready"><Check size={14} aria-hidden /> {t.ready} · <a href={url} target="_blank" rel="noopener noreferrer">{t.view}</a></p>
+          <div className="share-actions">
+            <a className="share-pill zalo" href={`https://zalo.me/share?url=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" onClick={copy}><MessageCircle size={16} aria-hidden /> Zalo</a>
+            <a className="share-pill" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer"><Facebook size={16} aria-hidden /> Facebook</a>
+            {canNative && <button type="button" className="share-pill" onClick={() => void navigator.share({ title: "Star Notes", text, url }).catch(() => {})}><Share2 size={16} aria-hidden /> {t.native}</button>}
+            <button type="button" className="share-pill gold" onClick={copy}>{copied ? <Check size={16} aria-hidden /> : <Link2 size={16} aria-hidden />} {copied ? t.copied : t.copy}</button>
+          </div>
+        </>
+      )}
+      {err && <p role="alert" className="small">{err}</p>}
+    </aside>
   );
 }

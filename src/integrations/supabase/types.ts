@@ -540,6 +540,30 @@ export type Database = {
         }
         Relationships: []
       }
+      shared_readings: {
+        Row: {
+          chapters: Json
+          created_at: string
+          id: string
+          lang: string
+          tier: string
+        }
+        Insert: {
+          chapters: Json
+          created_at?: string
+          id?: string
+          lang?: string
+          tier?: string
+        }
+        Update: {
+          chapters?: Json
+          created_at?: string
+          id?: string
+          lang?: string
+          tier?: string
+        }
+        Relationships: []
+      }
       skills_manifest: {
         Row: {
           domains: string[]

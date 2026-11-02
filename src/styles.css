@@ -3500,3 +3500,28 @@ h3 {
   .incense-card blockquote { border-left: 0; padding-left: 0; }
   .incense-tiers { width: 100%; }
 }
+
+/* Premium share card + public share page */
+.share-premium, .share-invite { margin-top: 32px; padding: 24px; border: var(--rule) solid var(--accent); border-radius: 12px; background: var(--surface); text-align: left; }
+.share-kicker { font-family: var(--font-mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+.share-title { font-family: var(--font-serif); font-size: 24px; line-height: 1.2; margin: 0 0 8px; color: var(--text); }
+.share-body { color: var(--text-muted); font-size: 15px; line-height: 1.6; margin: 0 0 16px; max-width: 60ch; }
+.share-cta { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: var(--accent); color: var(--bg); font-weight: 600; text-decoration: none; cursor: pointer; transition: transform var(--motion-fast, .15s), opacity .2s; }
+.share-cta:hover { transform: translateY(-1px); } .share-cta:disabled { opacity: .7; cursor: wait; }
+.share-ready { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text-muted); margin: 0 0 12px; }
+.share-ready a { color: var(--accent); }
+.share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.share-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: var(--rule) solid var(--border); background: transparent; color: var(--text); font-size: 14px; text-decoration: none; cursor: pointer; transition: border-color .2s, color .2s; }
+.share-pill:hover, .share-pill:focus-visible { border-color: var(--accent); color: var(--accent); }
+.share-pill.gold { border-color: var(--accent); color: var(--accent); }
+.spin { animation: spin 1s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
+.share-page { max-width: var(--content-max, 960px); margin: 0 auto; padding: 32px var(--page-pad, 20px) 64px; }
+.share-hero { text-align: center; padding: 24px 0 32px; }
+.share-hero h1 { font-family: var(--font-serif); font-size: clamp(30px, 5vw, 46px); margin: 0 0 12px; color: var(--text); }
+.share-hero .share-body { margin: 0 auto 20px; }
+.share-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.share-chapter { padding: 20px; border: var(--rule) solid var(--border); border-radius: 12px; background: var(--surface); }
+.share-chapter h3 { font-family: var(--font-serif); font-size: 19px; margin: 0 0 10px; color: var(--accent); }
+.share-chapter ul { margin: 0 0 12px; padding-left: 18px; color: var(--text); line-height: 1.55; font-size: 15px; }
+.share-chapter blockquote { margin: 0; padding-left: 12px; border-left: 2px solid var(--accent); font-style: italic; color: var(--text); }
+.share-invite { text-align: center; margin-top: 40px; } .share-invite .share-body { margin: 0 auto 16px; }
