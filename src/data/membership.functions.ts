@@ -75,7 +75,7 @@ export const bookMaster = createServerFn({ method: "POST" })
   .inputValidator(z.object({
     slot: z.string().datetime(),
     name: z.string().trim().min(2).max(80),
-    zalo: z.string().trim().regex(/^[0-9+ ]{8,15}$/),
+    email: z.string().trim().email().max(255),
     questions: z.string().trim().max(4000),
   }))
   .handler(async ({ data, context }) => {
@@ -84,7 +84,7 @@ export const bookMaster = createServerFn({ method: "POST" })
     const { data: ent } = await supabaseAdmin.from("entitlements").select("credit_vnd").eq("user_id", context.userId).maybeSingle();
     const { applied, due } = bookingDue(MASTER_PRICE_VND, ent?.credit_vnd ?? 0);
     const { data: booking, error } = await supabaseAdmin.from("consultation_bookings").insert({
-      user_id: context.userId, slot_at: data.slot, duration_min: MASTER_MINUTES, full_name: data.name, zalo: data.zalo,
+      user_id: context.userId, slot_at: data.slot, duration_min: MASTER_MINUTES, full_name: data.name, contact_email: data.email,
       questions: data.questions, price_vnd: MASTER_PRICE_VND, credit_applied_vnd: applied, status: due === 0 ? "confirmed" : "pending_payment",
     }).select("id").single();
     if (error || !booking) return { error: "taken" as const };
@@ -115,7 +115,7 @@ export const adminPayments = createServerFn({ method: "POST" })
     const sb = context.supabase;
     const [orders, bookings, claims] = await Promise.all([
       sb.from("orders").select("id,kind,amount_vnd,status,transfer_code,created_at").order("created_at", { ascending: false }).limit(100),
-      sb.from("consultation_bookings").select("id,slot_at,full_name,zalo,questions,status,price_vnd,credit_applied_vnd").order("slot_at").limit(100),
+      sb.from("consultation_bookings").select("id,slot_at,full_name,zalo,contact_email,questions,status,price_vnd,credit_applied_vnd").order("slot_at").limit(100),
       sb.from("guarantee_claims").select("id,order_id,reason,status,credit_vnd,created_at").order("created_at", { ascending: false }).limit(100),
     ]);
     return { orders: orders.data ?? [], bookings: bookings.data ?? [], claims: claims.data ?? [] };

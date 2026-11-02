@@ -55,6 +55,7 @@ export type Database = {
       }
       consultation_bookings: {
         Row: {
+          contact_email: string | null
           created_at: string
           credit_applied_vnd: number
           duration_min: number
@@ -69,6 +70,7 @@ export type Database = {
           zalo: string
         }
         Insert: {
+          contact_email?: string | null
           created_at?: string
           credit_applied_vnd?: number
           duration_min?: number
@@ -80,9 +82,10 @@ export type Database = {
           slot_at: string
           status?: string
           user_id: string
-          zalo: string
+          zalo?: string
         }
         Update: {
+          contact_email?: string | null
           created_at?: string
           credit_applied_vnd?: number
           duration_min?: number
@@ -603,6 +606,48 @@ export type Database = {
           size_kb?: number
           skill_set?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      support_inquiries: {
+        Row: {
+          ai_answer: string | null
+          created_at: string
+          email: string
+          id: string
+          lang: string
+          message: string
+          name: string
+          status: string
+          ticket: string
+          topic: string
+          user_id: string | null
+        }
+        Insert: {
+          ai_answer?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          lang?: string
+          message: string
+          name: string
+          status?: string
+          ticket?: string
+          topic: string
+          user_id?: string | null
+        }
+        Update: {
+          ai_answer?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          lang?: string
+          message?: string
+          name?: string
+          status?: string
+          ticket?: string
+          topic?: string
+          user_id?: string | null
         }
         Relationships: []
       }
