@@ -112,7 +112,9 @@ export function MasterPage() {
       <header className="stack master-book-head" id="master-form">
         <h2>{m.masterTitle}</h2>
         <p className="muted">{m.masterIntro}</p>
-        {price > 0 && <p><strong>{vnd(price)}</strong> · 60′</p>}
+        {price > 0 && (me && me.credit > 0
+          ? <p><s className="muted">{vnd(price)}</s> <strong>{vnd(Math.max(0, price - me.credit))}</strong> · 60′ — {lang === "vi" ? "đã trừ tín dụng từ bài luận" : "reading credit applied"}</p>
+          : <p><strong>{vnd(price)}</strong> · 60′</p>)}
       </header>
       {ready && !user && <Button asChild><Link to="/login">{m.signInBook}</Link></Button>}
       {user && (
