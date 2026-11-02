@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/data/auth";
-import { useLang } from "@/i18n";
+import { useLanguage } from "@/i18n/provider";
 import { sendContact } from "@/data/contact.functions";
 
 type Topic = "method" | "payment" | "master" | "other";
@@ -25,7 +25,7 @@ const T = {
 };
 
 export function ContactPage() {
-  const { lang } = useLang();
+  const { lang } = useLanguage();
   const t = T[lang === "vi" ? "vi" : "en"];
   const { user } = useAccount();
   const send = useServerFn(sendContact);
