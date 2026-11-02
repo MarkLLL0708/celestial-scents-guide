@@ -3525,3 +3525,26 @@ h3 {
 .share-chapter ul { margin: 0 0 12px; padding-left: 18px; color: var(--text); line-height: 1.55; font-size: 15px; }
 .share-chapter blockquote { margin: 0; padding-left: 12px; border-left: 2px solid var(--accent); font-style: italic; color: var(--text); }
 .share-invite { text-align: center; margin-top: 40px; } .share-invite .share-body { margin: 0 auto 16px; }
+
+/* Member sanctuary (/you) */
+.member-page { width: 100%; max-width: 720px; margin-inline: auto; display: grid; gap: 16px; padding-block: 8px 48px; }
+.member-card { display: grid; gap: 12px; padding: 24px; border: var(--rule) solid var(--border); border-radius: 12px; min-width: 0; }
+.member-hero { border-color: var(--accent); background: color-mix(in oklch, var(--accent) 7%, transparent); }
+.member-kicker { color: var(--accent); margin: 0; }
+.member-title { margin: 0; font-size: clamp(26px, 4vw, 36px); line-height: 1.2; overflow-wrap: anywhere; }
+.member-id { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between; }
+.member-badge { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; border: var(--rule) solid var(--border); color: var(--muted-foreground); }
+.member-badge.is-paid { border-color: var(--accent); color: var(--accent); }
+.member-big { margin: 0; font-size: 20px; }
+.member-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.member-split { justify-content: space-between; align-items: center; }
+.member-rows { display: grid; }
+.member-row { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding-block: 14px; border-top: var(--rule) solid var(--border); }
+.member-row:first-child { border-top: 0; padding-top: 0; }
+.member-row > div { min-width: 0; }
+.member-row-title { margin: 0 0 4px; }
+.member-row p.small { margin: 0; }
+.member-amount { margin: 0; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.member-name { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: end; }
+@media (max-width: 560px) { .member-row { flex-direction: column; align-items: flex-start; } .member-name { grid-template-columns: 1fr; } }
+.member-actions > * { width: auto; flex: 0 1 auto; }
