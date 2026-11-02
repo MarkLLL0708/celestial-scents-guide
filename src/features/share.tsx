@@ -19,15 +19,13 @@ export function ShareReading({ quote }: { quote?: string }) {
   const copy = () => void navigator.clipboard?.writeText(full).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
 
   return (
-    <aside className="share-reading" aria-label={t.title}>
-      <p className="label">{t.title}</p>
-      <p className="share-invite">{t.invite}</p>
-      <div className="share-buttons">
-        {canNative && <button type="button" className="nn-button share-btn" onClick={() => void navigator.share({ title: "Star Notes", text, url }).catch(() => {})}><Share2 size={16} aria-hidden />{t.native}</button>}
-        <a className="nn-button share-btn" href={`https://zalo.me/share?url=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" onClick={copy}><MessageCircle size={16} aria-hidden />{t.zalo}</a>
-        <a className="nn-button share-btn" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer"><Facebook size={16} aria-hidden />Facebook</a>
-        <button type="button" className="nn-button share-btn" onClick={copy}><Link2 size={16} aria-hidden />{copied ? t.copied : t.copy}</button>
-      </div>
-    </aside>
+    <div className="share-line" role="group" aria-label={t.title}>
+      <span className="share-label">{t.title}</span>
+      {canNative && <button type="button" className="share-icon" aria-label={t.native} title={t.native} onClick={() => void navigator.share({ title: "Star Notes", text, url }).catch(() => {})}><Share2 size={16} aria-hidden /></button>}
+      <a className="share-icon" aria-label="Zalo" title="Zalo" href={`https://zalo.me/share?url=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" onClick={copy}><MessageCircle size={16} aria-hidden /></a>
+      <a className="share-icon" aria-label="Facebook" title="Facebook" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer"><Facebook size={16} aria-hidden /></a>
+      <button type="button" className="share-icon" aria-label={t.copy} title={t.copy} onClick={copy}><Link2 size={16} aria-hidden /></button>
+      {copied && <span className="share-label" role="status">{t.copied}</span>}
+    </div>
   );
 }
