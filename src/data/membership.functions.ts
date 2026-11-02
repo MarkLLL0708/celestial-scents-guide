@@ -1,13 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { MASTER_MINUTES, MASTER_PRICE_VND, PREMIUM_PRICE_VND, bookingDue, claimOpen, guaranteeCredit, masterSlots, transferCode, vietQrUrl } from "@/lib/membership";
+import { MASTER_MINUTES, MASTER_PRICE_VND, PREMIUM_PRICE_VND, bookingDue, claimOpen, guaranteeCredit, masterSlots, normalizeAccount, normalizeBank, transferCode, vietQrBackupUrl, vietQrUrl } from "@/lib/membership";
 
+/** Always returns a QR: secrets are cleaned, and missing ones fall back to the business account. */
 function qr(amount: number, code: string) {
-  const bank = process.env["SEPAY_BANK_NAME"];
-  const acc = process.env["SEPAY_BANK_ACCOUNT"];
-  if (!bank || !acc) return { qrUrl: null, bank: null, account: null };
-  return { qrUrl: vietQrUrl(bank, acc, amount, code), bank, account: acc };
+  const bank = normalizeBank(process.env["SEPAY_BANK_NAME"]);
+  const acc = normalizeAccount(process.env["SEPAY_BANK_ACCOUNT"]);
+  return { qrUrl: vietQrUrl(bank, acc, amount, code), backupQrUrl: vietQrBackupUrl(bank, acc, amount, code), bank, account: acc };
 }
 
 async function isAdmin(ctx: { supabase: any; userId: string }) {

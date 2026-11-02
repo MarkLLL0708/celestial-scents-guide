@@ -42,5 +42,23 @@ export function masterSlots(now: number): string[] {
   }
   return out;
 }
+/** Business bank used when the secrets are missing, so the QR never breaks. */
+export const DEFAULT_BANK = "VietinBank";
+export const DEFAULT_ACCOUNT = "101888586345";
+const BANK_ALIASES: Array<[RegExp, string]> = [
+  [/vietin|icb|ctg/, "VietinBank"], [/vietcom|vcb/, "Vietcombank"], [/^mb|military/, "MBBank"],
+  [/techcom|tcb/, "Techcombank"], [/bidv/, "BIDV"], [/agri/, "Agribank"], [/acb/, "ACB"], [/vpb|vp ?bank/, "VPBank"], [/tpb|tp ?bank/, "TPBank"], [/sacom|stb/, "Sacombank"],
+];
+/** Cleans free-typed bank names ("vietin bank hanoi") into the VietQR bank code. */
+export function normalizeBank(raw: string | undefined | null): string {
+  const s = (raw ?? "").trim().toLowerCase();
+  if (!s) return DEFAULT_BANK;
+  for (const [re, code] of BANK_ALIASES) if (re.test(s)) return code;
+  return raw!.trim().replace(/\s+/g, "");
+}
+export const normalizeAccount = (raw: string | undefined | null) => (raw ?? "").replace(/\D/g, "") || DEFAULT_ACCOUNT;
 export const vietQrUrl = (bank: string, acc: string, amount: number, code: string) =>
   `https://qr.sepay.vn/img?acc=${encodeURIComponent(acc)}&bank=${encodeURIComponent(bank)}&amount=${amount}&des=${code}`;
+/** Backup image from the national VietQR service. */
+export const vietQrBackupUrl = (bank: string, acc: string, amount: number, code: string) =>
+  `https://img.vietqr.io/image/${encodeURIComponent(bank)}-${encodeURIComponent(acc)}-qr_only.png?amount=${amount}&addInfo=${code}`;
