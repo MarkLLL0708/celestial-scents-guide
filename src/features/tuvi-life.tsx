@@ -208,13 +208,23 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
 
   useEffect(() => { void load(tab); }, [tab, load]);
 
+  /** Once the open chapter is written, quietly prepare the other free chapters in parallel. */
+  const prefetched = useRef("");
+  useEffect(() => {
+    if (!done[tab]) return;
+    const sig = `${lang}|${year}|${JSON.stringify(same)}|${JSON.stringify(factsOf(chart)).length}`;
+    if (prefetched.current === sig) return;
+    prefetched.current = sig;
+    for (const x of TABS) if (!x.paid && x.id !== "match" && !done[x.id]) void load(x.id);
+  }, [done, tab, load, lang, year, same, chart]);
+
   const onPaid = useCallback(() => { setIsPremium(true); setCheckout(null); }, []);
 
   /** Free shares cover the 4 free chapters (written now if missing); premium shares add every unlocked chapter. */
   const prepareShare = useCallback(async () => {
     const all: Record<string, Section> = { ...done };
     const want = TABS.filter((x) => x.id !== "match" && (!x.paid || isPremium));
-    for (const x of want.filter((w) => !w.paid && !all[w.id])) {
+    await Promise.all(want.filter((w) => !w.paid && !all[w.id]).map(async (x) => {
       try {
         const res = await read({ data: { facts: factsOf(chart), ctx: { ...CTX, year, same }, lang, topic: x.id } });
         const sec = res.sections[0];
@@ -223,7 +233,7 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
           try { sessionStorage.setItem(cacheKey(chart, lang, x.id, same), JSON.stringify(all[x.id])); } catch { /* ignore */ }
         }
       } catch { /* skip chapter */ }
-    }
+    }));
     setDone(all);
     const secs = want.map((x) => all[x.id]).filter((s): s is Section => Boolean(s));
     return { tier: isPremium ? "premium" as const : "free" as const, chapters: buildShareChapters(secs, isPremium ? 1 : 2) };
