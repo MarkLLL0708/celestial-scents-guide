@@ -3548,3 +3548,13 @@ h3 {
 .member-name { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: end; }
 @media (max-width: 560px) { .member-row { flex-direction: column; align-items: flex-start; } .member-name { grid-template-columns: 1fr; } }
 .member-actions > * { width: auto; flex: 0 1 auto; }
+
+/* Tier meaning + reading FAQ */
+.tier .tier-mean { display: block; color: var(--muted-foreground); font-size: 11px; line-height: 1.4; margin: 4px 0; }
+@media (max-width: 640px) { .incense-tiers { grid-template-columns: 1fr; } }
+.reading-faq { margin-top: 48px; display: grid; gap: 12px; }
+.reading-faq h2 { margin: 0; }
+.faq-list { display: grid; gap: 8px; }
+.faq-item { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: var(--card); }
+.faq-item summary { cursor: pointer; font-weight: 600; line-height: 1.4; }
+.faq-item p { margin: 10px 0 0; color: var(--muted-foreground); line-height: 1.6; }
