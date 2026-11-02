@@ -32,6 +32,7 @@ import { Route as DevReadingsTestRouteImport } from './routes/dev.readings-test'
 import { Route as DevVoiceRouteImport } from './routes/dev.voice'
 import { Route as RitualsIndexRouteImport } from './routes/rituals.index'
 import { Route as RitualsIdRouteImport } from './routes/rituals.$id'
+import { Route as ShareIdRouteImport } from './routes/share.$id'
 import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ShopIdRouteImport } from './routes/shop.$id'
 import { Route as TuViIndexRouteImport } from './routes/tu-vi.index'
@@ -157,6 +158,11 @@ const RitualsIdRoute = RitualsIdRouteImport.update({
   path: '/rituals/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShareIdRoute = ShareIdRouteImport.update({
+  id: '/share/$id',
+  path: '/share/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShopIndexRoute = ShopIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -226,6 +232,7 @@ export interface FileRoutesByFullPath {
   '/dev/readings-test': typeof DevReadingsTestRoute
   '/dev/voice': typeof DevVoiceRoute
   '/rituals/$id': typeof RitualsIdRoute
+  '/share/$id': typeof ShareIdRoute
   '/shop/$id': typeof ShopIdRoute
   '/tu-vi/la-so': typeof TuViLaSoRoute
   '/rituals/': typeof RitualsIndexRoute
@@ -259,6 +266,7 @@ export interface FileRoutesByTo {
   '/dev/readings-test': typeof DevReadingsTestRoute
   '/dev/voice': typeof DevVoiceRoute
   '/rituals/$id': typeof RitualsIdRoute
+  '/share/$id': typeof ShareIdRoute
   '/shop/$id': typeof ShopIdRoute
   '/tu-vi/la-so': typeof TuViLaSoRoute
   '/rituals': typeof RitualsIndexRoute
@@ -294,6 +302,7 @@ export interface FileRoutesById {
   '/dev/readings-test': typeof DevReadingsTestRoute
   '/dev/voice': typeof DevVoiceRoute
   '/rituals/$id': typeof RitualsIdRoute
+  '/share/$id': typeof ShareIdRoute
   '/shop/$id': typeof ShopIdRoute
   '/tu-vi/la-so': typeof TuViLaSoRoute
   '/rituals/': typeof RitualsIndexRoute
@@ -330,6 +339,7 @@ export interface FileRouteTypes {
     | '/dev/readings-test'
     | '/dev/voice'
     | '/rituals/$id'
+    | '/share/$id'
     | '/shop/$id'
     | '/tu-vi/la-so'
     | '/rituals/'
@@ -363,6 +373,7 @@ export interface FileRouteTypes {
     | '/dev/readings-test'
     | '/dev/voice'
     | '/rituals/$id'
+    | '/share/$id'
     | '/shop/$id'
     | '/tu-vi/la-so'
     | '/rituals'
@@ -397,6 +408,7 @@ export interface FileRouteTypes {
     | '/dev/readings-test'
     | '/dev/voice'
     | '/rituals/$id'
+    | '/share/$id'
     | '/shop/$id'
     | '/tu-vi/la-so'
     | '/rituals/'
@@ -432,6 +444,7 @@ export interface RootRouteChildren {
   DevReadingsTestRoute: typeof DevReadingsTestRoute
   DevVoiceRoute: typeof DevVoiceRoute
   RitualsIdRoute: typeof RitualsIdRoute
+  ShareIdRoute: typeof ShareIdRoute
   TuViLaSoRoute: typeof TuViLaSoRoute
   RitualsIndexRoute: typeof RitualsIndexRoute
   TuViIndexRoute: typeof TuViIndexRoute
@@ -605,6 +618,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RitualsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/share/$id': {
+      id: '/share/$id'
+      path: '/share/$id'
+      fullPath: '/share/$id'
+      preLoaderRoute: typeof ShareIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shop/': {
       id: '/shop/'
       path: '/'
@@ -706,6 +726,7 @@ const rootRouteChildren: RootRouteChildren = {
   DevReadingsTestRoute: DevReadingsTestRoute,
   DevVoiceRoute: DevVoiceRoute,
   RitualsIdRoute: RitualsIdRoute,
+  ShareIdRoute: ShareIdRoute,
   TuViLaSoRoute: TuViLaSoRoute,
   RitualsIndexRoute: RitualsIndexRoute,
   TuViIndexRoute: TuViIndexRoute,
