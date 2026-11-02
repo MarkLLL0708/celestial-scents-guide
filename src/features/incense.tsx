@@ -7,6 +7,7 @@ import { useLanguage } from "@/i18n/provider";
 import { vnd } from "@/i18n/membership";
 import { INCENSE_INTENTIONS, INCENSE_TIERS, type IncenseTierId } from "@/lib/membership";
 import { startIncenseOffering } from "@/data/membership.functions";
+import censerAsset from "@/assets/incense-censer.jpg.asset.json";
 import { PaymentDialog, type Checkout } from "@/features/payment";
 
 const T = {
@@ -26,25 +27,16 @@ const T = {
   },
 };
 
+const TIPS = [39.7, 49.6, 58.9];
+
 function Censer({ lit, onTap, label }: { lit: number; onTap: () => void; label: string }) {
-  const sticks = [-22, 0, 22];
   return (
-    <button type="button" className="censer" onClick={onTap} aria-label={label} data-lit={lit}>
-      <svg viewBox="0 0 200 220" role="img" aria-hidden>
-        {sticks.map((x, i) => {
-          const on = i === 1 ? lit >= 1 : lit >= 3;
-          return (
-            <g key={x} className={on ? "stick on" : "stick"}>
-              <line x1={100 + x} y1={130} x2={100 + x * 1.15} y2={30} className="stick-body" />
-              <circle cx={100 + x * 1.15} cy={30} r={3.5} className="ember" />
-              {on && <path d={`M${100 + x * 1.15} 26 q -8 -12 0 -24 q 8 -12 0 -24`} className="smoke" />}
-            </g>
-          );
-        })}
-        <path d="M40 130 h120 q -6 48 -60 52 q -54 -4 -60 -52z" className="bowl" />
-        <rect x="76" y="182" width="48" height="10" rx="3" className="bowl-foot" />
-        <rect x="64" y="192" width="72" height="8" rx="3" className="bowl-foot" />
-      </svg>
+    <button type="button" className="censer" onClick={onTap} aria-label={label} data-lit={lit > 0}>
+      <img src={censerAsset.url} alt="" width={807} height={1300} />
+      {TIPS.map((x, i) => {
+        const on = i === 1 ? lit >= 1 : lit >= 3;
+        return on ? <span key={x} className="ember" style={{ left: `${x}%` }}><i className="smoke" /></span> : null;
+      })}
     </button>
   );
 }
@@ -69,29 +61,33 @@ export function IncenseOffering() {
 
   return (
     <section className="incense" aria-labelledby="incense-h">
-      <h3 id="incense-h">{t.title}</h3>
-      <p className="muted">{t.help}</p>
       <Censer lit={lit} onTap={() => setLit((n) => Math.max(n, 1))} label={t.tap} />
-      <p role="status" className="incense-status">{thanked ? t.thanks : lit ? t.lit : t.tap}</p>
-      {lit > 0 && (
-        <div className="incense-offer">
-          <fieldset className="incense-wish">
-            <legend className="label">{t.choose}</legend>
-            {INCENSE_INTENTIONS.map((w) => (
-              <button key={w} type="button" className="nn-button" aria-pressed={wish === w} onClick={() => setWish(w)}>{t.intentions[w]}</button>
-            ))}
-          </fieldset>
-          <div className="incense-tiers">
-            {INCENSE_TIERS.map((tier) => user ? (
-              <Button key={tier.id} type="button" variant={tier.id === "khai-van" ? "default" : "outline"} onClick={() => void offer(tier.id)}>
-                {t.tiers[tier.id]} · {vnd(tier.amount)}
-              </Button>
-            ) : null)}
-            {!user && <Button asChild variant="outline"><Link to="/login" onClick={() => { try { sessionStorage.setItem("star-notes:after-login", window.location.pathname); } catch { /* ignore */ } }}>{t.signIn}</Link></Button>}
-          </div>
-          {err && <p role="alert">{err}</p>}
-        </div>
-      )}
+      <div className="incense-side">
+        <h3 id="incense-h">{t.title}</h3>
+        <p className="muted small">{t.help}</p>
+        <p role="status" className="incense-status">{thanked ? t.thanks : lit ? t.lit : `↑ ${t.tap}`}</p>
+        {lit > 0 && (
+          <>
+            <div className="incense-row" role="group" aria-label={t.choose}>
+              {INCENSE_INTENTIONS.map((w) => (
+                <button key={w} type="button" className="chip" aria-pressed={wish === w} onClick={() => setWish(w)}>{t.intentions[w]}</button>
+              ))}
+            </div>
+            {user ? (
+              <div className="incense-tiers">
+                {INCENSE_TIERS.map((tier) => (
+                  <button key={tier.id} type="button" className="tier" data-featured={tier.id === "khai-van"} onClick={() => void offer(tier.id)}>
+                    <span>{t.tiers[tier.id]}</span><strong>{vnd(tier.amount)}</strong>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <Button asChild variant="outline"><Link to="/login" onClick={() => { try { sessionStorage.setItem("star-notes:after-login", window.location.pathname); } catch { /* ignore */ } }}>{t.signIn}</Link></Button>
+            )}
+            {err && <p role="alert">{err}</p>}
+          </>
+        )}
+      </div>
       <PaymentDialog checkout={checkout} onClose={() => setCheckout(null)} onPaid={onPaid} />
     </section>
   );
