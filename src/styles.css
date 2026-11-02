@@ -3462,3 +3462,27 @@ h3 {
 .chapter-arrow.next:not(:disabled) { animation: chapter-nudge 1.6s ease-in-out 3; }
 @keyframes chapter-nudge { 50% { transform: translateX(3px); } }
 @media (prefers-reduced-motion: reduce) { .chapter-arrow.next { animation: none; } }
+
+/* Share + incense offering */
+.share-reading { display: grid; gap: 8px; margin-top: 20px; padding: 16px; border: var(--rule) solid var(--border); background: var(--surface); border-radius: 10px; max-width: 68ch; }
+.share-invite { margin: 0; font-family: var(--font-display, inherit); }
+.share-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.share-btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.incense { display: grid; gap: 12px; justify-items: center; text-align: center; margin: 32px auto; padding: 24px 16px; max-width: 68ch; border-radius: 14px; background: radial-gradient(circle at 50% 60%, color-mix(in oklch, var(--accent) 18%, transparent), transparent 70%), var(--surface); border: var(--rule) solid var(--border); }
+.incense h3 { margin: 0; }
+.censer { background: none; border: 0; padding: 0; cursor: pointer; width: min(220px, 60vw); }
+.censer svg { width: 100%; height: auto; overflow: visible; }
+.censer .bowl, .censer .bowl-foot { fill: color-mix(in oklch, var(--accent) 70%, var(--foreground)); }
+.censer .stick-body { stroke: color-mix(in oklch, var(--accent) 80%, var(--background)); stroke-width: 3; stroke-linecap: round; }
+.censer .ember { fill: var(--muted-foreground); transition: fill .4s, filter .4s; }
+.censer .stick.on .ember { fill: var(--destructive); filter: drop-shadow(0 0 6px var(--destructive)); animation: ember 1.6s ease-in-out infinite; }
+.censer .smoke { fill: none; stroke: var(--muted-foreground); stroke-width: 2; stroke-linecap: round; opacity: 0; animation: smoke 3.2s ease-out infinite; }
+@keyframes ember { 50% { opacity: .65; } }
+@keyframes smoke { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: .6; } 100% { opacity: 0; transform: translateY(-24px); } }
+@media (prefers-reduced-motion: reduce) { .censer .smoke, .censer .stick.on .ember { animation: none; opacity: .5; } }
+.incense-status { margin: 0; min-height: 1.5em; }
+.incense-offer { display: grid; gap: 12px; justify-items: center; }
+.incense-wish { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; border: 0; padding: 0; margin: 0; }
+.incense-wish legend { width: 100%; margin-bottom: 6px; }
+.incense-wish [aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.incense-tiers { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }

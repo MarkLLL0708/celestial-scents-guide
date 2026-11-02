@@ -141,3 +141,16 @@ export const decideClaim = createServerFn({ method: "POST" })
     await supabaseAdmin.from("guarantee_claims").update({ status: "approved", credit_vnd: credit, decided_at: new Date().toISOString() }).eq("id", claim.id);
     return { ok: true };
   });
+
+/** Donation order for a digital incense offering; amount comes from the tier list, never the screen. */
+export const startIncenseOffering = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ tier: z.enum(["binh-an", "khai-van", "dai-cat"]) }))
+  .handler(async ({ data, context }) => {
+    const { incenseAmount } = await import("@/lib/membership");
+    const amount = incenseAmount(data.tier)!;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: order, error } = await supabaseAdmin.from("orders").insert({ user_id: context.userId, kind: `incense:${data.tier}`, amount_vnd: amount, transfer_code: transferCode() }).select("id,transfer_code,amount_vnd").single();
+    if (error || !order) throw new Error("Could not create the order.");
+    return { orderId: order.id, code: order.transfer_code, amount: order.amount_vnd, ...qr(order.amount_vnd, order.transfer_code) };
+  });
