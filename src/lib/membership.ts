@@ -70,5 +70,8 @@ export const INCENSE_TIERS = [
   { id: "dai-cat", amount: 99_000, sticks: 3 },
 ] as const;
 export type IncenseTierId = (typeof INCENSE_TIERS)[number]["id"];
-export const INCENSE_INTENTIONS = ["peace", "wealth", "love", "clarity"] as const;
 export const incenseAmount = (id: string) => INCENSE_TIERS.find((t) => t.id === id)?.amount ?? null;
+/** A lit offering burns for 3 hours. */
+export const INCENSE_BURN_MS = 3 * 3600_000;
+/** Peace = 1 stick; Opening luck = 3 sticks; Grand blessing = 3 sticks + both candles. */
+export const incenseFlames = (id: IncenseTierId) => ({ sticks: INCENSE_TIERS.find((t) => t.id === id)?.sticks ?? 0, candles: id === "dai-cat" });
