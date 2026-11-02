@@ -3583,3 +3583,10 @@ h3 {
 .chat-send { width: 48px; }
 .chat-send:disabled { opacity: .4; cursor: default; }
 @media (max-width: 760px) { .chat-bubble-root { bottom: 84px; right: 14px; } }
+
+/* Seamless header: no divider line, sky flows to the top */
+.site-header,
+[data-theme="dark"] .site-header {
+  border-bottom: 0;
+  background: transparent;
+}
