@@ -72,7 +72,9 @@
   --accent: var(--accent-invert);
   --on-accent: oklch(0 0 0);
   --danger: var(--danger-invert);
-  background: var(--bg);
+  background: var(--atmosphere);
+  background-color: var(--bg);
+  background-attachment: fixed;
   color: var(--text);
 }
 [data-theme="light"] {
