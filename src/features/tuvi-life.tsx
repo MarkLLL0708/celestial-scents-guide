@@ -1,3 +1,4 @@
+import { ReadingFaq } from "@/features/faq";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { MasterCta } from "@/features/master-cta";
@@ -264,6 +265,7 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
 
       {done["self"] && (isPremium ? <ReadingGuarantee /> : <MasterCta />)}
       {done["self"] && <IncenseOffering />}
+      <ReadingFaq />
       <PaymentDialog checkout={checkout} onClose={() => setCheckout(null)} onPaid={onPaid} />
       {done["self"] && after}
     </section>
