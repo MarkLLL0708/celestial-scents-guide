@@ -16,9 +16,16 @@
   --text-invert-muted: oklch(0.74 0.03 55);
   --accent-invert: #cf9d7b;
   --atmosphere:
-    radial-gradient(ellipse 90% 45% at 50% 0%, color-mix(in oklab, #cf9d7b 16%, transparent), transparent 70%),
-    radial-gradient(ellipse 70% 40% at 85% 30%, color-mix(in oklab, #724b39 22%, transparent), transparent 70%),
-    linear-gradient(180deg, #0c1519 0%, #162127 55%, #0c1519 100%);
+    radial-gradient(ellipse 120% 60% at 50% -10%, color-mix(in oklab, #cf9d7b 30%, transparent), transparent 66%),
+    radial-gradient(ellipse 85% 48% at 88% 24%, color-mix(in oklab, #724b39 34%, transparent), transparent 70%),
+    radial-gradient(ellipse 75% 45% at 6% 68%, color-mix(in oklab, #1f4752 42%, transparent), transparent 74%),
+    linear-gradient(180deg, #0c1519 0%, #162127 45%, #101a1f 72%, #0c1519 100%);
+  /* Sunset bloom: the horizon light lifted out of the page background so
+     sections can place it above their own panel colour. */
+  --sunset:
+    radial-gradient(ellipse 62% 46% at 50% 4%, color-mix(in oklab, #cf9d7b 46%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 38% at 84% 30%, color-mix(in oklab, #724b39 52%, transparent), transparent 72%),
+    radial-gradient(ellipse 58% 44% at 10% 74%, color-mix(in oklab, #1f4752 58%, transparent), transparent 76%);
   --danger: oklch(0.78 0.13 25);
   --danger-invert: oklch(0.78 0.13 25);
   --success: oklch(0.76 0.13 155);
