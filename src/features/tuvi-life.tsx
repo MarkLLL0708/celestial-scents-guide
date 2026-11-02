@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNod
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { MasterCta } from "@/features/master-cta";
 import { ShareReading } from "@/features/share";
+import { buildShareChapters } from "@/lib/shareSummary";
 import { IncenseOffering } from "@/features/incense";
 import { ReadingGuarantee } from "@/features/reading-guarantee";
 import { Link } from "@tanstack/react-router";
@@ -208,6 +209,25 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
   useEffect(() => { void load(tab); }, [tab, load]);
 
   const onPaid = useCallback(() => { setIsPremium(true); setCheckout(null); }, []);
+
+  /** Free shares cover the 4 free chapters (written now if missing); premium shares add every unlocked chapter. */
+  const prepareShare = useCallback(async () => {
+    const all: Record<string, Section> = { ...done };
+    const want = TABS.filter((x) => x.id !== "match" && (!x.paid || isPremium));
+    for (const x of want.filter((w) => !w.paid && !all[w.id])) {
+      try {
+        const res = await read({ data: { facts: factsOf(chart), ctx: { ...CTX, year, same }, lang, topic: x.id } });
+        const sec = res.sections[0];
+        if (sec) {
+          all[x.id] = { ...sec, title: lang === "vi" ? x.vi : x.en };
+          try { sessionStorage.setItem(cacheKey(chart, lang, x.id, same), JSON.stringify(all[x.id])); } catch { /* ignore */ }
+        }
+      } catch { /* skip chapter */ }
+    }
+    setDone(all);
+    const secs = want.map((x) => all[x.id]).filter((s): s is Section => Boolean(s));
+    return { tier: isPremium ? "premium" as const : "free" as const, chapters: buildShareChapters(secs, isPremium ? 1 : 2) };
+  }, [done, isPremium, read, chart, year, same, lang]);
   async function unlock() {
     try { setCheckout(await checkoutFn()); } catch { setErrors((e) => ({ ...e, [tab]: m.payNotReady })); }
   }
@@ -234,7 +254,7 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
         ) : tab === "match" ? (
           <MatchForm chart={chart} year={year} />
         ) : section ? (
-          <><Sections sections={[section]} /><ShareReading quote={section.lines[section.lines.length - 1]?.replace(/^\W*(ANCHOR|NEO)\s*:?\s*/i, "")} /></>
+          <><Sections sections={[section]} /><ShareReading prepare={prepareShare} /></>
         ) : errors[tab] ? (
           <div className="stack"><p role="alert">{errors[tab]}</p><Button type="button" variant="outline" onClick={() => void load(tab)}>{lang === "vi" ? "Thử lại" : "Try again"}</Button></div>
         ) : (
