@@ -2965,6 +2965,11 @@ h3 {
   .landing-dark > .star-field {
     animation: none;
   }
+  .landing-hero-wrap::before,
+  .landing-dark::before {
+    animation: none;
+    opacity: 1;
+  }
 }
 
 /* Pointer parallax on the hero field: composes with the drift above, since
