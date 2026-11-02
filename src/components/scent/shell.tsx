@@ -126,10 +126,17 @@ export function Header() {
               </div>
               <nav aria-label={t.tabsLabel} className="menu-links">
                 {links.map((l) => (
-                  <a key={l.href} href={l.href} onClick={() => setOpen(false)} aria-current={path === l.href ? "page" : undefined}>
+                  <Link
+                    key={l.href}
+                    to={l.href.split("#")[0] || "/"}
+                    hash={l.href.includes("#") ? l.href.split("#")[1] : undefined}
+                    preload="intent"
+                    onClick={() => setOpen(false)}
+                    aria-current={path === l.href ? "page" : undefined}
+                  >
                     <span className="menu-link-title">{l.label}</span>
                     <span className="menu-link-sub">{l.sub}</span>
-                  </a>
+                  </Link>
                 ))}
               </nav>
               <div className="menu-drawer-foot">
