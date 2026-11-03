@@ -3477,11 +3477,11 @@ h3 {
 .incense-side { display: grid; gap: 14px; min-width: 0; }
 .incense-side h3, .incense-side p { margin: 0; }
 .censer { position: relative; width: 100%; background: none; }
-.censer img { display: block; width: 100%; height: auto; filter: brightness(.55) saturate(.7); transition: filter 1.2s ease; }
+.censer img { display: block; width: 100%; height: auto; filter: brightness(.7) saturate(.8); transition: filter 1.2s ease; }
 .censer[data-lit="true"] img { filter: none; }
-.censer .ember { position: absolute; top: 29.6%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--destructive); box-shadow: 0 0 10px 3px color-mix(in oklch, var(--destructive) 70%, transparent); animation: ember 1.6s ease-in-out infinite; }
+.censer .ember { position: absolute; top: 48.3%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--destructive); box-shadow: 0 0 10px 3px color-mix(in oklch, var(--destructive) 70%, transparent); animation: ember 1.6s ease-in-out infinite; }
 .censer .smoke { position: absolute; left: 50%; bottom: 6px; width: 2px; height: 40px; margin-left: -1px; border-radius: 2px; background: linear-gradient(to top, color-mix(in oklch, var(--foreground) 45%, transparent), transparent); animation: smoke 3s ease-out infinite; }
-.censer .flame { position: absolute; top: 51%; width: 8px; height: 14px; margin-left: -4px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(circle at 50% 70%, var(--foreground), var(--accent) 55%, transparent 75%); box-shadow: 0 0 18px 6px color-mix(in oklch, var(--accent) 55%, transparent); animation: flicker 1.2s ease-in-out infinite alternate; }
+.censer .flame { position: absolute; top: 59%; width: 8px; height: 14px; margin-left: -4px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(circle at 50% 70%, var(--foreground), var(--accent) 55%, transparent 75%); box-shadow: 0 0 18px 6px color-mix(in oklch, var(--accent) 55%, transparent); animation: flicker 1.2s ease-in-out infinite alternate; }
 @keyframes ember { 50% { opacity: .6; } }
 @keyframes smoke { 0% { opacity: 0; transform: translateY(0) scaleX(1); } 30% { opacity: .7; } 100% { opacity: 0; transform: translateY(-30px) scaleX(3); } }
 @keyframes flicker { from { transform: scale(1) rotate(-2deg); opacity: .9; } to { transform: scale(1.12, 1.2) rotate(2deg); opacity: 1; } }

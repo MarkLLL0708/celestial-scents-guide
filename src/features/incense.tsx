@@ -7,7 +7,7 @@ import { useLanguage } from "@/i18n/provider";
 import { vnd } from "@/i18n/membership";
 import { INCENSE_BURN_MS, INCENSE_TIERS, incenseFlames, type IncenseTierId } from "@/lib/membership";
 import { startIncenseOffering } from "@/data/membership.functions";
-import censerAsset from "@/assets/incense-censer.png.asset.json";
+import censerAsset from "@/assets/buddha-altar.png.asset.json";
 import { PaymentDialog, type Checkout } from "@/features/payment";
 
 const T = {
@@ -43,13 +43,13 @@ const T = {
 
 const STORE = "star-notes:incense";
 type Offering = { tier: IncenseTierId; wish: string; litAt: number | null };
-const TIPS = [39.7, 49.6, 58.9];
-const CANDLES = [34.4, 66.5];
+const TIPS = [47.9, 48.8, 51.9];
+const CANDLES = [24, 76];
 
 function Censer({ sticks, candles }: { sticks: number; candles: boolean }) {
   return (
     <div className="censer" data-lit={sticks > 0}>
-      <img src={censerAsset.url} alt="" width={807} height={1300} />
+      <img src={censerAsset.url} alt="" width={887} height={1645} />
       {TIPS.map((x, i) => ((i === 1 ? sticks >= 1 : sticks >= 3) ? <span key={x} className="ember" style={{ left: `${x}%` }}><i className="smoke" /></span> : null))}
       {candles && CANDLES.map((x) => <span key={x} className="flame" style={{ left: `${x}%` }} />)}
     </div>
@@ -136,7 +136,7 @@ export function AltarInvite() {
   const vi = lang === "vi";
   return (
     <section className="altar-invite" aria-label={vi ? "Gian thờ tâm hương" : "Altar sanctuary"}>
-      <img src={censerAsset.url} alt="" width={807} height={1300} />
+      <img src={censerAsset.url} alt="" width={887} height={1645} />
       <div>
         <p className="label">{vi ? "Xem mệnh không xem không" : "Destiny is never read empty-handed"}</p>
         <h3>{vi ? "Thắp Nén Tâm Hương · Đặt Lễ Định Tâm" : "Light a Heartfelt Incense"}</h3>
