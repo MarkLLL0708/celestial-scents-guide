@@ -5,6 +5,7 @@ import { ShareReading } from "@/features/share";
 import { buildShareChapters } from "@/lib/shareSummary";
 import { IncenseOffering } from "@/features/incense";
 import { ReadingGuarantee } from "@/features/reading-guarantee";
+import { Prescription } from "@/features/prescription";
 import { Link } from "@tanstack/react-router";
 import { useAccount } from "@/data/auth";
 import { membershipText, vnd } from "@/i18n/membership";
@@ -272,6 +273,7 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
         )}
       </div>
 
+      {done["self"] && <Prescription chart={chart} />}
       {done["self"] && (isPremium ? <ReadingGuarantee /> : <MasterCta />)}
       {done["self"] && <IncenseOffering />}
       <PaymentDialog checkout={checkout} onClose={() => setCheckout(null)} onPaid={onPaid} />

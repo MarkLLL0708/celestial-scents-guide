@@ -3590,3 +3590,19 @@ h3 {
   border-bottom: 0;
   background: transparent;
 }
+
+/* Elemental prescription */
+.rx { display: grid; gap: 18px; max-width: 72ch; margin: 40px auto 0; padding: 28px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
+.rx h3 { margin: 0; }
+.rx-bars { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.rx-bars li { display: grid; grid-template-columns: 64px 1fr 72px; align-items: center; gap: 12px; }
+.rx-track { height: 8px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.rx-track > span { display: block; height: 100%; background: var(--border-input); }
+.rx-bars li[data-tag="lack"] .rx-track > span, .rx-bars li[data-tag="strong"] .rx-track > span { background: var(--accent); }
+.rx-bars em { font-style: normal; font-size: .8rem; color: var(--accent); }
+.rx-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.rx-card { display: grid; gap: 10px; padding: 20px; border: 1px solid var(--border); border-radius: 14px; }
+.rx-card h4 { margin: 0; color: var(--accent); }
+.rx-notes { display: grid; gap: 8px; margin: 0; }
+.rx-notes dt { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.rx-notes dd { margin: 0; }
