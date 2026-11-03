@@ -79,7 +79,7 @@ export function NumberAudit() {
           <div className="number-bridge">
             <p className="label master-cta-badge">{vi ? "Số chỉ là trợ lực, gốc vẫn là lá số" : "A number is only a tool"}</p>
             <p>{vi ? "Lá số Tử Vi của bạn đã lập xong. Xem rõ công danh, tiền bạc, tình duyên theo đúng giờ sinh của bạn." : "Your Tử Vi chart is already calculated. See your full career, money and love reading from your exact birth time."}</p>
-            <Button asChild className="master-cta-btn"><Link to="/tu-vi/la-so">{vi ? "Xem trọn lá số →" : "View my full chart reading →"}</Link></Button>
+            <Button asChild className="master-cta-btn cta-box"><Link to="/tu-vi/la-so">{vi ? "Xem trọn lá số →" : "View my full chart reading →"}</Link></Button>
           </div>
           <AltarInvite />
         </div>
