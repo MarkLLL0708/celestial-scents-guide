@@ -1,4 +1,5 @@
 import { MyRemedyOrders } from "@/features/remedy-orders";
+import { MyRefunds } from "@/features/refunds";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -32,7 +33,7 @@ const T = {
     plan: "Membership", free: "Free plan", paid: "Full reading unlocked",
     freeBody: "4 free chapters: Overview, Career, Money, Love.", paidBody: "All chapters open, including Turning points, Health, 2028 timeline and Partner match.",
     unlock: (p: string) => `Unlock full reading · ${p}`,
-    credit: "Master Wang Lu credit", creditNone: "No credit yet. If a paid reading leaves doubts, move 30% of its fee to a private session.", creditHas: "Available toward your 1-on-1 session.",
+    credit: "Master Wang Lu credit", creditNone: "No credit yet.", creditHas: "Available toward your 1-on-1 session.",
     sessions: (n: number) => `${n} session${n === 1 ? "" : "s"} booked`, book: "Book Master Wang Lu",
     incense: "My incense offering", burning: (h: string) => `Burning · ${h} left`, burned: "Finished burning. May your wish be fulfilled.", waiting: "Paid — write your wish and light it in your reading.", noIncense: "No offering lit yet.",
     account: "Account", name: "Display name", save: "Save", saved: "Saved", logout: "Sign out", del: "Delete my data", delBody: "This removes your saved data from Star Notes. It cannot be undone.", deleted: "Your data was deleted", err: "Something went wrong. Please try again.",
@@ -44,7 +45,7 @@ const T = {
     plan: "Gói thành viên", free: "Gói miễn phí", paid: "Đã mở khóa toàn bộ",
     freeBody: "4 chương miễn phí: Tổng quan, Sự nghiệp, Tiền bạc, Tình cảm.", paidBody: "Mọi chương đã mở, gồm Bước ngoặt, Sức khỏe, Lịch 2028 và Hợp đôi.",
     unlock: (p: string) => `Mở khóa toàn bộ · ${p}`,
-    credit: "Tín dụng gặp Đại Sư Wang Lu", creditNone: "Chưa có tín dụng. Nếu bài luận trả phí còn điều băn khoăn, bạn có thể chuyển 30% phí sang buổi gặp riêng.", creditHas: "Được trừ vào buổi gặp 1-1 của bạn.",
+    credit: "Tín dụng gặp Đại Sư Wang Lu", creditNone: "Chưa có tín dụng.", creditHas: "Được trừ vào buổi gặp 1-1 của bạn.",
     sessions: (n: number) => `Đã đặt ${n} buổi`, book: "Đặt lịch gặp Đại Sư Wang Lu",
     incense: "Nén tâm hương của tôi", burning: (h: string) => `Đang cháy · còn ${h}`, burned: "Hương đã cháy trọn. Nguyện điều ước thành tựu.", waiting: "Đã nhận lễ — hãy viết điều ước và thắp hương trong bài luận.", noIncense: "Chưa thắp nén hương nào.",
     account: "Tài khoản", name: "Tên hiển thị", save: "Lưu", saved: "Đã lưu", logout: "Đăng xuất", del: "Xóa dữ liệu của tôi", delBody: "Thao tác này xóa dữ liệu đã lưu của bạn khỏi Star Notes và không thể hoàn tác.", deleted: "Đã xóa dữ liệu", err: "Có lỗi xảy ra, vui lòng thử lại.",
@@ -140,6 +141,7 @@ export function MemberPage() {
       </section>
 
       <MyRemedyOrders />
+      <MyRefunds />
 
       {me && (
         <section className="member-card" aria-labelledby="m-plan">
