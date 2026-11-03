@@ -1,3 +1,4 @@
+import { AdminRemedyOrders } from "@/features/remedy-orders";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -194,6 +195,7 @@ export function AdminPayments() {
         {c.status === "submitted" && <div><Button size="sm" onClick={() => decideClaim({ data: { id: c.id, approve: true } }).then(load)}>Approve</Button> <Button size="sm" variant="outline" onClick={() => decideClaim({ data: { id: c.id, approve: false } }).then(load)}>Reject</Button></div>}</li>)}</ul>
       <h2>Bookings</h2>
       <ul>{data.bookings.map((b) => <li key={b.id}>{slotLabel(b.slot_at, "vi")} · {b.full_name} · {b.contact_email ?? b.zalo} · {b.status} · {b.questions}</li>)}</ul>
+      <AdminRemedyOrders />
       <h2>Orders</h2>
       <ul>{data.orders.map((o) => <li key={o.id}>{o.created_at.slice(0, 10)} · {o.kind} · {vnd(o.amount_vnd)} · {o.transfer_code} · {o.status}</li>)}</ul>
     </div>

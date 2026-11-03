@@ -3648,3 +3648,10 @@ button.cta-box {
 }
 .cta-box:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 10px 28px color-mix(in oklab, var(--accent) 40%, transparent); }
 .cta-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.rx-form label { display: grid; gap: 4px; font-size: 0.9rem; }
+.rx-form input, .rx-form select, .rx-form textarea, .remedy-track input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--foreground); font: inherit; }
+.rx-total { display: grid; gap: 4px; border-top: 1px solid var(--border); padding-top: 10px; }
+.rx-total div { display: flex; justify-content: space-between; }
+.remedy-row { display: grid; gap: 6px; justify-items: start; }
+.remedy-track { display: flex; gap: 8px; align-items: center; width: 100%; max-width: 420px; }
