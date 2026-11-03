@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AltarRouteImport } from './routes/altar'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DesignRouteImport } from './routes/design'
@@ -47,6 +48,11 @@ import { Route as ChartResultIdReadTopicRouteImport } from './routes/chart.resul
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AltarRoute = AltarRouteImport.update({
+  id: '/altar',
+  path: '/altar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CartRoute = CartRouteImport.update({
@@ -217,6 +223,7 @@ const ChartResultIdReadTopicRoute = ChartResultIdReadTopicRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/altar': typeof AltarRoute
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
   '/design': typeof DesignRoute
@@ -253,6 +260,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/altar': typeof AltarRoute
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
   '/design': typeof DesignRoute
@@ -289,6 +297,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/altar': typeof AltarRoute
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
   '/design': typeof DesignRoute
@@ -327,6 +336,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/altar'
     | '/cart'
     | '/contact'
     | '/design'
@@ -363,6 +373,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/altar'
     | '/cart'
     | '/contact'
     | '/design'
@@ -398,6 +409,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/altar'
     | '/cart'
     | '/contact'
     | '/design'
@@ -435,6 +447,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AltarRoute: typeof AltarRoute
   CartRoute: typeof CartRoute
   ContactRoute: typeof ContactRoute
   DesignRoute: typeof DesignRoute
@@ -475,6 +488,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/altar': {
+      id: '/altar'
+      path: '/altar'
+      fullPath: '/altar'
+      preLoaderRoute: typeof AltarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cart': {
@@ -725,6 +745,7 @@ const ShopRouteWithChildren = ShopRoute._addFileChildren(ShopRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AltarRoute: AltarRoute,
   CartRoute: CartRoute,
   ContactRoute: ContactRoute,
   DesignRoute: DesignRoute,
