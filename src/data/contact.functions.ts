@@ -16,6 +16,7 @@ const FACTS = `Star Notes facts (only use these; never invent):
 - Payment is by VietQR bank transfer through SePay; the order unlocks automatically when the transfer includes the order code (starts with SN).
 - Digital incense offering: Peace 19,000₫ (1 stick), Opening Luck 49,000₫ (3 sticks), Grand Blessing 99,000₫ (3 sticks + candles); burns for 3 hours after the wish is written.
 - Master Wang Lu: private 60-minute video consultation, 1,500,000₫, Vietnamese interpreter. Paid-reading customers can move 30% of their reading fee as credit toward this session (credit, not a cash refund). Booking confirmation goes to the customer's email.
+- Refunds: digital readings are non-refundable once unlocked; duplicate payments or system errors are refunded in full. Customers request a refund from their account page (Orders & refunds) with their bank details; the team transfers manually. Remedy kits damaged in shipping are replaced free via Zalo with unboxing photos within 48 hours.
 - Birth details stay in the customer's browser; shared links carry no names or birth details.`;
 
 export const sendContact = createServerFn({ method: "POST" })

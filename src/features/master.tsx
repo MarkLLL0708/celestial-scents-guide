@@ -7,6 +7,7 @@ import { useLanguage } from "@/i18n/provider";
 import { useAccount } from "@/data/auth";
 import { membershipText, vnd } from "@/i18n/membership";
 import { adminPayments as adminPaymentsFn, bookMaster, decideClaim as decideClaimFn, masterAvailability, myMembership } from "@/data/membership.functions";
+import { AdminRefunds } from "@/features/refunds";
 import { PaymentDialog, type Checkout } from "@/features/payment";
 import { MasterProfile } from "@/features/master-profile";
 import { masterProfileText, type TopicId } from "@/i18n/master-profile";
@@ -195,6 +196,7 @@ export function AdminPayments() {
         {c.status === "submitted" && <div><Button size="sm" onClick={() => decideClaim({ data: { id: c.id, approve: true } }).then(load)}>Approve</Button> <Button size="sm" variant="outline" onClick={() => decideClaim({ data: { id: c.id, approve: false } }).then(load)}>Reject</Button></div>}</li>)}</ul>
       <h2>Bookings</h2>
       <ul>{data.bookings.map((b) => <li key={b.id}>{slotLabel(b.slot_at, "vi")} · {b.full_name} · {b.contact_email ?? b.zalo} · {b.status} · {b.questions}</li>)}</ul>
+      <AdminRefunds />
       <AdminRemedyOrders />
       <h2>Orders</h2>
       <ul>{data.orders.map((o) => <li key={o.id}>{o.created_at.slice(0, 10)} · {o.kind} · {vnd(o.amount_vnd)} · {o.transfer_code} · {o.status}</li>)}</ul>

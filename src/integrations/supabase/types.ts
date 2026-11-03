@@ -431,6 +431,56 @@ export type Database = {
         }
         Relationships: []
       }
+      refund_requests: {
+        Row: {
+          account_holder: string
+          account_number: string
+          amount_vnd: number
+          bank_name: string
+          created_at: string
+          decided_at: string | null
+          id: string
+          order_id: string
+          reason: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          account_holder: string
+          account_number: string
+          amount_vnd: number
+          bank_name: string
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          order_id: string
+          reason: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          account_holder?: string
+          account_number?: string
+          amount_vnd?: number
+          bank_name?: string
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          order_id?: string
+          reason?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "refund_requests_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       remedy_shipments: {
         Row: {
           address: string
