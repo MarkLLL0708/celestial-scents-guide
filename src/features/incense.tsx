@@ -90,6 +90,7 @@ export function IncenseOffering() {
   const [offering, setOffering] = useState<Offering | null>(null);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState<IncenseTierId | null>(null);
+  const [choice, setChoice] = useState<IncenseTierId>("khai-van");
   const [checkout, setCheckout] = useState<Checkout | null>(null);
   const [err, setErr] = useState("");
   const [now, setNow] = useState(() => Date.now());
@@ -147,17 +148,19 @@ export function IncenseOffering() {
         ) : (
           <>
             {finished && offering ? <div className="incense-card" role="status"><p className="incense-status">{t.done}</p><blockquote>“{offering.wish}”</blockquote></div> : <><p className="muted small">{t.help2}</p><p className="muted small">{lang === "vi" ? "Chọn lễ, viết lời nguyện của riêng bạn, rồi chạm vào từng nén hương để thắp." : "Choose your offering, write your own wish, then tap each stick to light it."}</p></>}
+            <div className="incense-tiers" role="radiogroup" aria-label={finished ? t.again : t.title}>
+              {INCENSE_TIERS.map((tier) => (
+                <button key={tier.id} type="button" role="radio" aria-checked={choice === tier.id} className="tier" data-featured={choice === tier.id} onClick={() => setChoice(tier.id)} title={t.mean[tier.id]}>
+                  <span>{t.tiers[tier.id]}</span><em>{t.what[tier.id]}</em><small className="tier-mean">{t.mean[tier.id]}</small><strong>{vnd(tier.amount)}</strong>
+                </button>
+              ))}
+            </div>
             {user ? (
-              <div className="incense-tiers" role="group" aria-label={finished ? t.again : t.title}>
-                {INCENSE_TIERS.map((tier) => (
-                  <button key={tier.id} type="button" className="tier" data-featured={tier.id === "khai-van"} onClick={() => void offer(tier.id)} title={t.mean[tier.id]}>
-                    <span>{t.tiers[tier.id]}</span><em>{t.what[tier.id]}</em><small className="tier-mean">{t.mean[tier.id]}</small><strong>{vnd(tier.amount)}</strong>
-                  </button>
-                ))}
-              </div>
+              <Button type="button" className="cta-box incense-start" onClick={() => void offer(choice)}>{vi ? "Khởi Lễ Cầu An →" : "Start Blessing →"}</Button>
             ) : (
-              <Button asChild variant="outline"><Link to="/login" onClick={() => { try { sessionStorage.setItem("star-notes:after-login", window.location.pathname); } catch { /* ignore */ } }}>{t.signIn}</Link></Button>
+              <Button asChild className="cta-box incense-start"><Link to="/login" onClick={() => { try { sessionStorage.setItem("star-notes:after-login", window.location.pathname); } catch { /* ignore */ } }}>{vi ? "Khởi Lễ Cầu An →" : "Start Blessing →"}</Link></Button>
             )}
+            {!user && <p className="muted small">{t.signIn}</p>}
           </>
         )}
         {err && <p role="alert">{err}</p>}
