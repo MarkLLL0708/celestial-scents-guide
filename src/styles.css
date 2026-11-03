@@ -3672,3 +3672,9 @@ button.cta-box {
 .tuvi-reading .share-line { margin-top: 48px; }
 .altar-invite { margin-top: 48px; padding: clamp(20px, 3vw, 32px); gap: 28px; }
 .altar-invite p { line-height: 1.6; }
+
+/* Altar fits one screen: smaller censer, clear start button */
+.altar-page .incense .censer { max-width: 220px; }
+@media (max-width: 760px) { .altar-page .incense .censer { max-width: 150px; } .altar-page .incense-tiers { width: 100%; } }
+.incense-start { margin-top: 16px; width: 100%; max-width: 360px; justify-self: center; }
+.incense-tiers .tier[aria-checked="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
