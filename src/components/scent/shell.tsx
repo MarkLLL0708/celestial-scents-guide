@@ -138,6 +138,18 @@ export function Header() {
                     <span className="menu-link-sub">{l.sub}</span>
                   </Link>
                 ))}
+                <a
+                  href="#assistant"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setOpen(false);
+                    try { localStorage.removeItem("sn:chat-fab"); } catch { /* ignore */ }
+                    window.dispatchEvent(new Event("sn:open-chat"));
+                  }}
+                >
+                  <span className="menu-link-title">{vi ? "Trợ lý AI Star Notes" : "Star Notes AI Assistant"}</span>
+                  <span className="menu-link-sub">{vi ? "Hỏi nhanh về lá số, thanh toán" : "Quick help with chart and payment"}</span>
+                </a>
               </nav>
               <div className="menu-drawer-foot">
                 <LanguageToggle />
@@ -275,8 +287,9 @@ export function InstallPrompt() {
             {vi ? "Cài đặt" : "Install"}
           </Button>
         )}
-        <button type="button" className="install-close" aria-label={vi ? "Đóng" : "Close"} onClick={close}><X size={16} /></button>
+        <button type="button" className="install-ok" onClick={close}>{vi ? "Đã hiểu" : "Got it"}</button>
       </div>
+      <button type="button" className="install-close" aria-label={vi ? "Đóng" : "Close"} onClick={close}><X size={18} /></button>
     </div>
   );
 }
