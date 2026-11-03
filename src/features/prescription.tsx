@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Link } from "@tanstack/react-router";
+import { RemedyCheckout } from "@/features/remedy-checkout";
 import { useLanguage } from "@/i18n/provider";
 import type { TuviChart } from "@/lib/tuvi/types";
 import { ELEMENT_NAME, WX_ORDER, prescribe } from "@/lib/tuvi/prescription";
@@ -41,8 +41,8 @@ export function Prescription({ chart }: { chart: TuviChart }) {
         <p>{cap.ritual[lang]}</p>
       </div>
 
-      <p className="rx-num">{vi ? `Bộ ${cap.id}: hương 5ml + ${cap.lip.vi} · ${price}` : `${cap.id} kit: 5ml scent + ${cap.lip.en} · ${price}`}</p>
-      <Link to="/contact" className="cta-box rx-cta">{vi ? "Thỉnh Đơn Bồi Mệnh" : "Reserve my remedy"}</Link>
+      <p className="rx-num">{vi ? `Bộ ${cap.id}: hương 5ml + ${cap.lip.vi} · ${price} + phí ship J&T` : `${cap.id} kit: 5ml scent + ${cap.lip.en} · ${price} + J&T shipping`}</p>
+      <RemedyCheckout capsule={cap.id} />
       <p className="small muted">{vi ? "Hương và sắc là điểm tựa biểu tượng cho sự chú tâm hằng ngày, không thay đổi vận mệnh hay đảm bảo kết quả." : "Scent and shade are symbolic anchors for daily attention; they do not change fate or guarantee outcomes."}</p>
     </section>
   );
