@@ -223,3 +223,51 @@ export const setRemedyTracking = createServerFn({ method: "POST" })
     const { error } = await supabaseAdmin.from("remedy_shipments").update({ tracking_code: data.tracking.toUpperCase(), shipped_at: new Date().toISOString() }).eq("order_id", data.id);
     return { ok: !error };
   });
+
+/** Customer: paid orders they can ask a refund for, with any request already made. */
+export const myRefundables = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const [orders, reqs] = await Promise.all([
+      context.supabase.from("orders").select("id,kind,amount_vnd,transfer_code,paid_at").eq("status", "paid").order("paid_at", { ascending: false }),
+      context.supabase.from("refund_requests").select("order_id,status"),
+    ]);
+    const st = new Map((reqs.data ?? []).map((r) => [r.order_id, r.status]));
+    return (orders.data ?? []).map((o) => ({ id: o.id, kind: o.kind, amount: o.amount_vnd, code: o.transfer_code, refund: (st.get(o.id) ?? null) as string | null }));
+  });
+
+/** Customer refund request: one per paid order; amount is taken from the order, never the screen. */
+export const requestRefund = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({
+    orderId: z.string().uuid(),
+    reason: z.string().trim().min(10).max(1500),
+    bank: z.string().trim().min(2).max(80),
+    account: z.string().trim().regex(/^[0-9]{6,20}$/),
+    holder: z.string().trim().min(2).max(80),
+  }))
+  .handler(async ({ data, context }) => {
+    const { data: order } = await context.supabase.from("orders").select("id,amount_vnd").eq("id", data.orderId).eq("status", "paid").maybeSingle();
+    if (!order) return { error: "not_found" as const };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("refund_requests").insert({ user_id: context.userId, order_id: order.id, reason: data.reason, bank_name: data.bank, account_number: data.account, account_holder: data.holder.toUpperCase(), amount_vnd: order.amount_vnd });
+    return { error: error ? ("duplicate" as const) : null };
+  });
+
+export const adminRefunds = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    if (!(await isAdmin(context))) throw new Error("Forbidden");
+    const { data } = await context.supabase.from("refund_requests").select("id,reason,bank_name,account_number,account_holder,amount_vnd,status,created_at,orders(transfer_code,kind)").order("created_at", { ascending: false }).limit(200);
+    return (data ?? []).map((r: any) => ({ id: r.id as string, reason: r.reason as string, bank: r.bank_name as string, account: r.account_number as string, holder: r.account_holder as string, amount: r.amount_vnd as number, status: r.status as string, created: r.created_at as string, code: (r.orders?.transfer_code ?? "") as string, kind: (r.orders?.kind ?? "") as string }));
+  });
+
+export const decideRefund = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ id: z.string().uuid(), status: z.enum(["refunded", "declined"]) }))
+  .handler(async ({ data, context }) => {
+    if (!(await isAdmin(context))) throw new Error("Forbidden");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("refund_requests").update({ status: data.status, decided_at: new Date().toISOString() }).eq("id", data.id).eq("status", "pending");
+    return { ok: !error };
+  });
