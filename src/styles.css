@@ -3477,7 +3477,7 @@ h3 {
 .incense-side { display: grid; gap: 14px; min-width: 0; }
 .incense-side h3, .incense-side p { margin: 0; }
 .censer { position: relative; width: 100%; background: none; }
-.censer img { display: block; width: 100%; height: auto; filter: brightness(.4) saturate(.6); transition: filter 1.2s ease; -webkit-mask-image: radial-gradient(ellipse 70% 75% at 50% 55%, #000 60%, transparent 100%); mask-image: radial-gradient(ellipse 70% 75% at 50% 55%, #000 60%, transparent 100%); }
+.censer img { display: block; width: 100%; height: auto; filter: brightness(.55) saturate(.7); transition: filter 1.2s ease; }
 .censer[data-lit="true"] img { filter: none; }
 .censer .ember { position: absolute; top: 29.6%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--destructive); box-shadow: 0 0 10px 3px color-mix(in oklch, var(--destructive) 70%, transparent); animation: ember 1.6s ease-in-out infinite; }
 .censer .smoke { position: absolute; left: 50%; bottom: 6px; width: 2px; height: 40px; margin-left: -1px; border-radius: 2px; background: linear-gradient(to top, color-mix(in oklch, var(--foreground) 45%, transparent), transparent); animation: smoke 3s ease-out infinite; }
@@ -3611,3 +3611,17 @@ h3 {
 .rx-num { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 .rx-ing { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
 .rx-cta { justify-self: start; }
+
+/* Altar sanctuary */
+.altar-invite { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 20px; align-items: center; margin-top: 28px; padding: 20px; border: var(--rule) solid var(--accent); border-radius: 12px; }
+.altar-invite img { width: 100%; height: auto; }
+.altar-invite h3, .altar-invite p { margin: 0 0 8px; }
+.altar-page { width: 100%; max-width: 960px; margin-inline: auto; padding: 8px clamp(16px, 5vw, 32px) 64px; box-sizing: border-box; }
+.altar-page .incense { grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); gap: 48px; }
+.altar-page .incense-side h3 { font-size: clamp(22px, 3vw, 30px); line-height: 1.25; }
+.altar-back { display: inline-block; margin-bottom: 16px; color: var(--accent); text-decoration: none; font-size: 14px; }
+@media (max-width: 760px) {
+  .altar-page .incense { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 20px; }
+  .altar-page .incense .censer { max-width: 280px; }
+}
+@media (max-width: 480px) { .altar-invite { grid-template-columns: 72px minmax(0, 1fr); padding: 16px; } }
