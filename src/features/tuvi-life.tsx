@@ -265,7 +265,7 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
         ) : tab === "match" ? (
           <MatchForm chart={chart} year={year} />
         ) : section ? (
-          <><Sections sections={[section]} /><AltarInvite /><ShareReading prepare={prepareShare} /></>
+          <><Sections sections={[section]} /><AltarInvite />{done["self"] && <><Prescription chart={chart} />{isPremium ? <ReadingGuarantee /> : <MasterCta />}</>}<ShareReading prepare={prepareShare} /></>
         ) : errors[tab] ? (
           <div className="stack"><p role="alert">{errors[tab]}</p><Button type="button" variant="outline" onClick={() => void load(tab)}>{lang === "vi" ? "Thử lại" : "Try again"}</Button></div>
         ) : (
@@ -273,8 +273,6 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
         )}
       </div>
 
-      {done["self"] && <Prescription chart={chart} />}
-      {done["self"] && (isPremium ? <ReadingGuarantee /> : <MasterCta />)}
       <PaymentDialog checkout={checkout} onClose={() => setCheckout(null)} onPaid={onPaid} />
       {done["self"] && after}
     </section>
