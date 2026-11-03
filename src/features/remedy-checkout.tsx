@@ -39,7 +39,7 @@ export function RemedyCheckout({ capsule }: { capsule: CapsuleId }) {
 
   return (
     <>
-      <button type="button" className="cta-box rx-cta" onClick={() => setOpen(true)}>{vi ? "Thỉnh Đơn Bồi Mệnh" : "Reserve my remedy"}</button>
+      <button type="button" className="cta-box rx-cta" onClick={() => setOpen(true)}>{vi ? "Đặt hàng →" : "Order →"}</button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
@@ -62,7 +62,7 @@ export function RemedyCheckout({ capsule }: { capsule: CapsuleId }) {
               <div><dt><strong>{vi ? "Tổng thanh toán" : "Total"}</strong></dt><dd><strong>{ship == null ? "—" : vnd(REMEDY_KIT_PRICE_VND + ship)}</strong></dd></div>
             </dl>
             {err && <p role="alert" className="small">{err}</p>}
-            <Button type="submit" className="cta-box" disabled={busy}>{busy ? "…" : vi ? "Tạo mã VietQR" : "Get VietQR"}</Button>
+            <Button type="submit" className="cta-box" disabled={busy}>{busy ? "…" : vi ? "Đặt hàng" : "Order"}</Button>
           </form>
         </DialogContent>
       </Dialog>
