@@ -1,3 +1,4 @@
+import { MyRemedyOrders } from "@/features/remedy-orders";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -137,6 +138,8 @@ export function MemberPage() {
           </>
         )}
       </section>
+
+      <MyRemedyOrders />
 
       {me && (
         <section className="member-card" aria-labelledby="m-plan">
