@@ -177,7 +177,7 @@ export function AltarInvite() {
         <p className="label">{vi ? "Xem mệnh không xem không" : "Destiny is never read empty-handed"}</p>
         <h3>{vi ? "Thắp Nén Tâm Hương · Đặt Lễ Định Tâm" : "Light a Heartfelt Incense"}</h3>
         <p className="muted small">{vi ? "Cổ nhân dạy: xem mệnh phải có lễ tạ ơn trời đất để giữ tròn phúc phần. Thắp một nén tâm hương, gửi lời nguyện của riêng bạn và giữ hương sáng suốt 3 giờ." : "The ancients taught that reading destiny calls for an offering of gratitude to keep your merit whole. Light a heartfelt incense, write your own wish, and keep it glowing for 3 hours."}</p>
-        <Button asChild className="incense-btn"><Link to="/altar">{vi ? "Vào Gian Thờ Tâm Hương →" : "Enter the Altar Sanctuary →"}</Link></Button>
+        <Button asChild className="incense-btn"><Link to="/altar">{vi ? "Khởi Lễ Cầu An →" : "Start Blessing →"}</Link></Button>
       </div>
     </section>
   );
