@@ -3606,3 +3606,8 @@ h3 {
 .rx-notes { display: grid; gap: 8px; margin: 0; }
 .rx-notes dt { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
 .rx-notes dd { margin: 0; }
+.rx-step { display: grid; gap: 6px; padding-top: 14px; border-top: 1px solid var(--border); }
+.rx-step p { margin: 0; }
+.rx-num { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.rx-ing { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.rx-cta { justify-self: start; }
