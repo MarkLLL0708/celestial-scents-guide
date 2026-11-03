@@ -10,6 +10,48 @@ import { COUNTRIES, findCity } from "@/lib/tuvi/places";
 import type { TuviChart, TuviInput, TuviPalace } from "@/lib/tuvi/types";
 import { TOPICS, tuviElements, type TopicKey } from "@/lib/tuvi/reading";
 import { branchLabel, brightLabel, bureauLabel, lunarLabel, mutagenLabel, noMajorLabel, palaceLabel, pillarsLabel, starLabel, stemLabel } from "@/lib/tuvi/labels";
+import { Wheel } from "@/components/scent/controls";
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const monthDays = (m: number, y: number) => new Date(y, m, 0).getDate();
+
+/** Scroll-wheel birth date (day · month · year), stored as YYYY-MM-DD. */
+function DateWheels({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const { t, lang } = useLanguage();
+  const [yy, mm, dd] = value ? value.split("-").map(Number) : [1995, 1, 1];
+  const year = yy || 1995, month = mm || 1, day = Math.min(dd || 1, monthDays(month, year));
+  const emit = (y: number, m: number, d: number) => onChange(`${y}-${pad(m)}-${pad(Math.min(d, monthDays(m, y)))}`);
+  useEffect(() => { if (!value) emit(year, month, day); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [value]);
+  const monthName = (m: number) => new Intl.DateTimeFormat(lang === "vi" ? "vi-VN" : "en-GB", { month: "short" }).format(new Date(2000, m - 1, 1)).toUpperCase();
+  return (
+    <fieldset className="stack">
+      <legend className="label muted">{label}</legend>
+      <div className="wheels">
+        <Wheel label={t.day} values={span(1, monthDays(month, year))} value={day} onChange={(d) => emit(year, month, d)} />
+        <Wheel label={t.month} values={span(1, 12)} value={month} onChange={(m) => emit(year, m, day)} format={monthName} />
+        <Wheel label={t.year} values={span(1900, new Date().getFullYear())} value={year} onChange={(y) => emit(y, month, day)} format={String} />
+      </div>
+    </fieldset>
+  );
+}
+
+/** Scroll-wheel birth time (hour · minute), stored as HH:mm. */
+function TimeWheels({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const { t } = useLanguage();
+  const [hh, mi] = value ? value.split(":").map(Number) : [12, 0];
+  const hour = Number.isFinite(hh) ? hh : 12, minute = Number.isFinite(mi) ? mi : 0;
+  useEffect(() => { if (!value) onChange(`${pad(hour)}:${pad(minute)}`); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [value]);
+  return (
+    <fieldset className="stack">
+      <legend className="label muted">{label}</legend>
+      <div className="wheels wheels-time">
+        <Wheel label={t.hour} values={span(0, 23)} value={hour} onChange={(h) => onChange(`${pad(h)}:${pad(minute)}`)} />
+        <Wheel label={t.minute} values={span(0, 59)} value={minute} onChange={(m) => onChange(`${pad(hour)}:${pad(m)}`)} />
+      </div>
+    </fieldset>
+  );
+}
 import { variedRitual } from "@/lib/reading/balance";
 import { lipLine, lipName, pickLip } from "@/lib/lips";
 import { Bottle } from "@/components/scent/artwork";
@@ -92,8 +134,8 @@ export function TuviForm() {
             <label key={g}><input type="radio" name="gender" checked={f.gender === g} onChange={() => set("gender", g)} />{g === "male" ? t.tuviMale : t.tuviFemale}</label>
           ))}
         </fieldset>
-        <label>{t.tuviDate}<input className="tuvi-input" type="date" min="1900-01-01" max="2100-12-31" value={f.date} onChange={(e) => set("date", e.target.value)} /></label>
-        {!unknown && <label>{t.tuviTime}<input className="tuvi-input" type="time" value={f.time} onChange={(e) => set("time", e.target.value)} /></label>}
+        <DateWheels label={t.tuviDate} value={f.date} onChange={(v) => set("date", v)} />
+        {!unknown && <TimeWheels label={t.tuviTime} value={f.time} onChange={(v) => set("time", v)} />}
         <label className="tuvi-unknown"><input type="checkbox" checked={unknown} onChange={(e) => { setUnknown(e.target.checked); if (e.target.checked && !APPROX_TIMES.includes(f.time)) set("time", "12:00"); }} />{t.tuviUnknown}</label>
         {unknown && (
           <label>{t.tuviApprox}
