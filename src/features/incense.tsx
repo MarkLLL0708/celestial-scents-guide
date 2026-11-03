@@ -7,7 +7,7 @@ import { useLanguage } from "@/i18n/provider";
 import { vnd } from "@/i18n/membership";
 import { INCENSE_BURN_MS, INCENSE_TIERS, incenseFlames, type IncenseTierId } from "@/lib/membership";
 import { startIncenseOffering } from "@/data/membership.functions";
-import censerAsset from "@/assets/incense-censer.jpg.asset.json";
+import censerAsset from "@/assets/incense-censer.png.asset.json";
 import { PaymentDialog, type Checkout } from "@/features/payment";
 
 const T = {
