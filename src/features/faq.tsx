@@ -69,12 +69,12 @@ export function ReadingFaq({ limit, asPage }: { limit?: number; asPage?: boolean
       </div>
       {limit && (
         <p className="mt-4">
-          <Link to="/qa" className="label">{vi ? `Xem tất cả ${f.items.length} câu hỏi →` : `See all ${f.items.length} questions →`}</Link>
+          <Link to="/qa" className="cta-box">{vi ? `Xem tất cả ${f.items.length} câu hỏi →` : `See all ${f.items.length} questions →`}</Link>
         </p>
       )}
       {asPage && (
         <p className="mt-6">
-          <Link to="/tu-vi" className="label">{vi ? "Lập lá số của bạn →" : "Calculate your own chart →"}</Link>
+          <Link to="/tu-vi" className="cta-box">{vi ? "Lập lá số của bạn →" : "Calculate your own chart →"}</Link>
         </p>
       )}
     </section>

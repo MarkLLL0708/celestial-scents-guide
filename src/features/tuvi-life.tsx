@@ -260,7 +260,7 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
             <p>{m.premiumPitch}</p>
             <p className="small muted">{m.priceLine(vnd(PREMIUM_PRICE_VND))}</p>
             <p className="small muted">{m.guaranteeLine}</p>
-            {user ? <Button type="button" onClick={unlock}>{m.unlock}</Button> : <Button asChild><Link to="/login" onClick={() => { try { sessionStorage.setItem("star-notes:after-login", window.location.pathname); } catch { /* ignore */ } }}>{m.signInFirst}</Link></Button>}
+            {user ? <Button type="button" className="cta-box" onClick={unlock}>{m.unlock}</Button> : <Button asChild className="cta-box"><Link to="/login" onClick={() => { try { sessionStorage.setItem("star-notes:after-login", window.location.pathname); } catch { /* ignore */ } }}>{m.signInFirst}</Link></Button>}
           </div>
         ) : tab === "match" ? (
           <MatchForm chart={chart} year={year} />
