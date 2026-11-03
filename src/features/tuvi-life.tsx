@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { MasterCta } from "@/features/master-cta";
 import { ShareReading } from "@/features/share";
 import { buildShareChapters } from "@/lib/shareSummary";
-import { IncenseOffering } from "@/features/incense";
+import { AltarInvite } from "@/features/incense";
 import { ReadingGuarantee } from "@/features/reading-guarantee";
 import { Prescription } from "@/features/prescription";
 import { Link } from "@tanstack/react-router";
@@ -265,7 +265,7 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
         ) : tab === "match" ? (
           <MatchForm chart={chart} year={year} />
         ) : section ? (
-          <><Sections sections={[section]} /><IncenseOffering /><ShareReading prepare={prepareShare} /></>
+          <><Sections sections={[section]} /><AltarInvite /><ShareReading prepare={prepareShare} /></>
         ) : errors[tab] ? (
           <div className="stack"><p role="alert">{errors[tab]}</p><Button type="button" variant="outline" onClick={() => void load(tab)}>{lang === "vi" ? "Thử lại" : "Try again"}</Button></div>
         ) : (

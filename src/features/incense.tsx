@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/data/auth";
@@ -127,6 +128,22 @@ export function IncenseOffering() {
         {err && <p role="alert">{err}</p>}
       </div>
       <PaymentDialog checkout={checkout} onClose={() => setCheckout(null)} onPaid={onPaid} />
+    </section>
+  );
+}
+
+export function AltarInvite() {
+  const { lang } = useLanguage();
+  const vi = lang === "vi";
+  return (
+    <section className="altar-invite" aria-label={vi ? "Gian thờ tâm hương" : "Altar sanctuary"}>
+      <img src={censerAsset.url} alt="" width={807} height={1300} />
+      <div>
+        <p className="label">{vi ? "Xem mệnh không xem không" : "Destiny is never read empty-handed"}</p>
+        <h3>{vi ? "Thắp Nén Tâm Hương · Đặt Lễ Định Tâm" : "Light a Heartfelt Incense"}</h3>
+        <p className="muted small">{vi ? "Vào gian thờ, viết lời nguyện và thắp hương giữ sáng trong 3 giờ." : "Enter the altar, write your wish and keep it glowing for 3 hours."}</p>
+        <Button asChild className="incense-btn"><Link to="/altar">{vi ? "Vào Gian Thờ Tâm Hương →" : "Enter the Altar Sanctuary →"}</Link></Button>
+      </div>
     </section>
   );
 }

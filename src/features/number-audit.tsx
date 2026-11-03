@@ -9,7 +9,7 @@ import { factsOf, Sections } from "@/features/tuvi-life";
 import { TUVI_KEY } from "@/features/tuvi";
 import { safeSet } from "@/data/api";
 import type { NumberKind } from "@/lib/numbers/bacuc";
-import { IncenseOffering } from "@/features/incense";
+import { AltarInvite } from "@/features/incense";
 
 /** Home-page 4-digit number check. Birth details stay in the browser; only calculated chart facts are sent. */
 export function NumberAudit() {
@@ -81,7 +81,7 @@ export function NumberAudit() {
             <p>{vi ? "Lá số Tử Vi của bạn đã lập xong. Xem rõ công danh, tiền bạc, tình duyên theo đúng giờ sinh của bạn." : "Your Tử Vi chart is already calculated. See your full career, money and love reading from your exact birth time."}</p>
             <Button asChild className="master-cta-btn"><Link to="/tu-vi/la-so">{vi ? "Xem trọn lá số →" : "View my full chart reading →"}</Link></Button>
           </div>
-          <IncenseOffering />
+          <AltarInvite />
         </div>
       )}
     </div>
