@@ -35,6 +35,16 @@ export function PaymentDialog({ checkout, onClose, onPaid }: { checkout: Checkou
     }, 3000);
     return () => clearInterval(id);
   }, [checkout, status, onPaid]);
+  const [checking, setChecking] = useState(false);
+  const [claimed, setClaimed] = useState(false);
+  useEffect(() => { setClaimed(false); setChecking(false); }, [checkout]);
+  const checkNow = async () => {
+    if (!checkout) return;
+    setChecking(true); setClaimed(true);
+    const r = await status({ data: { id: checkout.orderId } }).catch(() => null);
+    setChecking(false);
+    if (r?.status === "paid") { setPaid(true); onPaid(); }
+  };
   const onImgError = () => {
     if (checkout?.backupQrUrl && src !== checkout.backupQrUrl) setSrc(checkout.backupQrUrl);
     else setSrc(null);
@@ -58,7 +68,16 @@ export function PaymentDialog({ checkout, onClose, onPaid }: { checkout: Checkou
               <div><dt>{m.payNote}</dt><dd><strong>{checkout.code}</strong> <CopyButton value={checkout.code} lang={lang} /></dd></div>
               <div><dt>{m.payBank}</dt><dd>{checkout.bank} · {checkout.account} {checkout.account && <CopyButton value={checkout.account} lang={lang} />}</dd></div>
             </dl>
-            <p role="status" className="muted">{paid ? m.payDone : m.payWaiting}</p>
+            {!paid && (
+              <button type="button" className="cta-box" disabled={checking} onClick={checkNow}>
+                {checking ? (lang === "vi" ? "Đang kiểm tra…" : "Verifying…") : (lang === "vi" ? "Đã chuyển khoản" : "I've paid")}
+              </button>
+            )}
+            <p role="status" className="muted">
+              {paid ? m.payDone : claimed
+                ? (lang === "vi" ? "Đang xác nhận với ngân hàng (thường 5–15 giây). Trang sẽ tự mở khi tiền vào — bạn không cần quét lại." : "Verifying with the bank (typically 5–15s). This page updates automatically once credited.")
+                : m.payWaiting}
+            </p>
           </div>
         )}
       </DialogContent>
