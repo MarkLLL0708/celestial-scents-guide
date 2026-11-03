@@ -1,12 +1,9 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { IncenseOffering } from "@/features/incense";
-import { useLanguage } from "@/i18n/provider";
 
 function AltarPage() {
-  const { lang } = useLanguage();
   return (
     <div className="altar-page">
-      <Link to="/tu-vi/la-so" className="altar-back">{lang === "vi" ? "← Quay lại lá số" : "← Back to my chart"}</Link>
       <IncenseOffering />
     </div>
   );
