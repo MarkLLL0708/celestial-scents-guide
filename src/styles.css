@@ -3686,3 +3686,9 @@ button.cta-box {
 @media (max-width: 760px) { .altar-page .incense .censer { max-width: 150px; } .altar-page .incense-tiers { width: 100%; } }
 .incense-start { margin-top: 16px; width: 100%; max-width: 360px; justify-self: center; }
 .incense-tiers .tier[aria-checked="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Birth date/time tap boxes + confirm popup */
+.picker-box { width: 100%; text-align: left; cursor: pointer; }
+.picker-dialog { display: flex; flex-direction: column; gap: 20px; background: var(--surface, var(--background)); border: var(--rule, 1px) solid var(--border); z-index: 80; }
+.picker-dialog .wheel-highlight { background: var(--background); }
+.picker-confirm { width: 100%; }

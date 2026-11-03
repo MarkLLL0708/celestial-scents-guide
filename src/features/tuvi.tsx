@@ -11,45 +11,67 @@ import type { TuviChart, TuviInput, TuviPalace } from "@/lib/tuvi/types";
 import { TOPICS, tuviElements, type TopicKey } from "@/lib/tuvi/reading";
 import { branchLabel, brightLabel, bureauLabel, lunarLabel, mutagenLabel, noMajorLabel, palaceLabel, pillarsLabel, starLabel, stemLabel } from "@/lib/tuvi/labels";
 import { Wheel } from "@/components/scent/controls";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const monthDays = (m: number, y: number) => new Date(y, m, 0).getDate();
 
-/** Scroll-wheel birth date (day · month · year), stored as YYYY-MM-DD. */
-function DateWheels({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  const { t, lang } = useLanguage();
-  const [yy, mm, dd] = value ? value.split("-").map(Number) : [1995, 1, 1];
-  const year = yy || 1995, month = mm || 1, day = Math.min(dd || 1, monthDays(month, year));
-  const emit = (y: number, m: number, d: number) => onChange(`${y}-${pad(m)}-${pad(Math.min(d, monthDays(m, y)))}`);
-  useEffect(() => { if (!value) emit(year, month, day); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [value]);
-  const monthName = (m: number) => new Intl.DateTimeFormat(lang === "vi" ? "vi-VN" : "en-GB", { month: "short" }).format(new Date(2000, m - 1, 1)).toUpperCase();
+/** Tap box that opens a wheel popup; the value only changes when Confirm is pressed. */
+function PickerBox({ label, display, confirm, open, setOpen, onConfirm, children }: { label: string; display: string; confirm: string; open: boolean; setOpen: (o: boolean) => void; onConfirm: () => void; children: ReactNode }) {
   return (
-    <fieldset className="stack">
-      <legend className="label muted">{label}</legend>
-      <div className="wheels">
-        <Wheel label={t.day} values={span(1, monthDays(month, year))} value={day} onChange={(d) => emit(year, month, d)} />
-        <Wheel label={t.month} values={span(1, 12)} value={month} onChange={(m) => emit(year, m, day)} format={monthName} />
-        <Wheel label={t.year} values={span(1900, new Date().getFullYear())} value={year} onChange={(y) => emit(y, month, day)} format={String} />
-      </div>
-    </fieldset>
+    <div className="stack">
+      <span className="label muted">{label}</span>
+      <button type="button" className="tuvi-input picker-box" onClick={() => setOpen(true)} aria-haspopup="dialog">{display}</button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="picker-dialog">
+          <DialogTitle className="label muted">{label}</DialogTitle>
+          {children}
+          <Button type="button" className="picker-confirm" onClick={() => { onConfirm(); setOpen(false); }}>{confirm}</Button>
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }
 
-/** Scroll-wheel birth time (hour · minute), stored as HH:mm. */
+/** Birth date (day · month · year), stored as YYYY-MM-DD. */
+function DateWheels({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const { t, lang } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const parse = (): [number, number, number] => { const [y, m, d] = value ? value.split("-").map(Number) : []; return [y || 1995, m || 1, d || 1]; };
+  const [draft, setDraft] = useState(parse);
+  useEffect(() => { if (open) setDraft(parse()); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [open]);
+  const [year, month] = draft; const day = Math.min(draft[2], monthDays(month, year));
+  const monthName = (m: number) => new Intl.DateTimeFormat(lang === "vi" ? "vi-VN" : "en-GB", { month: "short" }).format(new Date(2000, m - 1, 1)).toUpperCase();
+  const [vy, vm, vd] = parse();
+  return (
+    <PickerBox label={label} display={value ? `${pad(vd)} ${monthName(vm)} ${vy}` : t.tuviTapToPick} confirm={t.tuviConfirmDate} open={open} setOpen={setOpen}
+      onConfirm={() => onChange(`${year}-${pad(month)}-${pad(day)}`)}>
+      <div className="wheels">
+        <Wheel label={t.day} values={span(1, monthDays(month, year))} value={day} onChange={(d) => setDraft([year, month, d])} />
+        <Wheel label={t.month} values={span(1, 12)} value={month} onChange={(m) => setDraft([year, m, day])} format={monthName} />
+        <Wheel label={t.year} values={span(1900, new Date().getFullYear())} value={year} onChange={(y) => setDraft([y, month, day])} format={String} />
+      </div>
+    </PickerBox>
+  );
+}
+
+/** Birth time (hour · minute), stored as HH:mm. */
 function TimeWheels({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   const { t } = useLanguage();
-  const [hh, mi] = value ? value.split(":").map(Number) : [12, 0];
-  const hour = Number.isFinite(hh) ? hh : 12, minute = Number.isFinite(mi) ? mi : 0;
-  useEffect(() => { if (!value) onChange(`${pad(hour)}:${pad(minute)}`); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [value]);
+  const [open, setOpen] = useState(false);
+  const parse = (): [number, number] => { const [h, m] = value ? value.split(":").map(Number) : []; return [Number.isFinite(h) ? h : 12, Number.isFinite(m) ? m : 0]; };
+  const [draft, setDraft] = useState(parse);
+  useEffect(() => { if (open) setDraft(parse()); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [open]);
+  const [hour, minute] = draft;
   return (
-    <fieldset className="stack">
-      <legend className="label muted">{label}</legend>
+    <PickerBox label={label} display={value ? value : t.tuviTapToPick} confirm={t.tuviConfirmTime} open={open} setOpen={setOpen}
+      onConfirm={() => onChange(`${pad(hour)}:${pad(minute)}`)}>
       <div className="wheels wheels-time">
-        <Wheel label={t.hour} values={span(0, 23)} value={hour} onChange={(h) => onChange(`${pad(h)}:${pad(minute)}`)} />
-        <Wheel label={t.minute} values={span(0, 59)} value={minute} onChange={(m) => onChange(`${pad(hour)}:${pad(m)}`)} />
+        <Wheel label={t.hour} values={span(0, 23)} value={hour} onChange={(h) => setDraft([h, minute])} />
+        <Wheel label={t.minute} values={span(0, 59)} value={minute} onChange={(m) => setDraft([hour, m])} />
       </div>
-    </fieldset>
+    </PickerBox>
   );
 }
 import { variedRitual } from "@/lib/reading/balance";
