@@ -3625,3 +3625,11 @@ h3 {
   .altar-page .incense .censer { max-width: 280px; }
 }
 @media (max-width: 480px) { .altar-invite { grid-template-columns: 72px minmax(0, 1fr); padding: 16px; } }
+
+/* Tap-to-light targets on the altar */
+.censer .tap-target { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklch, var(--accent) 70%, transparent) 0 4px, color-mix(in oklch, var(--accent) 22%, transparent) 5px, transparent 65%); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; animation: tap-pulse 1.8s ease-in-out infinite; }
+.censer .tap-target:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.censer .tap-target:hover { transform: scale(1.15); }
+.tap-hint { color: var(--accent); animation: tap-pulse 1.8s ease-in-out infinite; }
+@keyframes tap-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .censer .tap-target, .tap-hint { animation: none; } }
