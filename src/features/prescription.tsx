@@ -38,7 +38,7 @@ export function Prescription({ chart }: { chart: TuviChart }) {
         <ul className="rx-ing"><li>{r.ritual.scent[lang]}</li><li>{r.ritual.lip[lang]}</li></ul>
       </div>
 
-      <Link to="/contact" className="btn rx-cta">{vi ? "Thỉnh Đơn Bồi Mệnh" : "Reserve my remedy"}</Link>
+      <Link to="/contact" className="nn-button rx-cta">{vi ? "Thỉnh Đơn Bồi Mệnh" : "Reserve my remedy"}</Link>
       <p className="small muted">{vi ? "Hương và sắc là điểm tựa biểu tượng cho sự chú tâm hằng ngày, không thay đổi vận mệnh hay đảm bảo kết quả." : "Scent and shade are symbolic anchors for daily attention; they do not change fate or guarantee outcomes."}</p>
     </section>
   );
