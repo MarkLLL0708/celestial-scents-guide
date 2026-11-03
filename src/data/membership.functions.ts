@@ -172,3 +172,54 @@ export const startIncenseOffering = createServerFn({ method: "POST" })
     if (error || !order) throw new Error("Could not create the order.");
     return { orderId: order.id, code: order.transfer_code, amount: order.amount_vnd, ...qr(order.amount_vnd, order.transfer_code) };
   });
+
+/** Remedy kit order: price and J&T shipping are computed here from the province, never sent by the screen. */
+export const startRemedyCheckout = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({
+    capsule: z.enum(["FATE", "SOUL", "UNLOCK", "MIND"]),
+    name: z.string().trim().min(2).max(80),
+    phone: z.string().trim().regex(/^[0-9+ .-]{9,15}$/),
+    province: z.string().trim().max(60),
+    address: z.string().trim().min(8).max(300),
+  }))
+  .handler(async ({ data, context }) => {
+    const { isProvince, shippingFor } = await import("@/lib/shipping");
+    const { REMEDY_KIT_PRICE_VND } = await import("@/lib/tuvi/remedy-capsules");
+    if (!isProvince(data.province)) throw new Error("Unknown province.");
+    const shipping = shippingFor(data.province);
+    const amount = REMEDY_KIT_PRICE_VND + shipping;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: order, error } = await supabaseAdmin.from("orders").insert({ user_id: context.userId, kind: `remedy:${data.capsule}`, amount_vnd: amount, transfer_code: transferCode() }).select("id,transfer_code,amount_vnd").single();
+    if (error || !order) throw new Error("Could not create the order.");
+    const { error: e2 } = await supabaseAdmin.from("remedy_shipments").insert({ order_id: order.id, user_id: context.userId, capsule: data.capsule, full_name: data.name, phone: data.phone, province: data.province, address: data.address, kit_vnd: REMEDY_KIT_PRICE_VND, shipping_vnd: shipping });
+    if (e2) throw new Error("Could not save the address.");
+    return { orderId: order.id, code: order.transfer_code, amount: order.amount_vnd, ...qr(order.amount_vnd, order.transfer_code) };
+  });
+
+/** The member's own remedy kit orders with payment and J&T tracking status. */
+export const myRemedyOrders = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data } = await context.supabase.from("remedy_shipments").select("order_id,capsule,province,kit_vnd,shipping_vnd,tracking_code,shipped_at,created_at,orders(status,transfer_code,amount_vnd)").order("created_at", { ascending: false });
+    return (data ?? []).map((r: any) => ({ id: r.order_id as string, capsule: r.capsule as string, province: r.province as string, amount: (r.orders?.amount_vnd ?? r.kit_vnd + r.shipping_vnd) as number, code: (r.orders?.transfer_code ?? "") as string, paid: r.orders?.status === "paid", tracking: r.tracking_code as string | null, created: r.created_at as string }));
+  });
+
+/** Admin: all remedy shipments with address, for packing and keying in J&T codes. */
+export const adminRemedyOrders = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    if (!(await isAdmin(context))) throw new Error("Forbidden");
+    const { data } = await context.supabase.from("remedy_shipments").select("order_id,capsule,full_name,phone,province,address,shipping_vnd,tracking_code,created_at,orders(status,transfer_code,amount_vnd)").order("created_at", { ascending: false }).limit(200);
+    return (data ?? []).map((r: any) => ({ id: r.order_id as string, capsule: r.capsule as string, name: r.full_name as string, phone: r.phone as string, province: r.province as string, address: r.address as string, amount: (r.orders?.amount_vnd ?? 0) as number, code: (r.orders?.transfer_code ?? "") as string, paid: r.orders?.status === "paid", tracking: r.tracking_code as string | null, created: r.created_at as string }));
+  });
+
+export const setRemedyTracking = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ id: z.string().uuid(), tracking: z.string().trim().regex(/^[A-Za-z0-9]{6,30}$/) }))
+  .handler(async ({ data, context }) => {
+    if (!(await isAdmin(context))) throw new Error("Forbidden");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("remedy_shipments").update({ tracking_code: data.tracking.toUpperCase(), shipped_at: new Date().toISOString() }).eq("order_id", data.id);
+    return { ok: !error };
+  });
