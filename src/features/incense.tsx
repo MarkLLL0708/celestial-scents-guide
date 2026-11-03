@@ -42,16 +42,34 @@ const T = {
 };
 
 const STORE = "star-notes:incense";
-type Offering = { tier: IncenseTierId; wish: string; litAt: number | null };
+type Offering = { tier: IncenseTierId; wish: string; litAt: number | null; lit?: string[] };
 const TIPS = [39.7, 49.6, 58.9];
 const CANDLES = [34.4, 66.5];
 
-function Censer({ sticks, candles }: { sticks: number; candles: boolean }) {
+/** Tap targets that must be lit for a tier: stick tips (s0..s2) and candles (c0, c1). */
+export function lightTargets(sticks: number, candles: boolean): string[] {
+  const s = sticks >= 3 ? ["s0", "s1", "s2"] : sticks >= 1 ? ["s1"] : [];
+  return candles ? [...s, "c0", "c1"] : s;
+}
+
+function Censer({ sticks, candles, lit, onTap, tapLabel }: { sticks: number; candles: boolean; lit?: string[]; onTap?: (id: string) => void; tapLabel?: string }) {
+  const targets = lightTargets(sticks, candles);
+  const isLit = (id: string) => !onTap || (lit ?? []).includes(id);
+  const anyLit = targets.some(isLit);
   return (
-    <div className="censer" data-lit={sticks > 0}>
+    <div className="censer" data-lit={anyLit}>
       <img src={censerAsset.url} alt="" width={807} height={1300} />
-      {TIPS.map((x, i) => ((i === 1 ? sticks >= 1 : sticks >= 3) ? <span key={x} className="ember" style={{ left: `${x}%` }}><i className="smoke" /></span> : null))}
-      {candles && CANDLES.map((x) => <span key={x} className="flame" style={{ left: `${x}%` }} />)}
+      {TIPS.map((x, i) => {
+        const id = `s${i}`;
+        if (!targets.includes(id)) return null;
+        if (isLit(id)) return <span key={id} className="ember" style={{ left: `${x}%` }}><i className="smoke" /></span>;
+        return <button key={id} type="button" className="tap-target" style={{ left: `${x}%`, top: "29.6%" }} aria-label={tapLabel} onClick={() => onTap?.(id)} />;
+      })}
+      {candles && CANDLES.map((x, i) => {
+        const id = `c${i}`;
+        if (isLit(id)) return <span key={id} className="flame" style={{ left: `${x}%` }} />;
+        return <button key={id} type="button" className="tap-target" style={{ left: `${x}%`, top: "52%" }} aria-label={tapLabel} onClick={() => onTap?.(id)} />;
+      })}
     </div>
   );
 }
@@ -88,19 +106,37 @@ export function IncenseOffering() {
   }
 
   const finished = offering?.litAt != null && !burning;
-  const flames = offering?.litAt != null && burning ? incenseFlames(offering.tier) : { sticks: 0, candles: false };
+  const tapping = offering != null && offering.litAt == null && offering.wish !== "";
+  const tierFlames = offering ? incenseFlames(offering.tier) : { sticks: 0, candles: false };
+  const flames = burning || tapping ? tierFlames : { sticks: 0, candles: false };
+  const tap = (id: string) => {
+    if (!offering || !tapping) return;
+    const lit = Array.from(new Set([...(offering.lit ?? []), id]));
+    const done = lightTargets(tierFlames.sticks, tierFlames.candles).every((x) => lit.includes(x));
+    save({ ...offering, lit, litAt: done ? Date.now() : null });
+    setNow(Date.now());
+  };
+  const tapText = vi
+    ? (tierFlames.candles ? "Chạm vào từng nén hương và ngọn nến để thắp" : "Chạm vào đầu nén hương để thắp")
+    : (tierFlames.candles ? "Tap each joss stick and candle to light it" : "Tap the tip of the joss stick to light it");
 
   return (
     <section className="incense" aria-labelledby="incense-h">
-      <Censer sticks={flames.sticks} candles={flames.candles} />
+      <Censer sticks={flames.sticks} candles={flames.candles} lit={tapping ? offering?.lit ?? [] : undefined} onTap={tapping ? tap : undefined} tapLabel={tapText} />
       <div className="incense-side">
         <h3 id="incense-h">{t.title}</h3>
-        {offering && offering.litAt == null ? (
-          <form className="incense-wish" onSubmit={(e) => { e.preventDefault(); if (draft.trim()) save({ ...offering, wish: draft.trim(), litAt: Date.now() }); setNow(Date.now()); }}>
+        {tapping && offering ? (
+          <div className="incense-card" role="status">
+            <p className="incense-status tap-hint">✦ {tapText}</p>
+            <blockquote>“{offering.wish}”</blockquote>
+            <p className="muted small">{t.tiers[offering.tier]} · {t.what[offering.tier]}</p>
+          </div>
+        ) : offering && offering.litAt == null ? (
+          <form className="incense-wish" onSubmit={(e) => { e.preventDefault(); if (draft.trim()) save({ ...offering, wish: draft.trim(), litAt: null, lit: [] }); }}>
             <p className="incense-status">{t.paid}</p>
             <label className="sr-only" htmlFor="incense-wish">{t.wish}</label>
             <textarea id="incense-wish" className="input" rows={3} maxLength={200} required placeholder={t.wishPh} value={draft} onChange={(e) => setDraft(e.target.value)} />
-            <Button type="submit" className="incense-btn">{t.light} · {t.what[offering.tier]}</Button>
+            <Button type="submit" className="incense-btn">{vi ? "Dâng lời nguyện" : "Offer my wish"}</Button>
           </form>
         ) : burning && offering ? (
           <div className="incense-card" role="status">
