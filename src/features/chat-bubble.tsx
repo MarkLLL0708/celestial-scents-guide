@@ -11,11 +11,19 @@ export function ChatBubble() {
   const vi = lang === "vi";
   const ask = useServerFn(chatAsk);
   const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => { list.current?.scrollTo?.({ top: list.current.scrollHeight }); }, [msgs, busy]);
+  useEffect(() => {
+    try { setHidden(localStorage.getItem("sn:chat-fab") === "off"); } catch { /* ignore */ }
+    const on = () => setOpen(true);
+    window.addEventListener("sn:open-chat", on);
+    return () => window.removeEventListener("sn:open-chat", on);
+  }, []);
+  const dismiss = () => { try { localStorage.setItem("sn:chat-fab", "off"); } catch { /* ignore */ } setHidden(true); };
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -50,9 +58,14 @@ export function ChatBubble() {
           </form>
         </section>
       )}
-      <button type="button" className="chat-fab" aria-label={open ? (vi ? "Đóng trò chuyện" : "Close chat") : (vi ? "Mở trò chuyện" : "Open chat")} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        {open ? <X size={22} /> : <MessageCircle size={22} />}
-      </button>
+      {!hidden && !open && (
+        <div className="chat-fab-wrap">
+          <button type="button" className="chat-fab" aria-label={vi ? "Mở trò chuyện" : "Open chat"} aria-expanded={false} onClick={() => setOpen(true)}>
+            <MessageCircle size={22} />
+          </button>
+          <button type="button" className="chat-fab-dismiss" aria-label={vi ? "Ẩn nút trò chuyện" : "Hide chat button"} onClick={dismiss}><X size={12} /></button>
+        </div>
+      )}
     </div>
   );
 }
