@@ -146,7 +146,7 @@ export function IncenseOffering() {
           </div>
         ) : (
           <>
-            {finished && offering ? <div className="incense-card" role="status"><p className="incense-status">{t.done}</p><blockquote>“{offering.wish}”</blockquote></div> : <><p className="muted small">{t.help}</p><p className="muted small">{t.help2}</p></>}
+            {finished && offering ? <div className="incense-card" role="status"><p className="incense-status">{t.done}</p><blockquote>“{offering.wish}”</blockquote></div> : <><p className="muted small">{t.help2}</p><p className="muted small">{lang === "vi" ? "Chọn lễ, viết lời nguyện của riêng bạn, rồi chạm vào từng nén hương để thắp." : "Choose your offering, write your own wish, then tap each stick to light it."}</p></>}
             {user ? (
               <div className="incense-tiers" role="group" aria-label={finished ? t.again : t.title}>
                 {INCENSE_TIERS.map((tier) => (
@@ -176,7 +176,7 @@ export function AltarInvite() {
       <div>
         <p className="label">{vi ? "Xem mệnh không xem không" : "Destiny is never read empty-handed"}</p>
         <h3>{vi ? "Thắp Nén Tâm Hương · Đặt Lễ Định Tâm" : "Light a Heartfelt Incense"}</h3>
-        <p className="muted small">{vi ? "Vào gian thờ, viết lời nguyện và thắp hương giữ sáng trong 3 giờ." : "Enter the altar, write your wish and keep it glowing for 3 hours."}</p>
+        <p className="muted small">{vi ? "Cổ nhân dạy: xem mệnh phải có lễ tạ ơn trời đất để giữ tròn phúc phần. Thắp một nén tâm hương, gửi lời nguyện của riêng bạn và giữ hương sáng suốt 3 giờ." : "The ancients taught that reading destiny calls for an offering of gratitude to keep your merit whole. Light a heartfelt incense, write your own wish, and keep it glowing for 3 hours."}</p>
         <Button asChild className="incense-btn"><Link to="/altar">{vi ? "Vào Gian Thờ Tâm Hương →" : "Enter the Altar Sanctuary →"}</Link></Button>
       </div>
     </section>
