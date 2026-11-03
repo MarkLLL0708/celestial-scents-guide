@@ -431,6 +431,62 @@ export type Database = {
         }
         Relationships: []
       }
+      remedy_shipments: {
+        Row: {
+          address: string
+          capsule: string
+          carrier: string
+          created_at: string
+          full_name: string
+          kit_vnd: number
+          order_id: string
+          phone: string
+          province: string
+          shipped_at: string | null
+          shipping_vnd: number
+          tracking_code: string | null
+          user_id: string
+        }
+        Insert: {
+          address: string
+          capsule: string
+          carrier?: string
+          created_at?: string
+          full_name: string
+          kit_vnd: number
+          order_id: string
+          phone: string
+          province: string
+          shipped_at?: string | null
+          shipping_vnd: number
+          tracking_code?: string | null
+          user_id: string
+        }
+        Update: {
+          address?: string
+          capsule?: string
+          carrier?: string
+          created_at?: string
+          full_name?: string
+          kit_vnd?: number
+          order_id?: string
+          phone?: string
+          province?: string
+          shipped_at?: string | null
+          shipping_vnd?: number
+          tracking_code?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "remedy_shipments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       saved_capsules: {
         Row: {
           chart_id: string
