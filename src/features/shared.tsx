@@ -38,7 +38,9 @@ export function ProductSkeletons() {
     </div>
   );
 }
-export const metadata = (title: string, description: string) => ({
+export const SITE_URL = "https://tuvi12.com";
+/** Page head; pass the public path to add canonical + og:url pointing at the page itself. */
+export const metadata = (title: string, description: string, path?: string) => ({
   meta: [
     { title: `${title} — Star Notes` },
     { name: "description", content: description },
@@ -46,5 +48,7 @@ export const metadata = (title: string, description: string) => ({
     { property: "og:description", content: description },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
+    ...(path ? [{ property: "og:url", content: `${SITE_URL}${path}` }] : []),
   ],
+  links: path ? [{ rel: "canonical", href: `${SITE_URL}${path}` }] : [],
 });

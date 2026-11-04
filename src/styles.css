@@ -3692,3 +3692,16 @@ button.cta-box {
 .picker-dialog { display: flex; flex-direction: column; gap: 20px; background: var(--surface, var(--background)); border: var(--rule, 1px) solid var(--border); z-index: 80; }
 .picker-dialog .wheel-highlight { background: var(--background); }
 .picker-confirm { width: 100%; }
+
+/* Owner dashboard */
+.admin-dash { max-width: 1100px; margin-inline: auto; }
+.admin-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+.admin-metric { padding: 18px; gap: 6px; }
+.admin-metric-value { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: var(--rule) solid var(--border); padding-bottom: 10px; }
+.admin-tab { padding: 8px 14px; border-radius: 999px; border: var(--rule) solid var(--border); background: transparent; color: inherit; cursor: pointer; }
+.admin-tab.active { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+.admin-table-wrap { overflow-x: auto; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.admin-table th, .admin-table td { text-align: left; padding: 10px 8px; border-bottom: var(--rule) solid var(--border); vertical-align: middle; }
+.admin-copy { background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; word-break: break-all; text-align: left; }

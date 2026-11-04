@@ -21,6 +21,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as YouRouteImport } from './routes/you'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminLibraryRouteImport } from './routes/admin.library'
 import { Route as AdminPaymentsRouteImport } from './routes/admin.payments'
 import { Route as AdminPerfumesRouteImport } from './routes/admin.perfumes'
@@ -104,6 +105,11 @@ const ShopRoute = ShopRouteImport.update({
 const YouRoute = YouRouteImport.update({
   id: '/you',
   path: '/you',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminLibraryRoute = AdminLibraryRouteImport.update({
@@ -256,6 +262,7 @@ export interface FileRoutesByFullPath {
   '/share/$id': typeof ShareIdRoute
   '/shop/$id': typeof ShopIdRoute
   '/tu-vi/la-so': typeof TuViLaSoRoute
+  '/admin/': typeof AdminIndexRoute
   '/rituals/': typeof RitualsIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/tu-vi/': typeof TuViIndexRoute
@@ -293,6 +300,7 @@ export interface FileRoutesByTo {
   '/share/$id': typeof ShareIdRoute
   '/shop/$id': typeof ShopIdRoute
   '/tu-vi/la-so': typeof TuViLaSoRoute
+  '/admin': typeof AdminIndexRoute
   '/rituals': typeof RitualsIndexRoute
   '/shop': typeof ShopIndexRoute
   '/tu-vi': typeof TuViIndexRoute
@@ -332,6 +340,7 @@ export interface FileRoutesById {
   '/share/$id': typeof ShareIdRoute
   '/shop/$id': typeof ShopIdRoute
   '/tu-vi/la-so': typeof TuViLaSoRoute
+  '/admin/': typeof AdminIndexRoute
   '/rituals/': typeof RitualsIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/tu-vi/': typeof TuViIndexRoute
@@ -372,6 +381,7 @@ export interface FileRouteTypes {
     | '/share/$id'
     | '/shop/$id'
     | '/tu-vi/la-so'
+    | '/admin/'
     | '/rituals/'
     | '/shop/'
     | '/tu-vi/'
@@ -409,6 +419,7 @@ export interface FileRouteTypes {
     | '/share/$id'
     | '/shop/$id'
     | '/tu-vi/la-so'
+    | '/admin'
     | '/rituals'
     | '/shop'
     | '/tu-vi'
@@ -447,6 +458,7 @@ export interface FileRouteTypes {
     | '/share/$id'
     | '/shop/$id'
     | '/tu-vi/la-so'
+    | '/admin/'
     | '/rituals/'
     | '/shop/'
     | '/tu-vi/'
@@ -485,6 +497,7 @@ export interface RootRouteChildren {
   RitualsIdRoute: typeof RitualsIdRoute
   ShareIdRoute: typeof ShareIdRoute
   TuViLaSoRoute: typeof TuViLaSoRoute
+  AdminIndexRoute: typeof AdminIndexRoute
   RitualsIndexRoute: typeof RitualsIndexRoute
   TuViIndexRoute: typeof TuViIndexRoute
   ApiPublicWriteReadingRoute: typeof ApiPublicWriteReadingRoute
@@ -579,6 +592,13 @@ declare module '@tanstack/react-router' {
       path: '/you'
       fullPath: '/you'
       preLoaderRoute: typeof YouRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/library': {
@@ -791,6 +811,7 @@ const rootRouteChildren: RootRouteChildren = {
   RitualsIdRoute: RitualsIdRoute,
   ShareIdRoute: ShareIdRoute,
   TuViLaSoRoute: TuViLaSoRoute,
+  AdminIndexRoute: AdminIndexRoute,
   RitualsIndexRoute: RitualsIndexRoute,
   TuViIndexRoute: TuViIndexRoute,
   ApiPublicWriteReadingRoute: ApiPublicWriteReadingRoute,
