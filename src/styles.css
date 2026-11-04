@@ -3694,7 +3694,11 @@ button.cta-box {
 .picker-confirm { width: 100%; }
 
 /* Owner dashboard */
-.admin-dash { max-width: 1100px; margin-inline: auto; }
+.admin-dash { width: 100%; max-width: 1100px; margin-inline: auto; padding: 24px clamp(16px, 4vw, 32px) 64px; box-sizing: border-box; }
+.admin-gate { width: 100%; max-width: 560px; margin: 0 auto; padding: 32px clamp(16px, 4vw, 32px) 80px; box-sizing: border-box; }
+.admin-gate-card { gap: 16px; padding: clamp(24px, 4vw, 40px); }
+.admin-gate-card p { margin: 0; line-height: 1.6; }
+.admin-gate-card a { justify-self: start; }
 .admin-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
 .admin-metric { padding: 18px; gap: 6px; }
 .admin-metric-value { font-size: 1.6rem; font-variant-numeric: tabular-nums; }

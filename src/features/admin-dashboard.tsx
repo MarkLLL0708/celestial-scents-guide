@@ -24,10 +24,20 @@ export function AdminDashboard() {
   const load = useCallback(() => overview().then((d) => { setData(d); setErr(""); }).catch(() => setErr("forbidden")), [overview]);
   useEffect(() => { if (user) void load(); }, [user, load]);
 
-  if (!ready) return <div className="page"><p className="muted">…</p></div>;
-  if (!user) return <div className="page stack"><h1>Admin</h1><p>Please sign in with the owner account.</p><Link to="/login" className="btn-gold">Sign in</Link></div>;
-  if (err) return <div className="page"><p role="alert">This page is for the owner account only.</p></div>;
-  if (!data) return <div className="page"><p className="muted">Loading…</p></div>;
+  const gate = (title: string, body: string, action?: React.ReactNode) => (
+    <div className="admin-gate">
+      <div className="member-card member-hero admin-gate-card">
+        <p className="label member-kicker">Tuvi12 · Owner</p>
+        <h1 className="member-title">{title}</h1>
+        <p>{body}</p>
+        {action}
+      </div>
+    </div>
+  );
+  if (!ready) return gate("Owner sanctuary", "Checking your account…");
+  if (!user) return gate("Owner sanctuary", "Please sign in with the owner account to see orders, shipping, refunds and sales links.", <Button asChild><Link to="/login">Sign in</Link></Button>);
+  if (err) return gate("Owner only", "This page is for the owner account only. Sign out and sign in with the owner email.");
+  if (!data) return gate("Owner sanctuary", "Loading your dashboard…");
 
   async function addLink(e: FormEvent) {
     e.preventDefault();
