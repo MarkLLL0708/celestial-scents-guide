@@ -537,6 +537,76 @@ export type Database = {
           },
         ]
       }
+      sales_attributions: {
+        Row: {
+          code: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_attributions_code_fkey"
+            columns: ["code"]
+            isOneToOne: false
+            referencedRelation: "sales_links"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      sales_clicks: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_clicks_code_fkey"
+            columns: ["code"]
+            isOneToOne: false
+            referencedRelation: "sales_links"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      sales_links: {
+        Row: {
+          code: string
+          created_at: string
+          name: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          name: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          name?: string
+        }
+        Relationships: []
+      }
       saved_capsules: {
         Row: {
           chart_id: string
