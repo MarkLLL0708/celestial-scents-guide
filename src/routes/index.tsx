@@ -6,7 +6,7 @@ export const Route = createFileRoute("/")({
   head: () =>
     metadata(
        "Your Birth Chart Holds a Story",
-       "Enter the Star Notes celestial archive. Unveil your Zi Wei Dou Shu chart, explore twelve palaces and discover your personal reading.",
+       "Enter the Star Notes celestial archive. Unveil your Zi Wei Dou Shu chart, explore twelve palaces and discover your personal reading.", "/"
     ),
   component: Page,
 });
