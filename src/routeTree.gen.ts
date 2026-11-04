@@ -43,6 +43,7 @@ import { Route as ApiPublicWriteReadingRouteImport } from './routes/api/public/w
 import { Route as ChartResultIdRouteImport } from './routes/chart.result.$id'
 import { Route as ApiPublicSepayWebhookRouteImport } from './routes/api/public/sepay/webhook'
 import { Route as ChartResultIdShelfRouteImport } from './routes/chart.result.$id_.shelf'
+import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as ChartResultIdReadTopicRouteImport } from './routes/chart.result.$id_.read.$topic'
 
 const IndexRoute = IndexRouteImport.update({
@@ -215,6 +216,12 @@ const ChartResultIdShelfRoute = ChartResultIdShelfRouteImport.update({
   path: '/chart/result/$id/shelf',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LovableEmailTransactionalPreviewRoute =
+  LovableEmailTransactionalPreviewRouteImport.update({
+    id: '/lovable/email/transactional/preview',
+    path: '/lovable/email/transactional/preview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ChartResultIdReadTopicRoute = ChartResultIdReadTopicRouteImport.update({
   id: '/chart/result/$id_/read/$topic',
   path: '/chart/result/$id/read/$topic',
@@ -256,6 +263,7 @@ export interface FileRoutesByFullPath {
   '/chart/result/$id': typeof ChartResultIdRoute
   '/api/public/sepay/webhook': typeof ApiPublicSepayWebhookRoute
   '/chart/result/$id/shelf': typeof ChartResultIdShelfRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/chart/result/$id/read/$topic': typeof ChartResultIdReadTopicRoute
 }
 export interface FileRoutesByTo {
@@ -292,6 +300,7 @@ export interface FileRoutesByTo {
   '/chart/result/$id': typeof ChartResultIdRoute
   '/api/public/sepay/webhook': typeof ApiPublicSepayWebhookRoute
   '/chart/result/$id/shelf': typeof ChartResultIdShelfRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/chart/result/$id/read/$topic': typeof ChartResultIdReadTopicRoute
 }
 export interface FileRoutesById {
@@ -330,6 +339,7 @@ export interface FileRoutesById {
   '/chart/result/$id': typeof ChartResultIdRoute
   '/api/public/sepay/webhook': typeof ApiPublicSepayWebhookRoute
   '/chart/result/$id_/shelf': typeof ChartResultIdShelfRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/chart/result/$id_/read/$topic': typeof ChartResultIdReadTopicRoute
 }
 export interface FileRouteTypes {
@@ -369,6 +379,7 @@ export interface FileRouteTypes {
     | '/chart/result/$id'
     | '/api/public/sepay/webhook'
     | '/chart/result/$id/shelf'
+    | '/lovable/email/transactional/preview'
     | '/chart/result/$id/read/$topic'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -405,6 +416,7 @@ export interface FileRouteTypes {
     | '/chart/result/$id'
     | '/api/public/sepay/webhook'
     | '/chart/result/$id/shelf'
+    | '/lovable/email/transactional/preview'
     | '/chart/result/$id/read/$topic'
   id:
     | '__root__'
@@ -442,6 +454,7 @@ export interface FileRouteTypes {
     | '/chart/result/$id'
     | '/api/public/sepay/webhook'
     | '/chart/result/$id_/shelf'
+    | '/lovable/email/transactional/preview'
     | '/chart/result/$id_/read/$topic'
   fileRoutesById: FileRoutesById
 }
@@ -478,6 +491,7 @@ export interface RootRouteChildren {
   ChartResultIdRoute: typeof ChartResultIdRoute
   ApiPublicSepayWebhookRoute: typeof ApiPublicSepayWebhookRoute
   ChartResultIdShelfRoute: typeof ChartResultIdShelfRoute
+  LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
   ChartResultIdReadTopicRoute: typeof ChartResultIdReadTopicRoute
 }
 
@@ -721,6 +735,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChartResultIdShelfRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lovable/email/transactional/preview': {
+      id: '/lovable/email/transactional/preview'
+      path: '/lovable/email/transactional/preview'
+      fullPath: '/lovable/email/transactional/preview'
+      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/chart/result/$id_/read/$topic': {
       id: '/chart/result/$id_/read/$topic'
       path: '/chart/result/$id/read/$topic'
@@ -776,6 +797,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChartResultIdRoute: ChartResultIdRoute,
   ApiPublicSepayWebhookRoute: ApiPublicSepayWebhookRoute,
   ChartResultIdShelfRoute: ChartResultIdShelfRoute,
+  LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
   ChartResultIdReadTopicRoute: ChartResultIdReadTopicRoute,
 }
 export const routeTree = rootRouteImport
