@@ -23,13 +23,12 @@ export default defineConfig({
   },
   vite: {
     resolve: {
-      alias: {
-        // Pin entities to the hoisted v4.5.0 copy; nested v7 copies break SSR
-        // (v7 removed ./lib/decode.js).
-        "entities/lib/decode.js": path.resolve(__dirname, "node_modules/entities/lib/decode.js"),
-        "entities/lib/encode.js": path.resolve(__dirname, "node_modules/entities/lib/encode.js"),
-        entities: path.resolve(__dirname, "node_modules/entities"),
-      },
+      // Only the v4-only deep paths are pinned (v7 removed ./lib/decode.js). Never alias bare
+      // "entities": htmlparser2 needs its own nested v7 copy (entities/decode).
+      alias: [
+        { find: /^entities\/lib\/decode\.js$/, replacement: path.resolve(__dirname, "node_modules/entities/lib/decode.js") },
+        { find: /^entities\/lib\/encode\.js$/, replacement: path.resolve(__dirname, "node_modules/entities/lib/encode.js") },
+      ],
     },
   },
 });
