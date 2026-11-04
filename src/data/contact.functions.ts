@@ -66,7 +66,15 @@ export const sendContact = createServerFn({ method: "POST" })
       ai_answer: answer, status: escalate ? "pending_staff_review" : "resolved_ai",
     }).select("ticket").single();
     if (error || !row) return { ok: false as const, reason: "error" as const };
-    // Email copies start once a sender domain is verified (not configured yet).
+    // Owner alert to Gmail; reply-to is the customer so the owner can answer directly.
+    try {
+      const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+      await sendTemplateEmail("contact-alert", "marklyy0708@gmail.com", {
+        templateData: { ticket: row.ticket, name: data.name, email: data.email, topic: data.topic, message: data.message, aiAnswer: answer, needsReply: escalate },
+        idempotencyKey: `contact-alert-${row.ticket}`,
+        replyTo: data.email,
+      });
+    } catch (e) { console.error("contact alert email failed", e); }
     return { ok: true as const, ticket: row.ticket, answer, escalated: escalate };
   });
 
