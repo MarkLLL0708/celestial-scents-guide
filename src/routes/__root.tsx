@@ -21,6 +21,7 @@ import { StarField } from "@/components/scent/cosmos";
 import { themeFor, bareRoutes } from "@/lib/theme";
 import { AuthProvider } from "@/data/auth";
 import { ChatBubble } from "@/features/chat-bubble";
+import { ReferralTracker } from "@/features/referral-tracker";
 
 function NotFoundComponent() {
   const { t } = useLanguage();
@@ -93,7 +94,59 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "Star Notes" },
       { property: "og:description", content: "Your Tử Vi chart, read plainly: career, money, love and the year ahead." },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Tuvi12 · Star Notes" },
+      { property: "og:locale", content: "vi_VN" },
+      { property: "og:locale:alternate", content: "en_US" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "geo.region", content: "VN" },
+      { name: "geo.placename", content: "Ho Chi Minh City, Vietnam" },
+      { name: "geo.position", content: "10.7769;106.7009" },
+      { name: "ICBM", content: "10.7769, 106.7009" },
+      { name: "content-language", content: "vi, en" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": "https://tuvi12.com/#org",
+              name: "Tuvi12 · Star Notes",
+              alternateName: ["Tuvi12", "Star Notes", "Tử Vi 12"],
+              url: "https://tuvi12.com",
+              logo: "https://tuvi12.com/icon-512.png",
+              areaServed: { "@type": "Country", name: "Vietnam" },
+              knowsLanguage: ["vi", "en"],
+              description: "Lá số Tử Vi (Zi Wei Dou Shu) tính theo giờ Mặt Trời thực, luận giải 12 cung bằng tiếng Việt và tiếng Anh.",
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://tuvi12.com/#site",
+              url: "https://tuvi12.com",
+              name: "Tuvi12 · Star Notes",
+              inLanguage: ["vi-VN", "en"],
+              publisher: { "@id": "https://tuvi12.com/#org" },
+            },
+            {
+              "@type": "Service",
+              name: "Luận giải lá số Tử Vi 15 chương",
+              serviceType: "Zi Wei Dou Shu (Tử Vi) birth chart reading",
+              provider: { "@id": "https://tuvi12.com/#org" },
+              areaServed: "VN",
+              offers: { "@type": "Offer", price: 199000, priceCurrency: "VND", url: "https://tuvi12.com/tu-vi" },
+            },
+            {
+              "@type": "Service",
+              name: "Private consultation with Master Wang Lu",
+              provider: { "@id": "https://tuvi12.com/#org" },
+              areaServed: "VN",
+              offers: { "@type": "Offer", price: 1500000, priceCurrency: "VND", url: "https://tuvi12.com/master" },
+            },
+          ],
+        }),
+      },
     ],
     links: [
       {
@@ -155,6 +208,7 @@ function RootComponent() {
               <Toast />
               <InstallPrompt />
               {!bare && <ChatBubble />}
+              <ReferralTracker />
             </div>
           </StoreProvider>
         </AuthProvider>
