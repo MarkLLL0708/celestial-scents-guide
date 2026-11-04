@@ -8,6 +8,7 @@ import { useLanguage } from "@/i18n/provider";
 import { useStore } from "@/data/context";
 import { Logo } from "./artwork";
 import { supabase } from "@/integrations/supabase/client";
+import { useAccount } from "@/data/auth";
 function AuthLink() {
   const { t } = useLanguage();
   const router = useRouter();
