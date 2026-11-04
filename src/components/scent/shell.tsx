@@ -86,6 +86,8 @@ export function Header() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   useEffect(() => setOpen(false), [path]);
   const vi = lang === "vi";
+  const { user } = useAccount();
+  const owner = user?.email?.toLowerCase() === "marklyy0708@gmail.com";
   const links = [
     { href: "/tu-vi", label: vi ? "Lá Số Tử Vi" : "Tử Vi Birth Chart", sub: vi ? "Luận giải lá số của bạn" : "Your chart, read plainly" },
     { href: "/#number-check", label: vi ? "Phong Thủy 4 Số Cuối" : "Lucky Number Check", sub: vi ? "Sim, biển số xe, số nhà" : "Phone, car plate, home number" },
@@ -93,6 +95,8 @@ export function Header() {
     { href: "/qa", label: vi ? "Hỏi & Đáp" : "Questions & Answers", sub: vi ? "Phương pháp, Đại Sư, thanh toán" : "Method, masters, payment" },
     { href: "/contact", label: vi ? "Liên Hệ" : "Contact Us", sub: vi ? "Trả lời ngay, hỗ trợ qua email" : "Instant answer, email follow-up" },
     { href: "/you", label: vi ? "Tài Khoản" : "My Account", sub: vi ? "Lá số đã lưu, gói thành viên" : "Saved charts and membership" },
+    // Menu visibility only; the dashboard itself verifies the admin role on the server.
+    ...(owner ? [{ href: "/admin", label: "Admin Dashboard", sub: vi ? "Đơn hàng, hoàn tiền, link bán hàng" : "Orders, refunds, sales links" }] : []),
   ];
   return (
     <header className="site-header">
