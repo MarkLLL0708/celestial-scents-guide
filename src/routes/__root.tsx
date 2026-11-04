@@ -208,7 +208,7 @@ function RootComponent() {
               <Toast />
               <InstallPrompt />
               {!bare && <ChatBubble />}
-              <ReferralTracker />
+              {/* <ReferralTracker /> */}
             </div>
           </StoreProvider>
         </AuthProvider>
