@@ -9,9 +9,9 @@ const Context = stableContext<{
   setLang: (l: Lang) => void;
   t: Dictionary;
   word: (key: string) => string;
-}>("NatalLanguage", { lang: "en", setLang: () => {}, t: en, word: (k) => k });
+}>("NatalLanguage", { lang: "vi", setLang: () => {}, t: vi, word: (k) => k });
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLanguage] = useState<Lang>("en");
+  const [lang, setLanguage] = useState<Lang>("vi");
   const t = lang === "en" ? en : vi;
   const apply = (l: Lang) => {
     setLanguage(l);
@@ -24,9 +24,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     } catch {
       /* storage blocked */
     }
-    const device = navigator.language?.toLowerCase().startsWith("vi") ? "vi" : "en";
-    const l: Lang = saved === "vi" || saved === "en" ? saved : device;
-    if (l !== "en") apply(l);
+    // Vietnamese is the default for everyone; only an explicit EN choice switches.
+    const l: Lang = saved === "en" ? "en" : "vi";
+    if (l !== "vi") apply(l);
   }, []);
   const setLang = (l: Lang) => {
     apply(l);

@@ -46,7 +46,8 @@ async function openAll(container: HTMLElement) {
 }
 
 describe("Tử Vi chart page language", () => {
-  beforeEach(() => localStorage.clear());
+  // Site defaults to Vietnamese; this test starts from an explicit English choice.
+  beforeEach(() => { localStorage.clear(); localStorage.setItem("natal-notes:lang", "en"); });
   it("English shows no Chinese characters or Vietnamese prose; Vietnamese shows no Chinese or English prose; switching updates everything", async () => {
     const { container } = render(<LanguageProvider><Switch /><TuviChartPage /></LanguageProvider>);
     await waitFor(() => expect(container.querySelector(".tuvi-grid")).not.toBeNull());
