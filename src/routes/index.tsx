@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { validatePreview, metadata } from "@/features/shared";
 import { Landing } from "@/features/store-pages";
-import shareImage from "@/assets/tuvi12-share-vi.jpg.asset.json";
+import shareImage from "@/assets/tuvi12-share-ziwei.jpg.asset.json";
 export const Route = createFileRoute("/")({
   validateSearch: validatePreview,
   head: () => {
