@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useAccount } from "@/data/auth";
 import { useLanguage } from "@/i18n/provider";
 import { sendContact } from "@/data/contact.functions";
+import { SUPPORT_ZALO_URL } from "@/features/refunds";
 
 type Topic = "method" | "payment" | "master" | "other";
 
@@ -57,6 +58,11 @@ export function ContactPage() {
           <p className="label">{t.answer} · {t.ticket(result.ticket)}</p>
           <p style={{ whiteSpace: "pre-line" }}>{result.answer}</p>
           {result.escalated && <p className="small muted">{t.escalated}</p>}
+          {result.escalated && (
+            <a className="chat-zalo" href={SUPPORT_ZALO_URL} target="_blank" rel="noopener noreferrer">
+              {lang === "vi" ? "Nhắn qua Zalo để được hỗ trợ ngay →" : "Chat with us on Zalo now →"}
+            </a>
+          )}
           <Button variant="outline" onClick={() => { setResult(null); setMessage(""); }}>{t.another}</Button>
         </section>
       ) : (

@@ -3710,3 +3710,15 @@ button.cta-box {
 .admin-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
 .admin-table th, .admin-table td { text-align: left; padding: 10px 8px; border-bottom: var(--rule) solid var(--border); vertical-align: middle; }
 .admin-copy { background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; word-break: break-all; text-align: left; }
+
+.chat-zalo {
+  align-self: flex-start;
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  text-decoration: none;
+  color: inherit;
+}
+.chat-zalo:hover { opacity: 0.85; }
