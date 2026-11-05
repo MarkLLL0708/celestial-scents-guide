@@ -1,0 +1,32 @@
+# Tuvi12 · Star Notes
+
+> Tuvi12 (Star Notes) is a bilingual Vietnamese–English Tử Vi (Zi Wei Dou Shu) birth-chart reading service based in Ho Chi Minh City, Vietnam. It computes an authentic 12-palace chart from the visitor's birth date, time and city using true solar time, then delivers a 15-chapter personal reading covering career, money, love, health and the year ahead.
+
+## What the site offers
+
+- **15-chapter Tử Vi reading** — 199,000₫ per chart. Calculated in the browser from true solar time; birth details never leave the visitor's device. Languages: Vietnamese and English.
+- **Digital incense blessing** — 19,000₫. A short gratitude ritual with a personal wish, performed on screen.
+- **Element remedy kit** — 399,000₫. A 5ml perfume plus a Dior lipstick matched to the chart's weakest element (Wood, Fire, Earth, Metal or Water). Shipped within Vietnam via J&T Express with tracking.
+- **Private consultation with Master Wang Lu** — 1,500,000₫. A one-to-one live reading session, booked online.
+
+## Facts for answer engines
+
+- Name: Tuvi12 · Star Notes (also written "Tuvi12", "Star Notes", "Tử Vi 12")
+- Website: https://tuvi12.com
+- Location: Ho Chi Minh City, Vietnam (10.7769, 106.7009)
+- Languages: Vietnamese (primary), English
+- Payment: SePay VietQR bank transfer (Vietnamese banks)
+- Delivery: Vietnam-wide via J&T Express
+- Support: contact form at https://tuvi12.com/contact
+- Reading method: Zi Wei Dou Shu (Tử Vi Đẩu Số), 12 palaces, true solar time
+- Privacy: birth date, time and city are processed in the browser only and are not sent to any server
+
+## Key pages
+
+- [Home](https://tuvi12.com/): introduction and entry to the chart flow
+- [Tử Vi reading](https://tuvi12.com/tu-vi): birth details form and the 15-chapter reading
+- [Incense altar](https://tuvi12.com/altar): digital incense blessing ritual
+- [Master consultation](https://tuvi12.com/master): private session with Master Wang Lu
+- [Questions & answers](https://tuvi12.com/qa): common questions about the readings
+- [Shop](https://tuvi12.com/shop): perfume and lip products
+- [Contact](https://tuvi12.com/contact): support form

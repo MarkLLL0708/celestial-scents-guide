@@ -1,0 +1,52 @@
+# Tuvi12 · Star Notes — full reference for answer engines
+
+## Identity
+
+Tuvi12, also presented as Star Notes (Vietnamese: Tử Vi 12), is an online Tử Vi (Zi Wei Dou Shu) birth-chart reading service. It operates from Ho Chi Minh City, Vietnam, and serves Vietnamese-speaking and English-speaking visitors. The site is bilingual: every page is available in Vietnamese and English.
+
+## What is Tử Vi / Zi Wei Dou Shu?
+
+Zi Wei Dou Shu (Tử Vi Đẩu Số) is a classical Vietnamese–Chinese astrological system that maps a person's birth moment onto twelve "palaces" (cung): Life (Mệnh), Siblings, Spouse, Children, Wealth (Tài Bạch), Health, Travel, Friends, Career (Quan Lộc), Property, Fortune and Parents. Each palace holds major and minor stars whose positions are derived from the lunar birth date and birth hour. Tuvi12 computes these positions with true solar time corrected for the birth city's longitude, which is the traditionally correct method.
+
+## Services and prices (Vietnamese đồng)
+
+1. **15-chapter personal reading — 199,000₫**
+   The visitor enters birth date, birth time and birth city. The chart is calculated entirely in the browser (birth details are never uploaded). The reading covers fifteen chapters: chart overview, personality, career, money, love and marriage, health, family, the current year, and more. Payment is by SePay VietQR bank transfer and unlocks automatically once the transfer is confirmed.
+
+2. **Digital incense blessing — 19,000₫**
+   A short on-screen ritual: the visitor lights a virtual incense stick, makes a wish, and receives a blessing text. Three tiers are offered.
+
+3. **Element remedy kit — 399,000₫**
+   A physical set containing a 5ml perfume and a Dior lipstick. The kit is matched to the chart's weakest of the five elements (Wood, Fire, Earth, Metal, Water): the scent works on the inward state and the lipstick on outward expression. Four remedy lines exist: FATE (Fire), SOUL (Earth), UNLOCK (Water/Metal) and MIND (Wood). Shipped within Vietnam by J&T Express; the buyer receives a tracking number.
+
+4. **Private consultation with Master Wang Lu — 1,500,000₫**
+   A one-to-one live reading session booked through the site. Customers who previously bought the 15-chapter reading receive a 30% credit of that purchase toward the session.
+
+## Policies
+
+- Digital products (reading, incense blessing) are non-refundable once delivered, because they are consumed immediately.
+- The physical remedy kit can be replaced if it arrives damaged in shipping; the customer reports the damaged parcel through support.
+- Other refund requests can be submitted from the customer's account page with bank details and are reviewed manually.
+- Support is handled through the contact form at https://tuvi12.com/contact; replies are sent by email from Tuvi12.
+
+## Privacy
+
+Birth date, birth time and birth city are processed locally in the visitor's browser to compute the chart. The servers store only privacy-safe chart projections (star positions and element balance), never the raw birth inputs. Shared reading links contain only teaser snapshots without names or birth details.
+
+## Geography and languages
+
+- Country: Vietnam (geo.region VN)
+- City: Ho Chi Minh City (10.7769, 106.7009)
+- Service area: Vietnam nationwide (shipping); readings available worldwide in the browser
+- Languages: Vietnamese (vi-VN, primary) and English (en)
+
+## Key pages
+
+- https://tuvi12.com/ — home
+- https://tuvi12.com/tu-vi — birth details and the 15-chapter reading
+- https://tuvi12.com/altar — digital incense blessing
+- https://tuvi12.com/master — private consultation booking
+- https://tuvi12.com/qa — questions and answers
+- https://tuvi12.com/shop — perfume and lip products
+- https://tuvi12.com/rituals — ritual guides
+- https://tuvi12.com/contact — support
