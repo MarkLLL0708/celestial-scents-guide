@@ -1,6 +1,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { useAccount } from "@/data/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { isOwnerEmail } from "@/lib/owner";
 import * as cloud from "@/data/cloud.functions";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient, useQuery } from "@tanstack/react-query";
