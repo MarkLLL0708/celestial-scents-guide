@@ -4,7 +4,9 @@ import { MessageCircle, Send, X } from "lucide-react";
 import { useLanguage } from "@/i18n/provider";
 import { chatAsk } from "@/data/contact.functions";
 
-type Msg = { role: "user" | "assistant"; content: string };
+import { SUPPORT_ZALO_URL } from "@/features/refunds";
+
+type Msg = { role: "user" | "assistant"; content: string; zalo?: boolean };
 
 export function ChatBubble() {
   const { lang } = useLanguage();
@@ -32,10 +34,10 @@ export function ChatBubble() {
     const next = [...msgs, { role: "user" as const, content: q.slice(0, 1000) }].slice(-12);
     setMsgs(next); setText(""); setBusy(true);
     try {
-      const r = await ask({ data: { lang: vi ? "vi" : "en", messages: next } });
-      setMsgs([...next, { role: "assistant", content: r.answer }]);
+      const r = await ask({ data: { lang: vi ? "vi" : "en", messages: next.map(({ role, content }) => ({ role, content })) } });
+      setMsgs([...next, { role: "assistant", content: r.answer, zalo: r.escalated }]);
     } catch {
-      setMsgs([...next, { role: "assistant", content: vi ? "Đã có lỗi. Vui lòng thử lại." : "Something went wrong. Please try again." }]);
+      setMsgs([...next, { role: "assistant", content: vi ? "Đã có lỗi. Bạn có thể nhắn đội ngũ qua Zalo." : "Something went wrong. You can message our team on Zalo.", zalo: true }]);
     } finally { setBusy(false); }
   }
 
@@ -49,7 +51,16 @@ export function ChatBubble() {
           </header>
           <div className="chat-list" ref={list} aria-live="polite">
             <p className="chat-msg chat-ai">{vi ? "Xin chào! Bạn muốn hỏi gì về lá số, thanh toán hay buổi tư vấn với Đại Sư?" : "Hi! Ask me anything about your chart, payment or a Master session."}</p>
-            {msgs.map((m, i) => <p key={i} className={`chat-msg ${m.role === "user" ? "chat-user" : "chat-ai"}`}>{m.content}</p>)}
+            {msgs.map((m, i) => (
+              <div key={i} className="stack" style={{ gap: 6 }}>
+                <p className={`chat-msg ${m.role === "user" ? "chat-user" : "chat-ai"}`}>{m.content}</p>
+                {m.zalo && (
+                  <a className="chat-zalo" href={SUPPORT_ZALO_URL} target="_blank" rel="noopener noreferrer">
+                    {vi ? "Nhắn qua Zalo để được hỗ trợ ngay →" : "Chat with us on Zalo →"}
+                  </a>
+                )}
+              </div>
+            ))}
             {busy && <p className="chat-msg chat-ai muted">{vi ? "Đang trả lời…" : "Typing…"}</p>}
           </div>
           <form className="chat-form" onSubmit={submit}>
