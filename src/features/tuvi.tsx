@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/provider";
@@ -19,15 +19,18 @@ const monthDays = (m: number, y: number) => new Date(y, m, 0).getDate();
 
 /** Tap box that opens a wheel popup; the value only changes when Confirm is pressed. */
 function PickerBox({ label, display, confirm, open, setOpen, onConfirm, children }: { label: string; display: string; confirm: string; open: boolean; setOpen: (o: boolean) => void; onConfirm: () => void; children: ReactNode }) {
+  // A phone tap on Confirm can land again on the box underneath and reopen the popup; ignore taps right after closing.
+  const closedAt = useRef(0);
+  const change = (o: boolean) => { if (!o) closedAt.current = Date.now(); setOpen(o); };
   return (
     <div className="stack">
       <span className="label muted">{label}</span>
-      <button type="button" className="tuvi-input picker-box" onClick={() => setOpen(true)} aria-haspopup="dialog">{display}</button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="picker-dialog">
+      <button type="button" className="tuvi-input picker-box" onClick={() => { if (Date.now() - closedAt.current > 400) setOpen(true); }} aria-haspopup="dialog">{display}</button>
+      <Dialog open={open} onOpenChange={change}>
+        <DialogContent className="picker-dialog" onCloseAutoFocus={(e) => e.preventDefault()}>
           <DialogTitle className="label muted">{label}</DialogTitle>
           {children}
-          <Button type="button" className="picker-confirm" onClick={() => { onConfirm(); setOpen(false); }}>{confirm}</Button>
+          <Button type="button" className="picker-confirm" onClick={() => { onConfirm(); change(false); }}>{confirm}</Button>
         </DialogContent>
       </Dialog>
     </div>
