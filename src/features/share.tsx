@@ -36,6 +36,7 @@ export function ShareReading({ prepare }: { prepare: () => Promise<ShareSnapshot
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [copied, setCopied] = useState(false);
+  const [note, setNote] = useState("");
 
   async function create() {
     setBusy(true); setErr("");
@@ -49,6 +50,11 @@ export function ShareReading({ prepare }: { prepare: () => Promise<ShareSnapshot
   const text = t.invite;
   const copy = () => void navigator.clipboard?.writeText(`${text}\n${url}`).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800); });
   const canNative = typeof navigator !== "undefined" && "share" in navigator;
+  /** Instagram & TikTok have no web share-intent URL: copy the link, open the app/site, show a hint. */
+  const copyAndOpen = (appUrl: string, hint: string) => void navigator.clipboard?.writeText(`${text}\n${url}`).then(() => {
+    setNote(hint); setTimeout(() => setNote(""), 4000);
+    window.open(appUrl, "_blank", "noopener,noreferrer");
+  });
 
   return (
     <aside className="share-premium" aria-label={t.title}>
@@ -66,9 +72,12 @@ export function ShareReading({ prepare }: { prepare: () => Promise<ShareSnapshot
           <div className="share-actions">
             <a className="share-pill zalo" href={`https://zalo.me/share?url=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" onClick={copy}><MessageCircle size={16} aria-hidden /> Zalo</a>
             <a className="share-pill" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer"><Facebook size={16} aria-hidden /> Facebook</a>
+            <button type="button" className="share-pill" onClick={() => copyAndOpen("https://www.instagram.com", t.igNote)}><Instagram size={16} aria-hidden /> Instagram</button>
+            <button type="button" className="share-pill" onClick={() => copyAndOpen("https://www.tiktok.com", t.tkNote)}><Music2 size={16} aria-hidden /> TikTok</button>
             {canNative && <button type="button" className="share-pill" onClick={() => void navigator.share({ title: "Star Notes", text, url }).catch(() => {})}><Share2 size={16} aria-hidden /> {t.native}</button>}
             <button type="button" className="share-pill gold" onClick={copy}>{copied ? <Check size={16} aria-hidden /> : <Link2 size={16} aria-hidden />} {copied ? t.copied : t.copy}</button>
           </div>
+          {note && <p className="share-note" role="status">{note}</p>}
         </>
       )}
       {err && <p role="alert" className="small">{err}</p>}
