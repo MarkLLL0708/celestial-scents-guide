@@ -3715,7 +3715,7 @@ button.cta-box {
   align-self: flex-start;
   display: inline-block;
   padding: 8px 14px;
-  border: 1px solid var(--brass, currentColor);
+  border: 1px solid var(--primary);
   border-radius: 999px;
   font-size: 0.85rem;
   text-decoration: none;
