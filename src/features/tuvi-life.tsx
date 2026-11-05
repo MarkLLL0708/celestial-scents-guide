@@ -209,14 +209,13 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
 
   useEffect(() => { void load(tab); }, [tab, load]);
 
-  /** Once the open chapter is written, quietly prepare the other free chapters in parallel. */
+  /** Start writing the other free chapters at the same time as the open one, so switching tabs is instant. */
   const prefetched = useRef("");
   useEffect(() => {
-    if (!done[tab]) return;
     const sig = `${lang}|${year}|${JSON.stringify(same)}|${JSON.stringify(factsOf(chart)).length}`;
     if (prefetched.current === sig) return;
     prefetched.current = sig;
-    for (const x of TABS) if (!x.paid && x.id !== "match" && !done[x.id]) void load(x.id);
+    for (const x of TABS) if (!x.paid && x.id !== "match" && x.id !== tab && !done[x.id]) void load(x.id);
   }, [done, tab, load, lang, year, same, chart]);
 
   const onPaid = useCallback(() => { setIsPremium(true); setCheckout(null); }, []);
