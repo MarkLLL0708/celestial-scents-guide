@@ -144,6 +144,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               areaServed: "VN",
               offers: { "@type": "Offer", price: 1500000, priceCurrency: "VND", url: "https://tuvi12.com/master" },
             },
+            {
+              "@type": "Product",
+              name: "Element Remedy Kit — 5ml perfume + Dior lipstick",
+              description:
+                "Bộ kit hóa giải theo hành khuyết trong lá số Tử Vi: nước hoa 5ml và son Dior, giao toàn quốc qua J&T Express. / A remedy kit matched to the chart's weakest element: a 5ml perfume and a Dior lipstick, shipped Vietnam-wide.",
+              brand: { "@id": "https://tuvi12.com/#org" },
+              areaServed: "VN",
+              offers: { "@type": "Offer", price: 399000, priceCurrency: "VND", url: "https://tuvi12.com/tu-vi", availability: "https://schema.org/InStock" },
+            },
           ],
         }),
       },
