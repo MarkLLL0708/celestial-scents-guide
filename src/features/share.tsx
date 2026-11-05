@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Share2, Link2, MessageCircle, Facebook, Sparkles, Check, Loader2 } from "lucide-react";
+import { Share2, Link2, MessageCircle, Facebook, Instagram, Music2, Sparkles, Check, Loader2 } from "lucide-react";
 import { useLanguage } from "@/i18n/provider";
 import { supabase } from "@/integrations/supabase/client";
 import type { ShareChapter } from "@/lib/shareSummary";
@@ -12,6 +12,7 @@ const T = {
     create: "Create my summary link", creating: "Preparing your summary…",
     ready: "Your summary page is ready", native: "Share", copy: "Copy link", copied: "Link copied!", view: "Preview page",
     invite: "See my Tử Vi reading on Star Notes — then calculate your own chart for free:", failed: "Could not create the link. Please try again.",
+    igNote: "Link copied — paste it into your Instagram story or bio!", tkNote: "Link copied — paste it into your TikTok bio or video!",
   },
   vi: {
     kicker: "✦ Chia sẻ bản đồ vận mệnh",
@@ -20,6 +21,7 @@ const T = {
     create: "Tạo liên kết tóm tắt", creating: "Đang chuẩn bị bản tóm tắt…",
     ready: "Trang tóm tắt đã sẵn sàng", native: "Chia sẻ", copy: "Sao chép", copied: "Đã sao chép liên kết!", view: "Xem trang",
     invite: "Xem lá số Tử Vi của mình trên Star Notes — rồi tự lập lá số miễn phí của bạn:", failed: "Chưa tạo được liên kết, vui lòng thử lại.",
+    igNote: "Đã sao chép liên kết — dán vào story hoặc bio Instagram nhé!", tkNote: "Đã sao chép liên kết — dán vào bio hoặc video TikTok nhé!",
   },
 };
 
