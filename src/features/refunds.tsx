@@ -6,7 +6,7 @@ import { useLanguage } from "@/i18n/provider";
 import { adminRefunds, decideRefund, myRefundables, requestRefund } from "@/data/membership.functions";
 
 /** Placeholder until the owner supplies the real Zalo number. */
-export const SUPPORT_ZALO_URL = "https://zalo.me/";
+export const SUPPORT_ZALO_URL = "https://zalo.me/8615300435697";
 
 const vnd = (n: number) => `${n.toLocaleString("vi-VN")}₫`;
 
