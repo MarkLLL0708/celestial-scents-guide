@@ -3587,8 +3587,10 @@ h3 {
 .chat-fab-wrap:hover .chat-fab-dismiss, .chat-fab-dismiss:focus-visible { opacity: 1; }
 @media (hover: none) { .chat-fab-dismiss { opacity: 1; } }
 @media (max-width: 767px) {
-  .chat-fab-wrap { display: none; }
-  .chat-bubble-root { bottom: calc(84px + env(safe-area-inset-bottom)); right: 12px; left: 12px; align-items: stretch; }
+  .chat-fab-wrap { position: relative; }
+  .chat-fab { width: 52px; height: 52px; }
+  .chat-bubble-root { bottom: calc(76px + env(safe-area-inset-bottom)); right: 16px; }
+  .chat-bubble-root:has(.chat-panel) { left: 12px; right: 12px; align-items: stretch; }
   .chat-panel { width: 100%; height: min(520px, calc(100dvh - 180px)); }
 }
 .chat-bubble-root:not(:has(*)) { display: none; }
