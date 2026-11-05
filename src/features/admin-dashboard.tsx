@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useAccount } from "@/data/auth";
 import { adminOverview, createSalesLink, deleteSalesLink, markInquiry } from "@/data/admin.functions";
 import { AdminPayments } from "@/features/master";
+import { supabase } from "@/integrations/supabase/client";
 
 type Tab = "orders" | "sales" | "support";
 const vnd = (n: number) => `${n.toLocaleString("vi-VN")}₫`;
@@ -55,7 +56,10 @@ export function AdminDashboard() {
 
   return (
     <div className="page stack admin-dash">
-      <h1>Owner dashboard</h1>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+        <h1>Owner dashboard</h1>
+        <Button variant="secondary" size="sm" onClick={async () => { await supabase.auth.signOut(); window.location.replace("/"); }}>Sign out</Button>
+      </div>
       <div className="admin-metrics">
         {cards.map(([k, v]) => <div key={k} className="member-card admin-metric"><p className="label">{k}</p><p className="admin-metric-value">{v}</p></div>)}
       </div>

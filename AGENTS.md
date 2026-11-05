@@ -46,3 +46,4 @@
 - The home-page lucky number check computes Bát Cực Linh Số pairs in the pure src/lib/numbers/bacuc.ts (tested) and only asks the live skill writer to explain them against the calculated chart, so energies are never AI-invented.
 - Shared reading summaries are teaser snapshots (src/lib/shareSummary.ts) stored in public shared_readings and shown at /share/$id, so shared links never carry names or birth details.
 - Sales-link attribution is first-touch: ?ref codes are counted by a public click recorder and credited to the visitor's account on sign-in (sales_attributions), and the /admin dashboard computes per-link revenue from paid orders server-side, so salespeople can't inflate their own numbers.
+- The owner account is routed to /admin (login, /you, header icon, menu) via src/lib/owner.ts for navigation only; admin data still requires the server-side admin role.

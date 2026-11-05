@@ -1,6 +1,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { useAccount } from "@/data/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { isOwnerEmail } from "@/lib/owner";
 import * as cloud from "@/data/cloud.functions";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient, useQuery } from "@tanstack/react-query";
@@ -131,7 +132,8 @@ export function LoginPage({ state = "" }: { state?: string }) {
         }
         const back = sessionStorage.getItem("star-notes:after-login");
         sessionStorage.removeItem("star-notes:after-login");
-        const dest = back && back.startsWith("/") && !back.startsWith("//") ? back : "/you";
+        const { data: u } = await supabase.auth.getUser();
+        const dest = isOwnerEmail(u.user?.email) ? "/admin" : back && back.startsWith("/") && !back.startsWith("//") ? back : "/you";
         await navigate({ to: dest, replace: true });
       } catch {
         setError(true);
