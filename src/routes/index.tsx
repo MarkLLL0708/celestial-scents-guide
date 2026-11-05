@@ -1,16 +1,32 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { validatePreview, metadata } from "@/features/shared";
 import { Landing } from "@/features/store-pages";
+import shareImage from "@/assets/tuvi12-share-vi.jpg.asset.json";
 export const Route = createFileRoute("/")({
   validateSearch: validatePreview,
   head: () => {
-    const base = metadata(
-      "Star Notes · Tuvi12 — Tử Vi Birth Chart Reading",
-      "Enter the Star Notes celestial archive. Unveil your Zi Wei Dou Shu chart, explore twelve palaces and discover your personal reading.",
-      "/",
-    );
+    const title = "Tuvi12 · Star Notes — Luận Giải Lá Số Tử Vi Trọn Đời";
+    const desc = "Khám phá lá số Tử Vi 12 cung tính theo giờ Mặt Trời thực, luận giải chi tiết sự nghiệp, tài lộc, tình cảm và vận hạn cùng bộ kit mùi hương hóa giải.";
+    const image = `https://tuvi12.com${shareImage.url}`;
+    const base = metadata(title, desc, "/");
     return {
       ...base,
+      meta: [
+        { title },
+        { name: "description", content: desc },
+        { property: "og:title", content: title },
+        { property: "og:description", content: desc },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: "https://tuvi12.com/" },
+        { property: "og:locale", content: "vi_VN" },
+        { property: "og:image", content: image },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: desc },
+        { name: "twitter:image", content: image },
+      ],
       links: [
         ...base.links,
         { rel: "alternate", hrefLang: "vi", href: "https://tuvi12.com/" },

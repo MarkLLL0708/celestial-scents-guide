@@ -182,7 +182,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <html lang="en" data-theme={themeFor(path)}>
+    <html lang="vi" data-theme={themeFor(path)}>
       <head>
         <HeadContent />
       </head>
