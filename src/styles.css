@@ -3515,6 +3515,7 @@ h3 {
 .share-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: var(--rule) solid var(--border); background: transparent; color: var(--text); font-size: 14px; text-decoration: none; cursor: pointer; transition: border-color .2s, color .2s; }
 .share-pill:hover, .share-pill:focus-visible { border-color: var(--accent); color: var(--accent); }
 .share-pill.gold { border-color: var(--accent); color: var(--accent); }
+.share-note { margin: 10px 0 0; font-size: 13px; color: var(--accent); }
 .spin { animation: spin 1s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
 .share-page { max-width: var(--content-max, 960px); margin: 0 auto; padding: 32px var(--page-pad, 20px) 64px; }
 .share-hero { text-align: center; padding: 24px 0 32px; }

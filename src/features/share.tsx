@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Share2, Link2, MessageCircle, Facebook, Sparkles, Check, Loader2 } from "lucide-react";
+import { Share2, Link2, MessageCircle, Facebook, Instagram, Music2, Sparkles, Check, Loader2 } from "lucide-react";
 import { useLanguage } from "@/i18n/provider";
 import { supabase } from "@/integrations/supabase/client";
 import type { ShareChapter } from "@/lib/shareSummary";
@@ -12,6 +12,7 @@ const T = {
     create: "Create my summary link", creating: "Preparing your summary…",
     ready: "Your summary page is ready", native: "Share", copy: "Copy link", copied: "Link copied!", view: "Preview page",
     invite: "See my Tử Vi reading on Star Notes — then calculate your own chart for free:", failed: "Could not create the link. Please try again.",
+    igNote: "Link copied — paste it into your Instagram story or bio!", tkNote: "Link copied — paste it into your TikTok bio or video!",
   },
   vi: {
     kicker: "✦ Chia sẻ bản đồ vận mệnh",
@@ -20,6 +21,7 @@ const T = {
     create: "Tạo liên kết tóm tắt", creating: "Đang chuẩn bị bản tóm tắt…",
     ready: "Trang tóm tắt đã sẵn sàng", native: "Chia sẻ", copy: "Sao chép", copied: "Đã sao chép liên kết!", view: "Xem trang",
     invite: "Xem lá số Tử Vi của mình trên Star Notes — rồi tự lập lá số miễn phí của bạn:", failed: "Chưa tạo được liên kết, vui lòng thử lại.",
+    igNote: "Đã sao chép liên kết — dán vào story hoặc bio Instagram nhé!", tkNote: "Đã sao chép liên kết — dán vào bio hoặc video TikTok nhé!",
   },
 };
 
@@ -34,6 +36,7 @@ export function ShareReading({ prepare }: { prepare: () => Promise<ShareSnapshot
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [copied, setCopied] = useState(false);
+  const [note, setNote] = useState("");
 
   async function create() {
     setBusy(true); setErr("");
@@ -47,6 +50,11 @@ export function ShareReading({ prepare }: { prepare: () => Promise<ShareSnapshot
   const text = t.invite;
   const copy = () => void navigator.clipboard?.writeText(`${text}\n${url}`).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800); });
   const canNative = typeof navigator !== "undefined" && "share" in navigator;
+  /** Instagram & TikTok have no web share-intent URL: copy the link, open the app/site, show a hint. */
+  const copyAndOpen = (appUrl: string, hint: string) => void navigator.clipboard?.writeText(`${text}\n${url}`).then(() => {
+    setNote(hint); setTimeout(() => setNote(""), 4000);
+    window.open(appUrl, "_blank", "noopener,noreferrer");
+  });
 
   return (
     <aside className="share-premium" aria-label={t.title}>
@@ -64,9 +72,12 @@ export function ShareReading({ prepare }: { prepare: () => Promise<ShareSnapshot
           <div className="share-actions">
             <a className="share-pill zalo" href={`https://zalo.me/share?url=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" onClick={copy}><MessageCircle size={16} aria-hidden /> Zalo</a>
             <a className="share-pill" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer"><Facebook size={16} aria-hidden /> Facebook</a>
+            <button type="button" className="share-pill" onClick={() => copyAndOpen("https://www.instagram.com", t.igNote)}><Instagram size={16} aria-hidden /> Instagram</button>
+            <button type="button" className="share-pill" onClick={() => copyAndOpen("https://www.tiktok.com", t.tkNote)}><Music2 size={16} aria-hidden /> TikTok</button>
             {canNative && <button type="button" className="share-pill" onClick={() => void navigator.share({ title: "Star Notes", text, url }).catch(() => {})}><Share2 size={16} aria-hidden /> {t.native}</button>}
             <button type="button" className="share-pill gold" onClick={copy}>{copied ? <Check size={16} aria-hidden /> : <Link2 size={16} aria-hidden />} {copied ? t.copied : t.copy}</button>
           </div>
+          {note && <p className="share-note" role="status">{note}</p>}
         </>
       )}
       {err && <p role="alert" className="small">{err}</p>}
