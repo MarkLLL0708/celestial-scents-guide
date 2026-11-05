@@ -27,6 +27,19 @@ const T = {
   },
 };
 
+const GUIDE = {
+  en: {
+    how: "How to share:",
+    ig: { title: "📷 Link copied & opening Instagram!", steps: ["Direct Message (DM): hold down the chat bar → tap Paste to send to friends.", "Story: create a story → tap the Sticker icon → choose Link → paste here.", "Profile: paste the link into your Bio so followers can tap it."] },
+    tk: { title: "♪ Link copied & opening TikTok!", steps: ["Direct Message: open a chat with a friend → tap Paste.", "Profile: go to Edit profile → paste into Website / Bio.", "Video: paste the link into your caption or the top pinned comment."] },
+  },
+  vi: {
+    how: "Cách chia sẻ:",
+    ig: { title: "📷 Đã sao chép liên kết & đang mở Instagram!", steps: ["Tin nhắn riêng (DM): giữ khung chat → chọn Dán (Paste) để gửi cho bạn bè.", "Story: tạo tin mới → biểu tượng Sticker → chọn Liên kết (Link) → dán vào.", "Trang cá nhân: dán vào mục Tiểu sử (Bio) trên trang cá nhân của bạn."] },
+    tk: { title: "♪ Đã sao chép liên kết & đang mở TikTok!", steps: ["Tin nhắn: mở hộp thư bạn bè → giữ và chọn Dán (Paste).", "Trang cá nhân: vào Sửa hồ sơ → dán vào mục Trang web / Tiểu sử (Bio).", "Video: dán đường dẫn vào phần mô tả (caption) hoặc bình luận đầu tiên."] },
+  },
+};
+
 export type ShareSnapshot = { tier: "free" | "premium"; chapters: ShareChapter[] };
 
 /** Premium share card: builds a public summary page of the reading, then offers share actions. */
@@ -56,6 +69,14 @@ export function ShareReading({ prepare }: { prepare: () => Promise<ShareSnapshot
   const flash = (hint: string) => { setNote(hint); setTimeout(() => setNote(""), 5000); };
   /** Phones: hand the link to the phone's share sheet so the real Zalo/TikTok/Instagram/Facebook app opens on the chat list.
    *  Without a share sheet: copy the link and tell the user to paste it in the app (no web pages that dead-end or loop). */
+  const [guide, setGuide] = useState<"" | "ig" | "tk">("");
+  /** Instagram/TikTok have no web composer: copy the link, open the app, and show how to paste it. */
+  const openApp = async (which: "ig" | "tk") => {
+    try { await navigator.clipboard?.writeText(url); } catch { /* ignore */ }
+    setGuide(which);
+    if (isPhone) window.location.href = which === "ig" ? "instagram://app" : "snssdk1233://";
+    else window.open(which === "ig" ? "https://www.instagram.com/" : "https://www.tiktok.com/", "_blank", "noopener");
+  };
   const shareTo = async (hint: string) => {
     if (canNative) {
       try { await navigator.share({ title: "Tuvi12", text, url }); return; }
@@ -80,15 +101,20 @@ export function ShareReading({ prepare }: { prepare: () => Promise<ShareSnapshot
           <p className="share-ready"><Check size={14} aria-hidden /> {t.ready} · <a href={url} target="_blank" rel="noopener noreferrer">{t.view}</a></p>
           <div className="share-actions">
             <button type="button" className="share-pill zalo" onClick={() => void shareTo(t.zaloNote)}><MessageCircle size={16} aria-hidden /> Zalo</button>
-            {isPhone
-              ? <button type="button" className="share-pill" onClick={() => void shareTo(t.fbNote)}><Facebook size={16} aria-hidden /> Facebook</button>
-              : <a className="share-pill" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer"><Facebook size={16} aria-hidden /> Facebook</a>}
-            {isPhone && <button type="button" className="share-pill" onClick={() => void shareTo(t.igNote)}><Instagram size={16} aria-hidden /> Instagram</button>}
-            {isPhone && <button type="button" className="share-pill" onClick={() => void shareTo(t.tkNote)}><Music2 size={16} aria-hidden /> TikTok</button>}
+            <a className="share-pill" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer"><Facebook size={16} aria-hidden /> Facebook</a>
+            <button type="button" className="share-pill" onClick={() => void openApp("ig")}><Instagram size={16} aria-hidden /> Instagram</button>
+            <button type="button" className="share-pill" onClick={() => void openApp("tk")}><Music2 size={16} aria-hidden /> TikTok</button>
             {canNative && <button type="button" className="share-pill" onClick={() => void shareTo(t.zaloNote)}><Share2 size={16} aria-hidden /> {t.native}</button>}
             <button type="button" className="share-pill gold" onClick={copy}>{copied ? <Check size={16} aria-hidden /> : <Link2 size={16} aria-hidden />} {copied ? t.copied : t.copy}</button>
           </div>
           {note && <p className="share-note" role="status">{note}</p>}
+          {guide && (
+            <div className="share-note" role="status">
+              <p><strong>{GUIDE[l][guide].title}</strong></p>
+              <p>{GUIDE[l].how}</p>
+              <ul>{GUIDE[l][guide].steps.map((s) => <li key={s}>{s}</li>)}</ul>
+            </div>
+          )}
         </>
       )}
       {err && <p role="alert" className="small">{err}</p>}

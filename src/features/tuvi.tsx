@@ -141,7 +141,10 @@ export function TuviForm() {
     const world = vn ? null : findCity(f.province);
     if (!f.name.trim() || !f.date || !f.time || (!vn && !world)) return setError(t.tuviMissing);
     const place = vn ? { lon: vn.lon } : { lon: world!.city.lon, tz: world!.city.tz ?? world!.country.tz };
-    safeSet(KEY, JSON.stringify({ ...f, name: f.name.trim(), ...place }));
+    const saved = JSON.stringify({ ...f, name: f.name.trim(), ...place });
+    safeSet(KEY, saved);
+    // Keep the chart on the phone so closing Safari or switching to Zalo doesn't lose it.
+    try { localStorage.setItem(KEY, saved); } catch { /* storage blocked */ }
     navigate({ to: "/tu-vi/la-so" });
   };
   const country = findCity(f.province)?.country.id ?? "vn";
@@ -197,6 +200,10 @@ export function TuviChartPage({ state }: { state?: string }) {
   const [status, setStatus] = useState<Status>({ kind: "loading" });
   const [topic, setTopic] = useState<TopicKey>("overview");
   const [perfumes, setPerfumes] = useState<Perfume[]>([]);
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (status.kind === "none" && !state) void navigate({ to: "/tu-vi", replace: true });
+  }, [status.kind, state, navigate]);
   useEffect(() => {
     if (state === "loading") return;
     if (state === "error") return setStatus({ kind: "error" });
