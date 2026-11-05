@@ -95,9 +95,10 @@ export function Header() {
     { href: "/master", label: vi ? "Đại Sư Vương Lộ" : "Grand Master Wang Lu", sub: vi ? "Đặt lịch tư vấn riêng" : "Book a private session" },
     { href: "/qa", label: vi ? "Hỏi & Đáp" : "Questions & Answers", sub: vi ? "Phương pháp, Đại Sư, thanh toán" : "Method, masters, payment" },
     { href: "/contact", label: vi ? "Liên Hệ" : "Contact Us", sub: vi ? "Trả lời ngay, hỗ trợ qua email" : "Instant answer, email follow-up" },
-    { href: "/you", label: vi ? "Tài Khoản" : "My Account", sub: vi ? "Lá số đã lưu, gói thành viên" : "Saved charts and membership" },
     // Menu visibility only; the dashboard itself verifies the admin role on the server.
-    ...(owner ? [{ href: "/admin", label: "Admin Dashboard", sub: vi ? "Đơn hàng, hoàn tiền, link bán hàng" : "Orders, refunds, sales links" }] : []),
+    owner
+      ? { href: "/admin", label: "Admin Dashboard", sub: vi ? "Đơn hàng, hoàn tiền, link bán hàng" : "Orders, refunds, sales links" }
+      : { href: "/you", label: vi ? "Tài Khoản" : "My Account", sub: vi ? "Lá số đã lưu, gói thành viên" : "Saved charts and membership" },
   ];
   return (
     <header className="site-header">
@@ -111,7 +112,7 @@ export function Header() {
       <div className="header-tools">
         <LanguageToggle />
         <AuthLink />
-        <Link to="/you" className="cart-link" aria-label={t.navYou}>
+        <Link to={owner ? "/admin" : "/you"} className="cart-link" aria-label={owner ? "Admin Dashboard" : t.navYou}>
           <User size={19} />
         </Link>
         <Dialog.Root open={open} onOpenChange={setOpen}>

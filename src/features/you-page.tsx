@@ -19,6 +19,7 @@ import { PREMIUM_PRICE_VND, INCENSE_TIERS, INCENSE_BURN_MS } from "@/lib/members
 import { PROVINCES } from "@/lib/tuvi/provinces";
 import { findCity } from "@/lib/tuvi/places";
 import { TUVI_KEY } from "./tuvi";
+import { isOwnerEmail } from "@/lib/owner";
 
 type Membership = Awaited<ReturnType<typeof myMembership>>;
 type Birth = { name: string; gender: "male" | "female"; date: string; time: string; province: string };
@@ -87,6 +88,7 @@ export function MemberPage() {
     return () => clearInterval(id);
   }, []);
 
+  useEffect(() => { if (isOwnerEmail(account.user?.email)) void navigate({ to: "/admin", replace: true }); }, [account.user?.email, navigate]);
   const signOut = async () => { await client.cancelQueries(); client.clear(); await supabase.auth.signOut(); await navigate({ to: "/", replace: true }); };
 
   if (!user) {
