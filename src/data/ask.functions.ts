@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { checkLimit, validateLiveAnswer } from "@/lib/ask/live";
@@ -31,6 +30,7 @@ export const backupAsk = createServerFn({ method: "POST" })
   });
 
 async function subjectFor(): Promise<string> {
+  const { getRequest } = await import("@tanstack/react-start/server");
   const req = getRequest();
   const auth = req.headers.get("authorization") ?? "";
   const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0] ?? "local";

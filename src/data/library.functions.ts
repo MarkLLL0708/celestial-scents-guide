@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
 import { createClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
@@ -147,6 +146,7 @@ export const generateLibrary = createServerFn({ method: "POST" })
     if (!key) throw new Error("Lovable AI configuration missing");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { generateText, LIBRARY_MODEL } = await import("@/lib/library/generation.server");
+    const { getRequest } = await import("@tanstack/react-start/server");
     const signal = getRequest().signal;
     let generated = 0,
       skipped = 0;
