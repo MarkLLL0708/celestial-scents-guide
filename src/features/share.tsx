@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Share2, Link2, MessageCircle, Facebook, Instagram, Music2, Sparkles, Check, Loader2 } from "lucide-react";
 import { useLanguage } from "@/i18n/provider";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { createSharedReading } from "@/data/share.functions";
 import type { ShareChapter } from "@/lib/shareSummary";
 
 const T = {
@@ -52,14 +53,15 @@ export function ShareReading({ prepare }: { prepare: () => Promise<ShareSnapshot
   const [err, setErr] = useState("");
   const [copied, setCopied] = useState(false);
   const [note, setNote] = useState("");
+  const createShared = useServerFn(createSharedReading);
 
   async function create() {
     setBusy(true); setErr("");
     try {
       const snap = await prepare();
-      const { data, error } = await supabase.from("shared_readings").insert({ lang: l, tier: snap.tier, chapters: snap.chapters }).select("id").single();
-      if (error || !data) throw error;
-      setUrl(`${window.location.origin}/share/${data.id}`);
+      const res = await createShared({ data: { lang: l, tier: snap.tier, chapters: snap.chapters } });
+      if (!res.id) throw new Error(res.error ?? "failed");
+      setUrl(`${window.location.origin}/share/${res.id}`);
     } catch { setErr(t.failed); } finally { setBusy(false); }
   }
   const text = t.invite;
