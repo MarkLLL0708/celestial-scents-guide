@@ -26,7 +26,7 @@ function KitArtwork({ name }: { name: string }) {
   );
 }
 
-export function Prescription({ chart }: { chart: TuviChart }) {
+export function Prescription({ chart, unlocked = false, onUnlock }: { chart: TuviChart; unlocked?: boolean; onUnlock?: () => void }) {
   const { lang } = useLanguage();
   const vi = lang === "vi";
   const rx = useMemo(() => prescribe(chart), [chart]);
@@ -81,7 +81,16 @@ export function Prescription({ chart }: { chart: TuviChart }) {
 
       <div className="rx-step">
         <p className="rx-num">{vi ? `Bộ ${cap.id}: nước hoa 5ml + ${cap.lip.vi} · ${price} + phí ship J&T` : `${cap.id} kit: 5ml perfume + ${cap.lip.en} · ${price} + J&T shipping`}</p>
-        <RemedyCheckout capsule={cap.id} />
+        {unlocked ? <RemedyCheckout capsule={cap.id} /> : (
+          <div className="rx-lock">
+            <p className="label">🔒 {vi ? "Đặc quyền mở khóa bản đồ vận mệnh" : "Exclusive destiny reading privilege"}</p>
+            <h4>{vi ? "Thỉnh Đơn Bồi Mệnh sau khi mở khóa lá số" : "Claim your Remedy Kit with your full reading"}</h4>
+            <p className="muted">{vi
+              ? `Đơn bồi mệnh được điều chế riêng dựa trên toàn bộ 12 cung và hạn vận 2026–2028. Mở khóa lá số trọn gói để được quyền đặt bộ Nước hoa 5ml & Son Dior (${price}).`
+              : `Custom remedies are formulated only after verifying all 12 palaces and your 2026–2028 cycles. Unlock your complete reading to order the 5ml Scent & Dior Lipstick set (${price}).`}</p>
+            <button type="button" className="cta-box rx-lock-cta" onClick={onUnlock}>{vi ? "✦ Mở khóa lá số để thỉnh đơn bồi mệnh (199.000₫) →" : "✦ Unlock reading to claim remedy kit (199,000₫) →"}</button>
+          </div>
+        )}
       </div>
       <p className="small muted">{vi ? "Hương và sắc là điểm tựa biểu tượng cho sự chú tâm hằng ngày, không thay đổi vận mệnh hay đảm bảo kết quả." : "Scent and shade are symbolic anchors for daily attention; they do not change fate or guarantee outcomes."}</p>
     </section>

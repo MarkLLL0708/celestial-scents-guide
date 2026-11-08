@@ -254,7 +254,7 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
         ) : tab === "match" ? (
           <MatchForm chart={chart} year={year} />
         ) : section ? (
-          <><Sections sections={[section]} /><AltarInvite />{done["self"] && <><Prescription chart={chart} />{isPremium ? <ReadingGuarantee /> : <MasterCta />}</>}<ShareReading prepare={prepareShare} /></>
+          <><Sections sections={[section]} /><AltarInvite />{done["self"] && <><Prescription chart={chart} unlocked={isPremium} onUnlock={() => { const p = TABS.find((x) => x.paid); if (p) { setTab(p.id); window.scrollTo({ top: 0, behavior: "smooth" }); } }} />{isPremium ? <ReadingGuarantee /> : <MasterCta />}</>}<ShareReading prepare={prepareShare} /></>
         ) : errors[tab] ? (
           <div className="stack"><p role="alert">{errors[tab]}</p><Button type="button" variant="outline" onClick={() => void load(tab)}>{lang === "vi" ? "Thử lại" : "Try again"}</Button></div>
         ) : (

@@ -187,6 +187,8 @@ export const startRemedyCheckout = createServerFn({ method: "POST" })
     const { isProvince, shippingFor } = await import("@/lib/shipping");
     const { REMEDY_KIT_PRICE_VND } = await import("@/lib/tuvi/remedy-capsules");
     if (!isProvince(data.province)) throw new Error("Unknown province.");
+    const { data: ent } = await context.supabase.from("entitlements").select("premium").eq("user_id", context.userId).maybeSingle();
+    if (!ent?.premium) throw new Error("The remedy kit is available after unlocking the full reading.");
     const shipping = shippingFor(data.province);
     const amount = REMEDY_KIT_PRICE_VND + shipping;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
