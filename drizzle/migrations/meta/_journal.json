@@ -127,6 +127,13 @@
       "when": 1793790838233,
       "tag": "0017_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1794125707838,
+      "tag": "0018_lock_shared_readings_and_ai_quotas",
+      "breakpoints": true
     }
   ]
 }
