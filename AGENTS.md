@@ -44,6 +44,7 @@
 
 - Paid access lives in entitlements/orders/consultation_bookings/guarantee_claims, written only by server code or the service-role settle_sepay_payment function from the verified SePay webhook, so customers can never unlock themselves; pricing and claim windows live in the tested src/lib/membership.ts.
 - The home-page lucky number check computes Bát Cực Linh Số pairs in the pure src/lib/numbers/bacuc.ts (tested) and only asks the live skill writer to explain them against the calculated chart, so energies are never AI-invented.
-- Shared reading summaries are teaser snapshots (src/lib/shareSummary.ts) stored in public shared_readings and shown at /share/$id, so shared links never carry names or birth details.
+- Shared reading summaries are teaser snapshots (src/lib/shareSummary.ts) created and read only through validated server functions (shared_readings has no client policies) and shown at /share/$id, so shared links never carry names or birth details and the table cannot be listed or spammed directly.
+- Anonymous AI and share endpoints go through src/lib/ai/quota.server.ts (hashed edge IP, per-visitor and global daily caps logged in ask_usage), so free features stay sign-in-free without unbounded AI spend.
 - Sales-link attribution is first-touch: ?ref codes are counted by a public click recorder and credited to the visitor's account on sign-in (sales_attributions), and the /admin dashboard computes per-link revenue from paid orders server-side, so salespeople can't inflate their own numbers.
 - The owner account is routed to /admin (login, /you, header icon, menu) via src/lib/owner.ts for navigation only; admin data still requires the server-side admin role.
