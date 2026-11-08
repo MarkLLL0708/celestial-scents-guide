@@ -3726,6 +3726,6 @@ button.cta-box {
 .chat-zalo:hover { opacity: 0.85; }
 
 /* Remedy kit lock for free readers */
-.rx-lock { margin-top: 16px; padding: clamp(16px, 4vw, 24px); border: 1px solid var(--brass, currentColor); border-radius: 12px; display: grid; gap: 10px; text-align: center; }
+.rx-lock { margin-top: 16px; padding: clamp(16px, 4vw, 24px); border: 1px solid var(--accent); border-radius: 12px; background: color-mix(in oklab, var(--accent) 6%, transparent); display: grid; gap: 10px; text-align: center; }
 .rx-lock h4 { margin: 0; }
 .rx-lock-cta { justify-self: center; white-space: normal; }
