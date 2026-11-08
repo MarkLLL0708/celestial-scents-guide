@@ -48,8 +48,9 @@ export const liveAsk = createServerFn({ method: "POST" })
     const count = async (from: string, own: boolean) => {
       let q = supabaseAdmin.from("ask_usage").select("id", { count: "exact", head: true }).gte("created_at", from).in("source", ["ai", "fallback"]);
       if (own) q = q.eq("subject", subject);
-      const { count: n } = await q;
-      return n ?? 0;
+      const { count: n, error } = await q;
+      // Fail closed: if usage cannot be checked, treat the visitor as over the limit.
+      return error ? Number.MAX_SAFE_INTEGER : n ?? 0;
     };
     const [hour, day, global] = await Promise.all([count(since(3600e3), true), count(since(86400e3), true), count(since(86400e3), false)]);
     const limit = checkLimit(hour, day, global);
