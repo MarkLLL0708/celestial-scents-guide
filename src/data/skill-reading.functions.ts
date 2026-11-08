@@ -38,10 +38,18 @@ async function run(data: ReadingInput, allowed: readonly string[]) {
   }
 }
 
-/** Free reading (no sign-in): personality + December 2026 – June 2027 only. */
+/** Free reading (no sign-in): personality + December 2026 – June 2027 only. Capped per visitor and globally so anonymous traffic cannot run up AI costs. */
 export const skillReading = createServerFn({ method: "POST" })
   .inputValidator(readingInput)
-  .handler(async ({ data }) => run(data, FREE_TOPICS));
+  .handler(async ({ data }) => {
+    const { takeQuota } = await import("@/lib/ai/quota.server");
+    let allowed = false;
+    try { allowed = await takeQuota("skill", data.lang); } catch (e) { console.error("skillReading quota", e); }
+    if (!allowed) {
+      return { sections: [] as { id: string; title: string; lines: string[] }[], error: data.lang === "vi" ? "Hôm nay bạn đã xem rất nhiều bài luận. Vui lòng quay lại sau ít phút." : "You've requested many readings in a short time. Please try again a little later." };
+    }
+    return run(data, FREE_TOPICS);
+  });
 
 /** Premium chapters: signed in and paid. The server checks the entitlement; the screen cannot unlock it. */
 export const premiumReading = createServerFn({ method: "POST" })

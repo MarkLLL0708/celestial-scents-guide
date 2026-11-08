@@ -17,8 +17,8 @@ export interface VoiceReading { truth: string; cost: string; scent: string; ritu
 const output = z.object({ truth: z.string(), cost: z.string(), scent: z.string(), ritual: z.string().default(""), sections: z.array(z.string()).default([]), blocks: z.array(z.string()).default([]), summary: z.string().default("") });
 const cache = new Map<string, VoiceReading>();
 const pending = new Map<string, Promise<VoiceReading>>();
-async function generate(data: VoiceInput, signal: AbortSignal): Promise<VoiceReading> {
-  const apiKey = process.env["LOVABLE_API_KEY"] ?? "";
+async function generate(data: VoiceInput, signal: AbortSignal, aiAllowed = true): Promise<VoiceReading> {
+  const apiKey = aiAllowed ? process.env["LOVABLE_API_KEY"] ?? "" : "";
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key) throw new Error("Catalogue unavailable.");
@@ -90,8 +90,14 @@ export async function handleWriteReading(req: Request): Promise<Response> {
     const cached = cache.get(key);
     if (cached) return json(cached);
     let work = pending.get(key);
-    if (!work) { work = generate(parsed.data, req.signal); pending.set(key, work); }
-    try { const reading = await work; if (cache.size >= 150) cache.clear(); cache.set(key, reading); return json(reading); }
+    if (work) return json(await work);
+    // Anonymous visitors are capped per visitor and globally; over the cap they get the written backup with no AI call.
+    const { takeQuota } = await import("@/lib/ai/quota.server");
+    let aiAllowed = false;
+    try { aiAllowed = await takeQuota("reading", parsed.data.language, req); } catch (e) { console.error("write-reading quota", e); }
+    work = generate(parsed.data, req.signal, aiAllowed);
+    pending.set(key, work);
+    try { const reading = await work; if (aiAllowed) { if (cache.size >= 150) cache.clear(); cache.set(key, reading); } return json(reading); }
     finally { pending.delete(key); }
   } catch (error) {
     const status = error && typeof error === "object" && "statusCode" in error && typeof error.statusCode === "number" ? error.statusCode : 502;

@@ -29,14 +29,11 @@ export const backupAsk = createServerFn({ method: "POST" })
     return writeAskBackup(data);
   });
 
+/** Hashed edge-set connecting IP. Client headers (e.g. a made-up Authorization value) can no longer mint fresh limit buckets. */
 async function subjectFor(): Promise<string> {
   const { getRequest } = await import("@tanstack/react-start/server");
-  const req = getRequest();
-  const auth = req.headers.get("authorization") ?? "";
-  const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0] ?? "local";
-  const raw = auth.startsWith("Bearer ") && auth.length > 40 ? `u:${auth.slice(-40)}` : `ip:${ip}`;
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+  const { visitorSubject } = await import("@/lib/ai/quota.server");
+  return visitorSubject(getRequest());
 }
 
 export const liveAsk = createServerFn({ method: "POST" })
