@@ -1,5 +1,4 @@
 import { SIGN_ORDER as SIGNS } from "@/config/scentMap";
-import { liveAsk, backupAsk } from "./ask.functions";
 import { normaliseQuestion } from "@/lib/ask/live";
 import { en } from "@/i18n/en";
 import { resolveTexts } from "@/lib/library/resolve";
@@ -411,51 +410,6 @@ export async function getRevealTraits(chart: Chart, lang: "en" | "vi") {
   return keys.map((key, i) => ({ text: signLine(lang, key.split(".")[1], i as 0 | 1 | 2), fromLibrary: false }));
 }
 
-export async function askNotes(
-  question: string,
-  category: Theme,
-  chartId: string,
-  lang: "en" | "vi",
-): Promise<AstroAnswer> {
-  if (!question.trim()) throw new Error("EMPTY_QUESTION");
-  const { chart } = await getChartById(chartId);
-  const date = todayDate();
-  const { dayFor, localNoon } = await engine();
-  const plan = dayFor(natalLongitudes(chart), localNoon(date), skipFor(chart));
-  const hit = plan.aspects.find((a) => a.theme === category) ?? plan.aspects[0];
-  const aspect = hit;
-  const theme = aspect?.theme ?? category;
-  const transit: Transit = aspect
-    ? toTransit(aspect)
-    : { transiting: "moon", aspect: "conjunct", natal: "sun", orb: 0, theme, strength: 1 };
-  const selectedRitual = variedRitual(question.trim(), lang);
-  const ritualId = selectedRitual.id;
-  const sky = aspect ? aspectKind(transit) : "quiet";
-  // Both live and backup prose are server-owned; only calculated context leaves the browser.
-  const t = dict(lang);
-  const capsule = await getCapsule(chartId, lang, ritualId).catch(() => []);
-  // Rotate among the best few balance matches so different questions don't all name the same bottle.
-  const ranked = rankForBalance(capsule.map((p) => p.perfume), chart.elements);
-  const spread = [...question.trim().toLowerCase()].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 0);
-  const pick = ranked[spread % Math.max(1, Math.min(3, ranked.length))];
-  const data = {
-    question: question.trim().slice(0, 300), theme: category, lang,
-    sun: chart.sun, moon: chart.moon, rising: chart.rising,
-    transit: transitLabel(t, transit), sky, ritual: selectedRitual.action,
-    elements: chart.elements, smell_words: pick?.smell_words ?? [],
-    perfume: pick ? (lang === "vi" && pick.name_vi ? pick.name_vi : pick.name) : null,
-    notes: pick ? [...pick.top_notes, ...pick.heart_notes].slice(0, 2).join(", ") : "",
-  };
-  const lipId = pickLip(chart.elements, data.question).id;
-  try {
-    const res = await liveAsk({ data });
-    if (res.ok) return { transit, answer: res.answer, ritualId, perfumeId: pick?.id, lipId, source: "ai" };
-    return { transit, answer: res.answer, ritualId: res.ritualId, perfumeId: pick?.id, lipId, source: res.reason === "limited" ? "limited" : "fallback" };
-  } catch {
-    const backup = await backupAsk({ data });
-    return { transit, ...backup, perfumeId: pick?.id, lipId, source: "fallback" };
-  }
-}
 function transitLabel(t: ReturnType<typeof dict>, tr: Transit) {
   const w = t as unknown as Record<string, string>;
   return `${w[tr.transiting] ?? tr.transiting} ${tr.aspect} natal ${w[tr.natal] ?? tr.natal}`.slice(0, 80);

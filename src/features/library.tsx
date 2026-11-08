@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/provider";
 import { useAccount } from "@/data/auth";
 import * as cloud from "@/data/library.functions";
-import { askUsage } from "@/data/ask.functions";
+import { askUsage } from "@/data/usage.functions";
 import { kinds, listKeys, type LibraryKind } from "@/lib/library/keys";
 import { ScentDialog } from "@/components/scent/dialog";
 import { StateMessage } from "./shared";
