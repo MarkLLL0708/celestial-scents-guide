@@ -67,6 +67,9 @@ export const liveAsk = createServerFn({ method: "POST" })
     const { pickLip, lipName, lipLine } = await import("@/lib/lips");
     const lip = pickLip(data.elements, data.question);
     const prompt = JSON.stringify({ ...data, balance: chartBalance(data.elements), lip: { name: lipName(lip), colour: lip.colour[data.lang], finish: lip.finish, builds: lip.element } });
+    // Reserve the call before contacting the model so parallel bursts are counted; promoted to "ai" on success.
+    const { data: reserved } = await supabaseAdmin.from("ask_usage").insert({ subject, source: "fallback", lang: data.lang }).select("id").single();
+    const promote = () => reserved ? supabaseAdmin.from("ask_usage").update({ source: "ai" }).eq("id", reserved.id) : log("ai");
     try {
       const { streamText } = await import("ai");
       const { createOpenAI } = await import("@ai-sdk/openai");
@@ -86,15 +89,13 @@ export const liveAsk = createServerFn({ method: "POST" })
       const text = await res.text;
       const body = text.trim();
       if (!body || validateLiveAnswer(body).length || voiceIssue([body], data.lang)) {
-        await log("fallback");
         return { ok: false as const, reason: "invalid" as const, ...backup(hour) };
       }
-      await log("ai");
+      await promote();
       // Every answer carries the lip pick; add the code-written line if the model skipped it.
       const withLip = body.includes(lip.line) ? body : `${body}\n\n${lipLine(data.lang, data.elements, lip)}`;
       return { ok: true as const, answer: withLip };
     } catch {
-      await log("fallback");
       return { ok: false as const, reason: "unavailable" as const, ...backup(hour) };
     }
   });
