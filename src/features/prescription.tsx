@@ -83,12 +83,13 @@ export function Prescription({ chart, unlocked = false, onUnlock }: { chart: Tuv
         <p className="rx-num">{vi ? `Bộ ${cap.id}: nước hoa 5ml + ${cap.lip.vi} · ${price} + phí ship J&T` : `${cap.id} kit: 5ml perfume + ${cap.lip.en} · ${price} + J&T shipping`}</p>
         {unlocked ? <RemedyCheckout capsule={cap.id} /> : (
           <div className="rx-lock">
-            <p className="label">🔒 {vi ? "Đặc quyền mở khóa bản đồ vận mệnh" : "Exclusive destiny reading privilege"}</p>
-            <h4>{vi ? "Thỉnh Đơn Bồi Mệnh sau khi mở khóa lá số" : "Claim your Remedy Kit with your full reading"}</h4>
+            <p className="label">✦ {vi ? "Đơn Bồi Mệnh · The Bespoke Remedy" : "The Bespoke Remedy"}</p>
+            <h4>{vi ? "Dành riêng cho bản đồ vận mệnh hoàn chỉnh" : "Reserved for readers of the full chart"}</h4>
             <p className="muted">{vi
-              ? `Đơn bồi mệnh được điều chế riêng dựa trên toàn bộ 12 cung và hạn vận 2026–2028. Mở khóa lá số trọn gói để được quyền đặt bộ Nước hoa 5ml & Son Dior (${price}).`
-              : `Custom remedies are formulated only after verifying all 12 palaces and your 2026–2028 cycles. Unlock your complete reading to order the 5ml Scent & Dior Lipstick set (${price}).`}</p>
-            <button type="button" className="cta-box rx-lock-cta" onClick={onUnlock}>{vi ? "✦ Mở khóa lá số để thỉnh đơn bồi mệnh (199.000₫) →" : "✦ Unlock reading to claim remedy kit (199,000₫) →"}</button>
+              ? "Để hương thơm và sắc son phát huy đúng vai trò trợ lực, mỗi bộ sản phẩm được điều phối dựa trên toàn bộ 12 cung và đại vận 10 năm. Quyền thỉnh bộ sản phẩm mở ra bên trong bản đồ vận mệnh đầy đủ."
+              : "To ensure scent and pigment genuinely restore elemental balance, each kit is aligned with your full 12 palaces and 10-year transit cycles. Order access is unlocked inside your complete reading."}</p>
+            <button type="button" className="cta-box rx-lock-cta" onClick={onUnlock}>{vi ? "✦ Mở khóa bản đồ vận mệnh toàn diện (199.000₫) →" : "✦ View your complete 12-palace reading (199,000₫) →"}</button>
+            <p className="small muted">{vi ? `Bộ bồi mệnh vật lý (${price}) sẵn sàng bên trong sau khi mở khóa.` : `Physical remedy set (${price}) available to order inside.`}</p>
           </div>
         )}
       </div>
