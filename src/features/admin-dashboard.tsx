@@ -89,7 +89,7 @@ export function AdminDashboard() {
                   return (
                     <tr key={l.code}>
                       <td>{l.name}</td>
-                      <td><button className="admin-copy" onClick={() => void navigator.clipboard?.writeText(url)}>{url} ⧉</button></td>
+                      <td><CopyLink url={url} /></td>
                       <td>{l.clicks}</td><td>{l.signups}</td><td>{l.sales}</td><td>{vnd(l.revenue)}</td>
                       <td><Button size="sm" variant="outline" onClick={() => { if (confirm(`Delete link for ${l.name}?`)) void remove({ data: { code: l.code } }).then(load); }}>Delete</Button></td>
                     </tr>
@@ -115,6 +115,30 @@ export function AdminDashboard() {
           ))}
         </section>
       )}
+    </div>
+  );
+}
+
+/** Copies a sales link with visible feedback; falls back to a hidden textarea where the clipboard API is blocked. */
+function CopyLink({ url }: { url: string }) {
+  const [done, setDone] = useState(false);
+  const copy = async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(url); ok = true; } catch { /* fall back */ }
+    if (!ok) {
+      const ta = document.createElement("textarea");
+      ta.value = url; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, url.length);
+      try { ok = document.execCommand("copy"); } catch { ok = false; }
+      ta.remove();
+    }
+    if (ok) { setDone(true); setTimeout(() => setDone(false), 2000); }
+    else window.prompt("Copy this link:", url);
+  };
+  return (
+    <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
+      <span style={{ userSelect: "all", wordBreak: "break-all" }}>{url}</span>
+      <Button type="button" size="sm" variant={done ? "default" : "outline"} onClick={() => void copy()}>{done ? "Copied! ✓" : "Copy"}</Button>
     </div>
   );
 }
