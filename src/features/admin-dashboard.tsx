@@ -118,3 +118,27 @@ export function AdminDashboard() {
     </div>
   );
 }
+
+/** Copies a sales link with visible feedback; falls back to a hidden textarea where the clipboard API is blocked. */
+function CopyLink({ url }: { url: string }) {
+  const [done, setDone] = useState(false);
+  const copy = async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(url); ok = true; } catch { /* fall back */ }
+    if (!ok) {
+      const ta = document.createElement("textarea");
+      ta.value = url; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, url.length);
+      try { ok = document.execCommand("copy"); } catch { ok = false; }
+      ta.remove();
+    }
+    if (ok) { setDone(true); setTimeout(() => setDone(false), 2000); }
+    else window.prompt("Copy this link:", url);
+  };
+  return (
+    <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
+      <span style={{ userSelect: "all", wordBreak: "break-all" }}>{url}</span>
+      <Button type="button" size="sm" variant={done ? "default" : "outline"} onClick={() => void copy()}>{done ? "Copied! ✓" : "Copy"}</Button>
+    </div>
+  );
+}
