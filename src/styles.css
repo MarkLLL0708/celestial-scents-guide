@@ -3711,6 +3711,11 @@ button.cta-box {
 .admin-table-wrap { overflow-x: auto; }
 .admin-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
 .admin-table th, .admin-table td { text-align: left; padding: 10px 8px; border-bottom: var(--rule) solid var(--border); vertical-align: middle; }
+.admin-field { display: flex; flex-direction: column; gap: 8px; }
+.admin-input { width: 100%; box-sizing: border-box; min-height: 46px; padding: 10px 14px; border: 1px solid var(--border); background: var(--bg); color: inherit; font: inherit; font-size: 16px; border-radius: 0; }
+.admin-input:focus { outline: none; border-color: var(--accent); }
+.admin-link-box { display: flex; gap: 8px; align-items: center; min-width: 260px; }
+.admin-link-box .admin-input { min-height: 38px; font-size: 14px; }
 .admin-copy { background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; word-break: break-all; text-align: left; }
 
 .chat-zalo {
