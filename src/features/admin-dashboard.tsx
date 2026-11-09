@@ -89,7 +89,7 @@ export function AdminDashboard() {
                   return (
                     <tr key={l.code}>
                       <td>{l.name}</td>
-                      <td><button className="admin-copy" onClick={() => void navigator.clipboard?.writeText(url)}>{url} ⧉</button></td>
+                      <td><CopyLink url={url} /></td>
                       <td>{l.clicks}</td><td>{l.signups}</td><td>{l.sales}</td><td>{vnd(l.revenue)}</td>
                       <td><Button size="sm" variant="outline" onClick={() => { if (confirm(`Delete link for ${l.name}?`)) void remove({ data: { code: l.code } }).then(load); }}>Delete</Button></td>
                     </tr>
