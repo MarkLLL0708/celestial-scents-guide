@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
@@ -75,10 +75,10 @@ export function AdminDashboard() {
         <section className="stack">
           <form onSubmit={addLink} className="member-card stack">
             <h2>Create a sales link</h2>
-            <label>Salesperson name<input className="input" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} /></label>
-            <label>Short code (letters, numbers, dashes)<input className="input" required pattern="[a-zA-Z0-9-]{2,32}" value={code} onChange={(e) => setCode(e.target.value)} placeholder="lan" /></label>
+            <label className="admin-field">Salesperson name<input className="admin-input" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ngan" /></label>
+            <label className="admin-field">Short code (letters, numbers, dashes)<input className="admin-input" required pattern="[a-zA-Z0-9-]{2,32}" value={code} onChange={(e) => setCode(e.target.value)} placeholder="e.g. 001" /></label>
             {msg && <p role="alert">{msg}</p>}
-            <Button type="submit">Create link</Button>
+            <div><Button type="submit">Create link</Button></div>
           </form>
           {data.links.length === 0 ? <p className="muted">No sales links yet.</p> : (
             <div className="admin-table-wrap">
@@ -122,23 +122,22 @@ export function AdminDashboard() {
 /** Copies a sales link with visible feedback; falls back to a hidden textarea where the clipboard API is blocked. */
 function CopyLink({ url }: { url: string }) {
   const [done, setDone] = useState(false);
-  const copy = async () => {
+  const ref = useRef<HTMLInputElement>(null);
+  const copy = () => {
+    const el = ref.current;
     let ok = false;
-    try { await navigator.clipboard.writeText(url); ok = true; } catch { /* fall back */ }
-    if (!ok) {
-      const ta = document.createElement("textarea");
-      ta.value = url; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, url.length);
+    if (el) {
+      el.focus(); el.select(); el.setSelectionRange(0, url.length);
       try { ok = document.execCommand("copy"); } catch { ok = false; }
-      ta.remove();
     }
-    if (ok) { setDone(true); setTimeout(() => setDone(false), 2000); }
-    else window.prompt("Copy this link:", url);
+    if (!ok && navigator.clipboard) navigator.clipboard.writeText(url).then(() => setDone(true)).catch(() => {});
+    if (ok) setDone(true);
+    setTimeout(() => setDone(false), 2500);
   };
   return (
-    <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
-      <span style={{ userSelect: "all", wordBreak: "break-all" }}>{url}</span>
-      <Button type="button" size="sm" variant={done ? "default" : "outline"} onClick={() => void copy()}>{done ? "Copied! ✓" : "Copy"}</Button>
+    <div className="admin-link-box">
+      <input ref={ref} className="admin-input" readOnly value={url} onFocus={(e) => e.currentTarget.select()} aria-label="Sales link" />
+      <Button type="button" size="sm" variant={done ? "default" : "outline"} onClick={copy}>{done ? "Copied! ✓" : "Copy"}</Button>
     </div>
   );
 }
