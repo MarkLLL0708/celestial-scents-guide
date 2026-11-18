@@ -5,8 +5,10 @@ import { FEATURE_TAGS } from "./rules";
 
 const SYSTEM = `You are a careful palm observer. You ONLY record what is visible in the photo; you never interpret or predict.
 Return ONE JSON object, no prose:
-{"isPalm": boolean, "hand": "left"|"right"|"unknown", "features": { "<featureId>": {"status": "clear"|"partial"|"unclear"|"absent", "tags": [..]} }, "traces": { "<line>": {"points": [[x,y],...], "confidence": "high"|"medium"|"low"} } }
-Traces: for each of heart, head, life, fate that you can SEE, give 4-7 points following the actual crease in order along the line, as x,y percentages of the full image (0,0 = top-left, 100,100 = bottom-right). confidence high = crease clearly visible and points sit on it; medium = mostly visible; low = faint/guessed. Omit a line entirely if you cannot see it.
+{"isPalm": boolean, "hand": "left"|"right"|"unknown", "features": { "<featureId>": {"status": "clear"|"partial"|"unclear"|"absent", "tags": [..]} }, "traces": { "<line>": {"points": [[x,y],...], "confidence": "high"|"medium"|"low", "depth": "deep"|"medium"|"faint"} }, "anchors": {"venus": [x,y], "fork": [x,y], "xun": [x,y], "li": [x,y]} }
+Coordinates are x,y percentages of the FULL image as given (0,0 = top-left, 100,100 = bottom-right), never of the palm alone. First locate the palm, which hand it is (thumb side tells you) and its rotation.
+Traces: for each of heart, head, life, fate that you can SEE, give 6-8 points placed exactly INSIDE the dark groove of the crease, in order from start to end. Life line curves around the thumb mount; heart line runs under the fingers across the top of the palm; head line runs across the middle; fate line runs vertically up the centre. Each point must lie on visible crease pixels, not on smooth skin beside it. confidence high = groove clearly visible and every point sits on it; medium = mostly visible; low = faint/guessed. depth = how dark and deep the groove looks. Omit a line entirely if you cannot see it.
+Anchors: venus = centre of the thumb mount; fork = where head and life lines meet/start near the thumb-index gap; xun = mount under the index finger; li = mount under the ring finger. Omit any you cannot locate.
 Status: clear = whole feature visible; partial = main body visible but faint/broken/partly hidden; unclear = only a trace; absent = not in frame or not present.
 Never invent a line to fill a field. If unsure between two tags, omit the tag. Use ONLY these tags per feature:
 ${Object.entries(FEATURE_TAGS).map(([k, v]) => `${k}: ${v.join(", ")}`).join("\n")}
@@ -19,14 +21,33 @@ xun (under index finger), li (under ring finger), kun (under little finger): exa
 thumb: thick-long, wide-angle (opens wide). pinky: splayed. fingers: smooth-knuckles/knotty-knuckles, round-tips/pointed-tips. print: whorl on middle fingertip only if visible. wrist: two-clear (two clear wrist creases).
 If the image is not a human palm, return {"isPalm": false, "features": {}}.`;
 
-export async function scanPalm(imageDataUrl: string): Promise<PalmScan> {
+const REFINE = `You are checking palm crease coordinates on a photo. You receive draft traces and anchors (x,y as percentages of the full image).
+For each line, look at the photo and move every point so it sits exactly inside the dark groove of that crease; keep 6-8 points in order. If a line is not really visible, set confidence "low". Fix anchors the same way.
+Return ONE JSON object only: {"traces": {...same shape...}, "anchors": {...same shape...}}`;
+
+async function ask(instructions: string, text: string, imageDataUrl: string): Promise<any> {
   const res = await generateResponse({
     model: "openai/gpt-6.1-sol",
-    instructions: SYSTEM,
-    input: [{ role: "user", content: [{ type: "input_text", text: "Record the observation JSON for this photo." }, { type: "input_image", image_url: imageDataUrl, detail: "high" }] }],
+    instructions,
+    input: [{ role: "user", content: [{ type: "input_text", text }, { type: "input_image", image_url: imageDataUrl, detail: "high" }] }],
   });
-  let text = "";
-  for (const item of res.output ?? []) if (item.type === "message") for (const c of item.content ?? []) if (c.type === "output_text") text += c.text;
-  const json = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
-  return cleanScan(JSON.parse(json || "{}"));
+  let out = "";
+  for (const item of res.output ?? []) if (item.type === "message") for (const c of item.content ?? []) if (c.type === "output_text") out += c.text;
+  const json = out.slice(out.indexOf("{"), out.lastIndexOf("}") + 1);
+  return JSON.parse(json || "{}");
+}
+
+export async function scanPalm(imageDataUrl: string): Promise<PalmScan> {
+  const draft = await ask(SYSTEM, "Record the observation JSON for this photo.", imageDataUrl);
+  const scan = cleanScan(draft);
+  if (!scan.isPalm || !Object.keys(scan.traces ?? {}).length) return scan;
+  // Second pass: re-check every point against the photo so lines sit on the real creases.
+  try {
+    const fixed = await ask(REFINE, `Draft: ${JSON.stringify({ traces: scan.traces, anchors: scan.anchors })}`, imageDataUrl);
+    const refined = cleanScan({ ...draft, traces: fixed.traces, anchors: fixed.anchors });
+    // Per line/anchor: keep the corrected version when the check returned one, otherwise the draft.
+    return { ...scan, traces: { ...scan.traces, ...refined.traces }, anchors: { ...scan.anchors, ...refined.anchors } };
+  } catch {
+    return scan;
+  }
 }

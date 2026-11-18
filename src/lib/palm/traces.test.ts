@@ -21,3 +21,16 @@ describe("palm crease traces", () => {
     expect(d.endsWith("50 40")).toBe(true);
   });
 });
+
+import { cleanAnchors, mirrorPath, visibleTrace } from "./traces";
+describe("palm anchors and visibility", () => {
+  it("hides low-confidence traces", () => {
+    expect(visibleTrace({ points: [], confidence: "low" })).toBeUndefined();
+    expect(visibleTrace({ points: [], confidence: "medium" })).toBeDefined();
+  });
+  it("keeps only in-frame known anchors", () => {
+    expect(cleanAnchors({ venus: [30, 70], fork: [120, 5], bogus: [1, 1] })).toEqual({ venus: [30, 70] });
+  });
+  it("mirrors x but not y", () => expect(mirrorPath("M20 52 C 32 48")).toBe("M80 52 C 68 48"));
+  it("keeps valid depth", () => expect(cleanTraces({ life: { points: [[1, 1], [2, 2], [3, 3]], confidence: "high", depth: "deep" } }).life?.depth).toBe("deep"));
+});

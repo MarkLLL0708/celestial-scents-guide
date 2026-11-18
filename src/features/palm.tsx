@@ -11,7 +11,7 @@ import { analyzePalm, palmAccess, palmFullReading, palmTestReading, startPalmChe
 import { PaymentDialog, type Checkout } from "@/features/payment";
 import { PALM_PRICE_VND } from "@/lib/membership";
 import palmPhoto from "@/assets/palm-photo.jpg";
-import { isEstimate, tracePath, type Traces } from "@/lib/palm/traces";
+import { isEstimate, mirrorPath, tracePath, visibleTrace, type Anchors, type AnchorKey, type Traces } from "@/lib/palm/traces";
 import { freeReading, fullReading, type PalmScan } from "@/lib/palm/engine";
 
 const SCAN_KEY = "tuvi12:palm-scan";
@@ -51,14 +51,29 @@ const LINE_INFO: Record<LineKey, { vi: [string, string, string]; en: [string, st
   life: { vi: ["Sinh Mệnh", "Đường Sinh Đạo", "Chủ về sức khỏe, sinh lực và những lần đổi đời."], en: ["Life", "Life line", "Governs health, vitality and life changes."] },
 };
 
+const ANCHOR_LABELS: Record<AnchorKey, { vi: string; en: string }> = {
+  venus: { vi: "Gò Kim Tinh", en: "Venus mount" },
+  fork: { vi: "Giao Trí – Sinh", en: "Head–Life fork" },
+  xun: { vi: "Cung Tốn", en: "Xun palace" },
+  li: { vi: "Cung Ly", en: "Li palace" },
+};
+const ANCHOR_FOR: Record<LineKey, AnchorKey> = { heart: "li", fate: "xun", head: "fork", life: "venus" };
+const DEPTH_LABEL = { deep: { vi: "Sâu", en: "Deep" }, medium: { vi: "Vừa", en: "Medium" }, faint: { vi: "Mờ", en: "Faint" } } as const;
+
 /** Interactive overlay: glowing lines over the palm photo, auto-playing until the reader taps one. */
-function PalmMap({ photo, lang, texts, traces }: { photo: string | null; lang: "vi" | "en"; texts: Partial<Record<LineKey, string>>; traces?: Traces }) {
+function PalmMap({ photo, lang, texts, traces, anchors, hand }: { photo: string | null; lang: "vi" | "en"; texts: Partial<Record<LineKey, string>>; traces?: Traces; anchors?: Anchors; hand?: string }) {
   const [active, setActive] = useState<LineKey>("heart");
   const [ratio, setRatio] = useState<string | undefined>(undefined);
-  // Traces only apply to the photo they were detected on; without it, show the guide palm and guide paths.
+  // Traces only apply to the photo they were detected on; low-confidence lines are hidden instead of drawn off the crease.
   const own = Boolean(photo && traces);
-  const pathFor = (k: LineKey) => (own && traces?.[k] ? tracePath(traces[k]!.points) : LINE_PATHS[k]);
-  const estimate = !own || isEstimate(traces?.[active]);
+  const guide = (k: LineKey) => (own && hand === "right" ? mirrorPath(LINE_PATHS[k]) : LINE_PATHS[k]);
+  const traceOf = (k: LineKey) => (own ? visibleTrace(traces?.[k]) : undefined);
+  const pathFor = (k: LineKey) => { const t = traceOf(k); return t ? tracePath(t.points) : own ? "" : guide(k); };
+  const activeTrace = traceOf(active);
+  const hidden = own && !activeTrace;
+  const estimate = !own || (activeTrace ? isEstimate(activeTrace) : false);
+  const anchor = own ? anchors?.[ANCHOR_FOR[active]] : undefined;
+  const depth = activeTrace?.depth;
   const [auto, setAuto] = useState(true);
   useEffect(() => {
     if (!auto) return;
@@ -78,10 +93,16 @@ function PalmMap({ photo, lang, texts, traces }: { photo: string | null; lang: "
       <div className="palm-map-frame" data-active={active} style={own && ratio ? { aspectRatio: ratio } : undefined}>
         <img src={photo ?? palmPhoto} alt="" className="palm-map-photo" onLoad={(e) => { const i = e.currentTarget; if (i.naturalWidth) setRatio(`${i.naturalWidth} / ${i.naturalHeight}`); }} />
         <svg className="palm-map-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {LINE_ORDER.map((k) => <path key={k + (active === k ? "-on" : "")} d={pathFor(k)} data-line={k} className={[active === k ? "on" : "", own && isEstimate(traces?.[k]) ? "est" : ""].join(" ").trim()} />)}
+          {LINE_ORDER.map((k) => { const d = pathFor(k); return d ? <path key={k + (active === k ? "-on" : "")} d={d} data-line={k} className={[active === k ? "on" : "", own && isEstimate(traceOf(k)) ? "est" : ""].join(" ").trim()} /> : null; })}
         </svg>
-        <span className="palm-map-tag" data-line={active}>{info[1]}</span>
-        {estimate && <span className="palm-map-est" role="note">{lang === "vi" ? (own ? "≈ Ước tính · đường chỉ mờ, khó nhận rõ" : "≈ Vị trí minh họa") : (own ? "≈ Estimate · crease faint or unclear" : "≈ Illustrative position")}</span>}
+        {anchor && (
+          <div key={active} className="palm-anchor" data-line={active} style={{ left: `${anchor[0]}%`, top: `${anchor[1]}%` }}>
+            <span className="palm-anchor-ring" /><span className="palm-anchor-label">{ANCHOR_LABELS[ANCHOR_FOR[active]][lang]}</span>
+          </div>
+        )}
+        <span className="palm-map-tag" data-line={active}>{info[1]}{depth ? ` · ${DEPTH_LABEL[depth][lang]}` : ""}</span>
+        {hidden ? <span className="palm-map-est" role="note">{lang === "vi" ? "Đường này mờ trong ảnh — chụp lại sáng hơn để vẽ" : "This line is faint in the photo — retake brighter to trace it"}</span>
+          : estimate && <span className="palm-map-est" role="note">{lang === "vi" ? (own ? "≈ Ước tính · đường chỉ hơi mờ" : "≈ Vị trí minh họa") : (own ? "≈ Estimate · crease slightly faint" : "≈ Illustrative position")}</span>}
       </div>
       <div className="palm-map-copy" data-line={active} aria-live="polite">
         <p className="label">✦ {info[1]} · {info[0]}</p>
@@ -216,7 +237,10 @@ export function PalmPage() {
           <h1 className="palm-title">{p.title}</h1>
           <p className="muted">{p.lead}</p>
           <div className="palm-guide">
-            <PalmPhoto className="palm-guide-art" />
+            <div className="palm-guide-frame">
+              <PalmPhoto className="palm-guide-art" />
+              <span className="palm-guide-hint">{lang === "vi" ? "Đặt lòng bàn tay vào khung, ngón tay xoè, đủ sáng" : "Fit your palm in the frame, fingers spread, good light"}</span>
+            </div>
             <ol className="palm-tips"><li>{p.tip1}</li><li>{p.tip2}</li></ol>
           </div>
           {error && <p role="alert" className="palm-error">{error}</p>}
@@ -257,7 +281,7 @@ export function PalmPage() {
   return (
     <div className="page palm-page">
       {inputs}
-      <PalmMap photo={photo} lang={lang} texts={mapTexts} traces={scan.traces} />
+      <PalmMap photo={photo} lang={lang} texts={mapTexts} traces={scan.traces} anchors={scan.anchors} hand={scan.hand} />
       <section className="palm-slip" aria-labelledby="palm-slip-h">
         <p className="label muted">{p.slip}</p>
         <h1 id="palm-slip-h" className="palm-slip-title">{r.slip}</h1>
