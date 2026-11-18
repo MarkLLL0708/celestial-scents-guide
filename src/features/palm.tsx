@@ -176,6 +176,25 @@ export function PalmPage() {
   const reset = () => { setScan(null); setPhoto(null); setPaid(null); try { localStorage.removeItem(SCAN_KEY); } catch { /* ignore */ } };
   const unlock = async () => { const c = await checkoutFn().catch(() => null); if (c) setCheckout(c); };
 
+  // Phones open the camera directly; desktops only get a single upload button.
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => { setMobile(window.matchMedia("(pointer: coarse)").matches); }, []);
+  const rememberReturn = () => { try { sessionStorage.setItem("star-notes:after-login", "/xem-chi-tay"); } catch { /* ignore */ } };
+  const bridges = (
+    <>
+      <section className="palm-card palm-bridge">
+        <h2 className="palm-h2">{p.bridgeTitle}</h2>
+        <p className="muted">{p.bridgeBody}</p>
+        <Button asChild className="cta-box"><Link to="/tu-vi">{p.bridgeCta}</Link></Button>
+      </section>
+      <section className="palm-card palm-bridge">
+        <h2 className="palm-h2">{p.masterTitle}</h2>
+        <p className="muted">{p.masterBody}</p>
+        <Button asChild variant="outline"><Link to="/master">{p.masterCta}</Link></Button>
+      </section>
+    </>
+  );
+
   const inputs = (
     <>
       <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
@@ -198,13 +217,27 @@ export function PalmPage() {
             <ol className="palm-tips"><li>{p.tip1}</li><li>{p.tip2}</li></ol>
           </div>
           {error && <p role="alert" className="palm-error">{error}</p>}
-          <div className="palm-actions">
-            <Button type="button" className="cta-box" onClick={() => camRef.current?.click()}>{p.camera}</Button>
-            <Button type="button" variant="outline" onClick={() => albumRef.current?.click()}>{p.album}</Button>
-          </div>
+          {user ? (
+            <div className="palm-actions">
+              {mobile ? (
+                <>
+                  <Button type="button" className="cta-box" onClick={() => camRef.current?.click()}>{p.camera}</Button>
+                  <Button type="button" variant="outline" onClick={() => albumRef.current?.click()}>{p.album}</Button>
+                </>
+              ) : (
+                <Button type="button" className="cta-box" onClick={() => albumRef.current?.click()}>{p.upload}</Button>
+              )}
+            </div>
+          ) : (
+            <div className="palm-card palm-bridge">
+              <h2 className="palm-h2">{p.gateTitle}</h2>
+              <p className="muted">{p.gateBody}</p>
+              <Button asChild className="cta-box"><Link to="/login" onClick={rememberReturn}>{p.gateCta}</Link></Button>
+            </div>
+          )}
           <p className="small muted">🔒 {p.privacy}</p>
-          <p className="small muted">{p.free} · {p.method}</p>
         </section>
+        {bridges}
       </div>
     );
   }
@@ -282,15 +315,11 @@ export function PalmPage() {
           <p className="muted">{p.lockBody}</p>
           <ul className="palm-lock-list">{p.lockList.map((x) => <li key={x}>{x}</li>)}</ul>
           {user ? <Button type="button" className="cta-box rx-lock-cta" onClick={() => void unlock()}>{p.unlock(vnd(PALM_PRICE_VND))}</Button>
-            : <Button asChild className="cta-box rx-lock-cta"><Link to="/login" onClick={() => { try { sessionStorage.setItem("star-notes:after-login", "/xem-chi-tay"); } catch { /* ignore */ } }}>{p.signIn}</Link></Button>}
+            : <Button asChild className="cta-box rx-lock-cta"><Link to="/login" onClick={rememberReturn}>{p.signIn}</Link></Button>}
         </section>
       )}
 
-      <section className="palm-card palm-bridge">
-        <h2 className="palm-h2">{p.bridgeTitle}</h2>
-        <p className="muted">{p.bridgeBody}</p>
-        <Button asChild className="cta-box"><Link to="/tu-vi">{p.bridgeCta}</Link></Button>
-      </section>
+      {bridges}
 
       <div className="palm-actions">
         <Button type="button" variant="outline" onClick={reset}>{p.again}</Button>
@@ -319,7 +348,6 @@ export function PalmHomeCard() {
         <h2 id="palm-home-h" className="palm-h2">{p.homeTitle}</h2>
         <p className="muted">{p.title}</p>
         <Button asChild className="cta-box"><Link to="/xem-chi-tay">{p.homeCta}</Link></Button>
-        <p className="small muted">{p.free}</p>
       </div>
     </section>
   );
