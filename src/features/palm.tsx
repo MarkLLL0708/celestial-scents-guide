@@ -13,11 +13,33 @@ import { PALM_PRICE_VND } from "@/lib/membership";
 import palmPhoto from "@/assets/palm-photo.jpg";
 import { isEstimate, mirrorPath, tracePath, visibleTrace, type Anchors, type AnchorKey, type Traces } from "@/lib/palm/traces";
 import { freeReading, fullReading, type PalmScan } from "@/lib/palm/engine";
+import { photoIssue, type PhotoIssue } from "@/lib/palm/quality";
+import { crossCheck } from "@/lib/palm/crosscheck";
+import { TUVI_KEY } from "@/features/tuvi";
+import type { TuviInput } from "@/lib/tuvi/types";
 
 const SCAN_KEY = "tuvi12:palm-scan";
 const MIN_SCAN_MS = 5200;
 
 /** Shrinks the photo in the browser (max 1280px JPEG) so only a small image is sent for scanning. */
+/** Samples the shrunk photo's centre in greyscale to warn about dark, blown-out or flat shots before scanning. */
+async function checkLight(dataUrl: string): Promise<PhotoIssue> {
+  const img = await new Promise<HTMLImageElement>((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = dataUrl; });
+  const c = document.createElement("canvas"); c.width = 64; c.height = 64;
+  const g = c.getContext("2d")!;
+  g.drawImage(img, img.width * 0.2, img.height * 0.2, img.width * 0.6, img.height * 0.6, 0, 0, 64, 64);
+  const d = g.getImageData(0, 0, 64, 64).data;
+  const lum: number[] = [];
+  for (let i = 0; i < d.length; i += 4) lum.push(0.299 * d[i]! + 0.587 * d[i + 1]! + 0.114 * d[i + 2]!);
+  return photoIssue(lum);
+}
+
+/** Classical meaning shown when a crease is too faint to trace: the mount is read instead of drawing a guessed line. */
+const FAINT_NOTE = {
+  vi: "Đường chỉ mảnh/mờ: khí huyết thiên về linh hoạt, nghĩ nhiều chiều nhưng dễ hao tâm. Phần này luận theo độ đầy của gò và sắc khí lòng bàn tay.",
+  en: "Fine/faint crease: a flexible, many-sided mind that tires easily. This part is read from the fullness of the mount and the palm's colour instead.",
+} as const;
+
 async function shrink(file: File): Promise<string> {
   const url = URL.createObjectURL(file);
   try {
@@ -101,12 +123,13 @@ function PalmMap({ photo, lang, texts, traces, anchors, hand }: { photo: string 
           </div>
         )}
         <span className="palm-map-tag" data-line={active}>{info[1]}{depth ? ` · ${DEPTH_LABEL[depth][lang]}` : ""}</span>
-        {hidden ? <span className="palm-map-est" role="note">{lang === "vi" ? "Đường này mờ trong ảnh — chụp lại sáng hơn để vẽ" : "This line is faint in the photo — retake brighter to trace it"}</span>
+        {hidden ? <span className="palm-map-est" role="note">{lang === "vi" ? "Chỉ mờ · luận theo gò bàn tay" : "Faint crease · read from the mount"}</span>
           : estimate && <span className="palm-map-est" role="note">{lang === "vi" ? (own ? "≈ Ước tính · đường chỉ hơi mờ" : "≈ Vị trí minh họa") : (own ? "≈ Estimate · crease slightly faint" : "≈ Illustrative position")}</span>}
       </div>
       <div className="palm-map-copy" data-line={active} aria-live="polite">
         <p className="label">✦ {info[1]} · {info[0]}</p>
         <p className="muted small">{info[2]}</p>
+        {hidden && <p className="palm-map-text">{FAINT_NOTE[lang]}</p>}
         {texts[active] && <p className="palm-map-text">{texts[active]}</p>}
       </div>
     </section>
@@ -167,6 +190,8 @@ export function PalmPage() {
   const [unlocked, setUnlocked] = useState(false);
   const [paid, setPaid] = useState<ReturnType<typeof fullReading> | null>(null);
   const [checkout, setCheckout] = useState<Checkout | null>(null);
+  const [pending, setPending] = useState<{ img: string; key?: string; issue: Exclude<PhotoIssue, null> } | null>(null);
+  const [cross, setCross] = useState<ReturnType<typeof crossCheck> | "none" | null>(null);
 
   // The scan (no photo) is kept on this device so sign-in and payment never lose the reading.
   useEffect(() => { try { const s = localStorage.getItem(SCAN_KEY); if (s) setScan(JSON.parse(s)); } catch { /* ignore */ } }, []);
@@ -187,6 +212,12 @@ export function PalmPage() {
     const img = await shrink(file).catch(() => null);
     const key = await file.arrayBuffer().then((b) => crypto.subtle.digest("SHA-256", b)).then((h) => Array.from(new Uint8Array(h), (x) => x.toString(16).padStart(2, "0")).join("")).catch(() => undefined);
     if (!img) { setError(p.errFailed); return; }
+    const issue = await checkLight(img).catch(() => null);
+    if (issue) { setPending({ img, key, issue }); return; }
+    await runScan(img, key);
+  };
+  const runScan = async (img: string, key?: string) => {
+    setPending(null);
     setPhoto(img); setScanning(true); setScan(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
     const started = Date.now();
@@ -197,6 +228,19 @@ export function PalmPage() {
     setScan(r.scan);
     try { localStorage.setItem(SCAN_KEY, JSON.stringify(r.scan)); } catch { /* ignore */ }
   };
+  // Tướng Mệnh Hợp Nhất: if a Tử Vi chart was made on this device, compare its Cục element with the palm.
+  useEffect(() => {
+    if (!scan) { setCross(null); return; }
+    let raw: string | null = null;
+    try { raw = sessionStorage.getItem(TUVI_KEY) ?? localStorage.getItem(TUVI_KEY); } catch { /* ignore */ }
+    if (!raw) { setCross("none"); return; }
+    let alive = true;
+    void import("@/lib/tuvi/engine").then(({ buildChart }) => {
+      const chart = buildChart(JSON.parse(raw!) as TuviInput);
+      if (alive) setCross(crossCheck(freeReading(scan, lang).element.key, chart.bureau, lang) ?? "none");
+    }).catch(() => alive && setCross("none"));
+    return () => { alive = false; };
+  }, [scan, lang]);
   const reset = () => { setScan(null); setPhoto(null); setPaid(null); try { localStorage.removeItem(SCAN_KEY); } catch { /* ignore */ } };
   const unlock = async () => { const c = await checkoutFn().catch(() => null); if (c) setCheckout(c); };
 
@@ -224,6 +268,25 @@ export function PalmPage() {
       <input ref={camRef} id="palm-camera" type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
       <input ref={albumRef} id="palm-album" type="file" accept="image/*" className="sr-only" tabIndex={-1} onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
     </>
+  );
+
+  const ISSUE = {
+    dark: { vi: "Ảnh hơi thiếu sáng nên đường chỉ khó thấy.", en: "The photo is a bit dark, so creases are hard to see." },
+    bright: { vi: "Ảnh bị chói (đèn flash/nắng gắt) làm mất đường chỉ.", en: "The photo is blown out (flash or harsh light), hiding the creases." },
+    flat: { vi: "Ảnh mờ hoặc thiếu tương phản, đường chỉ không rõ.", en: "The photo is blurry or flat, so the creases are unclear." },
+  } as const;
+  if (pending) return (
+    <div className="page palm-page">{inputs}
+      <section className="palm-card palm-bridge" role="alertdialog" aria-labelledby="palm-q-h">
+        <img src={pending.img} alt="" style={{ position: "static", display: "block", width: "100%", maxHeight: 260, objectFit: "contain", borderRadius: "var(--radius)" }} />
+        <h2 id="palm-q-h" className="palm-h2">{lang === "vi" ? "Kiểm tra ánh sáng" : "Light check"}</h2>
+        <p className="muted">{ISSUE[pending.issue][lang]} {lang === "vi" ? "Chụp lại dưới ánh sáng trực diện để luận chính xác nhất, hoặc vẫn tiếp tục với ảnh này." : "Retake in direct, even light for the most accurate reading, or continue with this photo."}</p>
+        <div className="palm-actions">
+          <Button asChild className="cta-box"><label htmlFor={mobile ? "palm-camera" : "palm-album"}>{lang === "vi" ? "Chụp lại" : "Retake"}</label></Button>
+          <Button type="button" variant="outline" onClick={() => void runScan(pending.img, pending.key)}>{lang === "vi" ? "Vẫn tiếp tục" : "Continue anyway"}</Button>
+        </div>
+      </section>
+    </div>
   );
 
   if (scanning && photo) return <div className="page palm-page">{inputs}<ScanStage photo={photo} lang={lang} /></div>;
@@ -343,6 +406,21 @@ export function PalmPage() {
           <ul className="palm-lock-list">{p.lockList.map((x) => <li key={x}>{x}</li>)}</ul>
           {user ? <Button type="button" className="cta-box rx-lock-cta" onClick={() => void unlock()}>{p.unlock(vnd(PALM_PRICE_VND))}</Button>
             : <Button asChild className="cta-box rx-lock-cta"><Link to="/login" onClick={rememberReturn}>{p.signIn}</Link></Button>}
+        </section>
+      )}
+
+      {cross && (
+        <section className="palm-card palm-bridge" aria-labelledby="palm-x-h">
+          <p className="label muted">{lang === "vi" ? "Tướng Mệnh Hợp Nhất" : "Palm × Destiny"}</p>
+          <h2 id="palm-x-h" className="palm-h2">{cross === "none" ? (lang === "vi" ? "Bàn tay định khí chất hiện tại · Lá số định vận mệnh cả đời" : "Your palm shows your present build · Your chart shows your lifelong course") : cross.title}</h2>
+          {cross === "none" ? <>
+            <p className="muted">{lang === "vi" ? "Nhập ngày giờ sinh để đối chiếu cốt tướng bàn tay với bản mệnh Tử Vi — xem hai thứ thuận hay nghịch nhau. Lập lá số xong, quay lại trang này là thấy kết quả." : "Enter your birth date and time to compare your hand with your Tử Vi destiny — whether they support or fight each other. After making your chart, come back here to see it."}</p>
+            <Button asChild className="cta-box"><Link to="/tu-vi">{lang === "vi" ? "Nhập ngày giờ sinh để đối chiếu →" : "Add birth details to compare →"}</Link></Button>
+          </> : <>
+            <p className="small muted">{lang === "vi" ? `Cốt tướng ${cross.palm} · Bản mệnh (Cục) ${cross.chart}` : `Palm ${cross.palm} · Chart (Bureau) ${cross.chart}`}</p>
+            <p>{cross.text}</p>
+            <Button asChild variant="outline"><Link to="/tu-vi/la-so">{lang === "vi" ? "Xem toàn bộ Lá Số Tử Vi →" : "See your full Tử Vi chart →"}</Link></Button>
+          </>}
         </section>
       )}
 

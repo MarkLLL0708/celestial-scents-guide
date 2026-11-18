@@ -16,7 +16,9 @@ export const analyzePalm = createServerFn({ method: "POST" })
       if (hit) { try { return { error: null, scan: cleanScan(JSON.parse(await hit.text())) }; } catch { /* rescan */ } }
     }
     const { takeQuota } = await import("@/lib/ai/quota.server");
-    if (!(await takeQuota("palm", data.lang))) return { error: "limit" as const, scan: null };
+    const { PALM_TEST_OPEN } = await import("@/lib/palm/test-mode");
+    // Test mode: no scan limit so the owner can test freely. The limit returns when PALM_TEST_OPEN is switched off.
+    if (!PALM_TEST_OPEN && !(await takeQuota("palm", data.lang))) return { error: "limit" as const, scan: null };
     try {
       const { scanPalm } = await import("@/lib/palm/scan.server");
       const scan = await scanPalm(data.image);
