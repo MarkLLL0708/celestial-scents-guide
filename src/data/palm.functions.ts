@@ -62,3 +62,12 @@ export const palmFullReading = createServerFn({ method: "POST" })
     if (!paid) return { locked: true as const, reading: null };
     return { locked: false as const, reading: fullReading(cleanScan(data.scan), data.lang, new Date()) };
   });
+
+/** Test-only: full reading without sign-in while PALM_TEST_OPEN is on; refuses once it is switched off. */
+export const palmTestReading = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ scan: z.unknown(), lang: z.enum(["vi", "en"]) }))
+  .handler(async ({ data }) => {
+    const { PALM_TEST_OPEN } = await import("@/lib/palm/test-mode");
+    if (!PALM_TEST_OPEN) return { locked: true as const, reading: null };
+    return { locked: false as const, reading: fullReading(cleanScan(data.scan), data.lang, new Date()) };
+  });

@@ -4,9 +4,10 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/provider";
 import { palmText } from "@/i18n/palm";
+import { PALM_TEST_OPEN } from "@/lib/palm/test-mode";
 import { vnd } from "@/i18n/membership";
 import { useAccount } from "@/data/auth";
-import { analyzePalm, palmAccess, palmFullReading, startPalmCheckout } from "@/data/palm.functions";
+import { analyzePalm, palmAccess, palmFullReading, palmTestReading, startPalmCheckout } from "@/data/palm.functions";
 import { PaymentDialog, type Checkout } from "@/features/payment";
 import { PALM_PRICE_VND } from "@/lib/membership";
 import palmPhoto from "@/assets/palm-photo.jpg";
@@ -134,6 +135,7 @@ export function PalmPage() {
   const analyze = useServerFn(analyzePalm);
   const access = useServerFn(palmAccess);
   const full = useServerFn(palmFullReading);
+  const testFull = useServerFn(palmTestReading);
   const checkoutFn = useServerFn(startPalmCheckout);
   const camRef = useRef<HTMLInputElement>(null);
   const albumRef = useRef<HTMLInputElement>(null);
@@ -153,10 +155,10 @@ export function PalmPage() {
   }, [user, access]);
   const loadFull = useCallback(async () => {
     if (!scan) return;
-    const r = await full({ data: { scan, lang } }).catch(() => null);
+    const r = await (PALM_TEST_OPEN ? testFull : full)({ data: { scan, lang } }).catch(() => null);
     if (r && !r.locked) setPaid(r.reading);
-  }, [scan, lang, full]);
-  useEffect(() => { if (unlocked && scan) void loadFull(); else setPaid(null); }, [unlocked, scan, loadFull]);
+  }, [scan, lang, full, testFull]);
+  useEffect(() => { if ((PALM_TEST_OPEN || unlocked) && scan) void loadFull(); else setPaid(null); }, [unlocked, scan, loadFull]);
 
   const onFile = async (file?: File) => {
     if (!file) return;
