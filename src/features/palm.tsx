@@ -178,7 +178,7 @@ export function PalmPage() {
 
   // Phones open the camera directly; desktops only get a single upload button.
   const [mobile, setMobile] = useState(false);
-  useEffect(() => { setMobile(window.matchMedia("(pointer: coarse)").matches); }, []);
+  useEffect(() => { setMobile(window.matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)); }, []);
   const rememberReturn = () => { try { sessionStorage.setItem("star-notes:after-login", "/xem-chi-tay"); } catch { /* ignore */ } };
   const bridges = (
     <>
@@ -197,8 +197,8 @@ export function PalmPage() {
 
   const inputs = (
     <>
-      <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
-      <input ref={albumRef} type="file" accept="image/*" hidden onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
+      <input ref={camRef} id="palm-camera" type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
+      <input ref={albumRef} id="palm-album" type="file" accept="image/*" className="sr-only" tabIndex={-1} onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
     </>
   );
 
@@ -221,8 +221,8 @@ export function PalmPage() {
             <div className="palm-actions">
               {mobile ? (
                 <>
-                  <Button type="button" className="cta-box" onClick={() => camRef.current?.click()}>{p.camera}</Button>
-                  <Button type="button" variant="outline" onClick={() => albumRef.current?.click()}>{p.album}</Button>
+                  <Button asChild className="cta-box"><label htmlFor="palm-camera">{p.camera}</label></Button>
+                  <Button asChild variant="outline"><label htmlFor="palm-album">{p.album}</label></Button>
                 </>
               ) : (
                 <Button type="button" className="cta-box" onClick={() => albumRef.current?.click()}>{p.upload}</Button>
