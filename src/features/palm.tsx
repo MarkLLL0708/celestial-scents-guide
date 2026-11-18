@@ -217,7 +217,7 @@ export function PalmPage() {
             <ol className="palm-tips"><li>{p.tip1}</li><li>{p.tip2}</li></ol>
           </div>
           {error && <p role="alert" className="palm-error">{error}</p>}
-          {user ? (
+          {true ? (
             <div className="palm-actions">
               {mobile ? (
                 <>
