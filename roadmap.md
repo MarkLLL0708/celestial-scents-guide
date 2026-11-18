@@ -67,3 +67,5 @@
 - [ ] Owner: send Master Wang Lu's real photo when available; cancel test booking SNZ9H4MPK9 (Wed 04/11 10:00) in payments admin
 - [x] Support AI (Contact page + chat bubble) replies in the language the customer wrote in, whatever interface language is selected
 - [x] Contact Us alerts to owner Gmail, /admin owner dashboard (orders, shipping, refunds, tickets, sales links), SEO/GEO/AEO (JSON-LD, robots, sitemap, canonicals)
+
+- [x] Palm reading: homepage card, scan animation, 31-rule engine, free gauges + 99,000₫ unlock
