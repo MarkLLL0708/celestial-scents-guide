@@ -1,0 +1,256 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/i18n/provider";
+import { palmText } from "@/i18n/palm";
+import { vnd } from "@/i18n/membership";
+import { useAccount } from "@/data/auth";
+import { analyzePalm, palmAccess, palmFullReading, startPalmCheckout } from "@/data/palm.functions";
+import { PaymentDialog, type Checkout } from "@/features/payment";
+import { PALM_PRICE_VND } from "@/lib/membership";
+import { freeReading, fullReading, type PalmScan } from "@/lib/palm/engine";
+
+const SCAN_KEY = "tuvi12:palm-scan";
+const MIN_SCAN_MS = 5200;
+
+/** Shrinks the photo in the browser (max 1280px JPEG) so only a small image is sent for scanning. */
+async function shrink(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = url; });
+    const k = Math.min(1, 1280 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.85);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+/** Outline palm used for the frame guide. */
+function PalmOutline({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 200 260" fill="none" aria-hidden="true">
+      <path d="M58 250c-10-40-30-70-40-100-6-18 8-26 18-14l18 26V48c0-10 14-10 14 0v80V30c0-11 15-11 15 0v96V38c0-11 15-11 15 0v90V58c0-10 14-10 14 0v104c0 40-14 70-24 88" stroke="currentColor" strokeWidth="2" strokeDasharray="5 6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** The cinematic scan: laser sweep, glowing crease traces, mount reticles and a live ticker. */
+function ScanStage({ photo, lang }: { photo: string; lang: "vi" | "en" }) {
+  const p = palmText(lang);
+  const [step, setStep] = useState(0);
+  useEffect(() => { const id = setInterval(() => setStep((s) => Math.min(s + 1, p.ticker.length - 1)), 1300); return () => clearInterval(id); }, [p.ticker.length]);
+  const reticles = [
+    { x: 30, y: 30, left: false, label: lang === "vi" ? "Cung Tốn · Tài Bạch" : "Xun · Wealth" },
+    { x: 70, y: 44, left: true, label: lang === "vi" ? "Cung Ly · Danh Vọng" : "Li · Fame" },
+    { x: 34, y: 74, left: false, label: lang === "vi" ? "Gò Kim Tinh · Sinh Khí" : "Venus · Vitality" },
+  ];
+  return (
+    <div className="palm-scan" role="status" aria-live="polite">
+      <div className="palm-scan-frame">
+        <img src={photo} alt="" className="palm-scan-photo" />
+        <div className="palm-scan-grid" />
+        <svg className="palm-scan-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path className="ln ln-life" d="M40 40 C 26 52, 26 72, 40 92" />
+          <path className="ln ln-head" d="M40 42 C 52 46, 64 52, 80 60" />
+          <path className="ln ln-heart" d="M88 36 C 74 32, 58 30, 40 34" />
+          <path className="ln ln-fate" d="M58 92 C 57 74, 56 56, 55 30" />
+        </svg>
+        {reticles.map((r, i) => (
+          <div key={r.label} className="palm-reticle" data-side={r.left ? "left" : "right"} style={{ left: `${r.x}%`, top: `${r.y}%`, animationDelay: `${1.2 + i * 0.6}s` }}>
+            <span className="palm-reticle-ring" /><span className="palm-reticle-label">{r.label}</span>
+          </div>
+        ))}
+        <div className="palm-laser" />
+      </div>
+      <p className="label palm-scan-title">{p.scanning}</p>
+      <ol className="palm-ticker">
+        {p.ticker.map((t, i) => <li key={t} data-state={i < step ? "done" : i === step ? "now" : "next"}>{i < step ? "✓ " : i === step ? "◉ " : "○ "}{t}</li>)}
+      </ol>
+    </div>
+  );
+}
+
+export function PalmPage() {
+  const { lang } = useLanguage();
+  const p = palmText(lang);
+  const { user } = useAccount();
+  const analyze = useServerFn(analyzePalm);
+  const access = useServerFn(palmAccess);
+  const full = useServerFn(palmFullReading);
+  const checkoutFn = useServerFn(startPalmCheckout);
+  const camRef = useRef<HTMLInputElement>(null);
+  const albumRef = useRef<HTMLInputElement>(null);
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const [scan, setScan] = useState<PalmScan | null>(null);
+  const [error, setError] = useState("");
+  const [unlocked, setUnlocked] = useState(false);
+  const [paid, setPaid] = useState<ReturnType<typeof fullReading> | null>(null);
+  const [checkout, setCheckout] = useState<Checkout | null>(null);
+
+  // The scan (no photo) is kept on this device so sign-in and payment never lose the reading.
+  useEffect(() => { try { const s = localStorage.getItem(SCAN_KEY); if (s) setScan(JSON.parse(s)); } catch { /* ignore */ } }, []);
+  useEffect(() => {
+    if (!user) { setUnlocked(false); return; }
+    void access().then((r) => setUnlocked(r.unlocked)).catch(() => setUnlocked(false));
+  }, [user, access]);
+  const loadFull = useCallback(async () => {
+    if (!scan) return;
+    const r = await full({ data: { scan, lang } }).catch(() => null);
+    if (r && !r.locked) setPaid(r.reading);
+  }, [scan, lang, full]);
+  useEffect(() => { if (unlocked && scan) void loadFull(); else setPaid(null); }, [unlocked, scan, loadFull]);
+
+  const onFile = async (file?: File) => {
+    if (!file) return;
+    setError(""); setPaid(null);
+    const img = await shrink(file).catch(() => null);
+    if (!img) { setError(p.errFailed); return; }
+    setPhoto(img); setScanning(true); setScan(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    const started = Date.now();
+    const r = await analyze({ data: { image: img, lang } }).catch(() => ({ error: "failed" as const, scan: null }));
+    await new Promise((ok) => setTimeout(ok, Math.max(0, MIN_SCAN_MS - (Date.now() - started))));
+    setScanning(false);
+    if (r.error || !r.scan) { setError(r.error === "limit" ? p.errLimit : r.error === "not-palm" ? p.errNotPalm : p.errFailed); setPhoto(null); return; }
+    setScan(r.scan);
+    try { localStorage.setItem(SCAN_KEY, JSON.stringify(r.scan)); } catch { /* ignore */ }
+  };
+  const reset = () => { setScan(null); setPhoto(null); setPaid(null); try { localStorage.removeItem(SCAN_KEY); } catch { /* ignore */ } };
+  const unlock = async () => { const c = await checkoutFn().catch(() => null); if (c) setCheckout(c); };
+
+  const inputs = (
+    <>
+      <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
+      <input ref={albumRef} type="file" accept="image/*" hidden onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
+    </>
+  );
+
+  if (scanning && photo) return <div className="page palm-page">{inputs}<ScanStage photo={photo} lang={lang} /></div>;
+
+  if (!scan) {
+    return (
+      <div className="page palm-page">
+        {inputs}
+        <section className="palm-intro">
+          <p className="label muted">{p.eyebrow}</p>
+          <h1 className="palm-title">{p.title}</h1>
+          <p className="muted">{p.lead}</p>
+          <div className="palm-guide">
+            <PalmOutline className="palm-guide-art" />
+            <ol className="palm-tips"><li>{p.tip1}</li><li>{p.tip2}</li></ol>
+          </div>
+          {error && <p role="alert" className="palm-error">{error}</p>}
+          <div className="palm-actions">
+            <Button type="button" className="cta-box" onClick={() => camRef.current?.click()}>{p.camera}</Button>
+            <Button type="button" variant="outline" onClick={() => albumRef.current?.click()}>{p.album}</Button>
+          </div>
+          <p className="small muted">🔒 {p.privacy}</p>
+          <p className="small muted">{p.free} · {p.method}</p>
+        </section>
+      </div>
+    );
+  }
+
+  const r = freeReading(scan, lang);
+  return (
+    <div className="page palm-page">
+      {inputs}
+      <section className="palm-slip" aria-labelledby="palm-slip-h">
+        <p className="label muted">{p.slip}</p>
+        <h1 id="palm-slip-h" className="palm-slip-title">{r.slip}</h1>
+        <p className="muted">{p.handType(r.element.main, r.element.second)} — {r.element.nature}.</p>
+        <dl className="palm-verdicts">
+          {r.verdicts.map((v) => <div key={v.key}><dt className="label">{v.label}</dt><dd>{v.text}</dd></div>)}
+        </dl>
+      </section>
+
+      <section className="palm-card" aria-labelledby="palm-g-h">
+        <h2 id="palm-g-h" className="palm-h2">{p.gauges}</h2>
+        <ul className="palm-gauges">
+          {r.scores.map((s) => (
+            <li key={s.key} data-grade={s.grade}>
+              <div className="palm-gauge-head"><span>{s.label}</span><span className="palm-badge">{s.gradeLabel}</span><strong>{s.score}</strong></div>
+              <div className="palm-bar" aria-hidden="true"><span style={{ width: `${((s.score - 40) / 60) * 100}%` }} /></div>
+            </li>
+          ))}
+        </ul>
+        <p className="small muted">{p.legible(r.legible)}</p>
+      </section>
+
+      {paid ? (
+        <>
+          {paid.focus.length > 0 && <section className="palm-card"><h2 className="palm-h2">{p.focus}</h2><p>{paid.focus.join(" · ")}</p></section>}
+          <section className="palm-card" aria-labelledby="palm-m-h">
+            <h2 id="palm-m-h" className="palm-h2">{p.months}</h2>
+            <ul className="palm-months">
+              {paid.months.map((m) => (
+                <li key={m.month} data-grade={m.grade}>
+                  <div className="palm-gauge-head"><strong>{m.label}</strong><span className="palm-badge">{m.title}</span></div>
+                  <p className="small muted">{p.from(m.from)} · {m.element}</p>
+                  <p>{m.text}</p>
+                  <p className="small"><b>{p.doIt}:</b> {m.good} · <b>{p.avoid}:</b> {m.avoid}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section className="palm-card">
+            <h2 className="palm-h2">{p.stages}</h2>
+            <ol className="palm-stages">{paid.stages.map((s) => <li key={s.span}><span className="label muted">{s.span}</span><strong>{s.title}</strong><p>{s.text}</p></li>)}</ol>
+          </section>
+          <section className="palm-card">
+            <h2 className="palm-h2">{p.lines}</h2>
+            <div className="palm-lines">
+              {paid.lines.map((l) => (
+                <details key={l.id} open={l.items.length > 0}>
+                  <summary>{l.name}{l.items[0] ? ` — ${l.items[0].short}` : ""}</summary>
+                  {l.items.length ? l.items.map((it) => <p key={it.id}>{it.text}</p>) : <p className="muted">{p.notSeen}</p>}
+                </details>
+              ))}
+            </div>
+          </section>
+        </>
+      ) : (
+        <section className="palm-lock rx-lock">
+          <h2 className="palm-h2">{p.lockTitle}</h2>
+          <p className="muted">{p.lockBody}</p>
+          <ul className="palm-lock-list">{p.lockList.map((x) => <li key={x}>{x}</li>)}</ul>
+          {user ? <Button type="button" className="cta-box rx-lock-cta" onClick={() => void unlock()}>{p.unlock(vnd(PALM_PRICE_VND))}</Button>
+            : <Button asChild className="cta-box rx-lock-cta"><Link to="/login" onClick={() => { try { sessionStorage.setItem("star-notes:after-login", "/xem-chi-tay"); } catch { /* ignore */ } }}>{p.signIn}</Link></Button>}
+        </section>
+      )}
+
+      <section className="palm-card palm-bridge">
+        <h2 className="palm-h2">{p.bridgeTitle}</h2>
+        <p className="muted">{p.bridgeBody}</p>
+        <Button asChild className="cta-box"><Link to="/tu-vi">{p.bridgeCta}</Link></Button>
+      </section>
+
+      <div className="palm-actions">
+        <Button type="button" variant="outline" onClick={reset}>{p.again}</Button>
+      </div>
+      <p className="small muted palm-foot">{p.footer} {p.credit}</p>
+      <PaymentDialog checkout={checkout} onClose={() => setCheckout(null)} onPaid={() => { setCheckout(null); setUnlocked(true); }} />
+    </div>
+  );
+}
+
+/** Home page teaser card linking to the palm reading. */
+export function PalmHomeCard() {
+  const { lang } = useLanguage();
+  const p = palmText(lang);
+  return (
+    <section className="palm-home" aria-labelledby="palm-home-h">
+      <div className="palm-home-art"><PalmOutline className="palm-guide-art" /><div className="palm-laser" /></div>
+      <div className="palm-home-copy">
+        <p className="label muted">{p.eyebrow}</p>
+        <h2 id="palm-home-h" className="palm-h2">{p.homeTitle}</h2>
+        <p className="muted">{p.title}</p>
+        <Button asChild className="cta-box"><Link to="/xem-chi-tay">{p.homeCta}</Link></Button>
+        <p className="small muted">{p.free}</p>
+      </div>
+    </section>
+  );
+}

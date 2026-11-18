@@ -3734,3 +3734,76 @@ button.cta-box {
 .rx-lock { margin-top: 16px; padding: clamp(16px, 4vw, 24px); border: 1px solid var(--accent); border-radius: 12px; background: color-mix(in oklab, var(--accent) 6%, transparent); display: grid; gap: 10px; text-align: center; }
 .rx-lock h4 { margin: 0; }
 .rx-lock-cta { justify-self: center; white-space: normal; }
+
+/* ---------- Palm reading (Thủ Tướng) ---------- */
+.palm-page { display: grid; gap: clamp(20px, 4vw, 32px); max-width: 720px; margin-inline: auto; padding-inline: var(--page-pad, 16px); box-sizing: border-box; width: 100%; overflow-x: hidden; padding-block: clamp(20px, 5vw, 48px); }
+.palm-intro, .palm-slip { display: grid; gap: 14px; text-align: center; justify-items: center; }
+.palm-title, .palm-slip-title { font-family: var(--font-serif); font-size: clamp(1.6rem, 6vw, 2.4rem); line-height: 1.2; margin: 0; }
+.palm-slip-title { color: var(--accent); }
+.palm-h2 { font-family: var(--font-serif); font-size: clamp(1.2rem, 4.5vw, 1.6rem); margin: 0; }
+.palm-guide { display: flex; gap: 18px; align-items: center; text-align: left; padding: 16px; border: 1px solid var(--border); border-radius: 14px; }
+.palm-guide-art { width: 84px; height: auto; color: var(--accent); flex: none; }
+.palm-tips { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.palm-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.palm-error { color: var(--danger); }
+.palm-card { display: grid; gap: 14px; padding: clamp(16px, 4vw, 26px); border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.palm-verdicts { display: grid; gap: 10px; width: 100%; margin: 0; text-align: left; }
+.palm-verdicts div { padding: 12px 14px; border-left: 2px solid var(--accent); background: color-mix(in oklab, var(--accent) 6%, transparent); border-radius: 0 10px 10px 0; }
+.palm-verdicts dd { margin: 4px 0 0; }
+.palm-gauges, .palm-months, .palm-lock-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.palm-gauge-head { display: flex; gap: 10px; align-items: center; }
+.palm-gauge-head > :first-child { flex: 1; }
+.palm-badge { font-size: .75rem; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
+[data-grade="good"] .palm-badge { color: var(--accent); }
+[data-grade="caution"] .palm-badge { color: var(--danger); }
+.palm-bar { height: 6px; border-radius: 99px; background: var(--rule); overflow: hidden; }
+.palm-bar span { display: block; height: 100%; background: linear-gradient(90deg, color-mix(in oklab, var(--accent) 55%, transparent), var(--accent)); border-radius: inherit; animation: palm-grow 1.2s ease-out both; }
+@keyframes palm-grow { from { width: 0 !important; } }
+.palm-months li { padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; display: grid; gap: 4px; }
+.palm-months p { margin: 0; }
+.palm-stages { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.palm-stages li { display: grid; gap: 4px; padding-left: 14px; border-left: 2px solid var(--accent); }
+.palm-stages p { margin: 0; }
+.palm-lines details { border-bottom: 1px solid var(--rule); padding: 10px 0; }
+.palm-lines summary { cursor: pointer; font-weight: 600; }
+.palm-lock-list li::before { content: "✦ "; color: var(--accent); }
+.palm-lock-list { text-align: left; gap: 8px; }
+.palm-bridge { text-align: center; justify-items: center; }
+.palm-foot { text-align: center; }
+
+/* Scan stage: obvious, cinematic */
+.palm-scan { display: grid; gap: 16px; justify-items: center; }
+.palm-scan-frame { position: relative; width: min(100%, 420px); aspect-ratio: 3 / 4; border-radius: 18px; overflow: hidden; border: 1px solid var(--accent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 15%, transparent), 0 20px 60px color-mix(in oklab, var(--accent) 25%, transparent); background: var(--bg-invert); }
+.palm-scan-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(.7) contrast(1.1) brightness(.8); }
+.palm-scan-grid { position: absolute; inset: 0; background-image: linear-gradient(color-mix(in oklab, var(--accent) 14%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--accent) 14%, transparent) 1px, transparent 1px); background-size: 24px 24px; animation: palm-fade 5s ease-in-out both; }
+.palm-scan-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.palm-scan-lines .ln { fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 120; stroke-dashoffset: 120; filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 5px currentColor); vector-effect: non-scaling-stroke; stroke-width: 3; animation: palm-draw 1.4s ease-out forwards; }
+.ln-life { color: var(--accent); stroke: var(--accent); animation-delay: .6s !important; }
+.ln-head { color: var(--star); stroke: var(--star); animation-delay: 1.4s !important; }
+.ln-heart { color: var(--accent); stroke: var(--accent); animation-delay: 2.2s !important; }
+.ln-fate { color: var(--star); stroke: var(--star); animation-delay: 3s !important; }
+@keyframes palm-draw { to { stroke-dashoffset: 0; } }
+.palm-laser { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--accent); box-shadow: 0 0 12px 4px var(--accent), 0 0 40px 12px color-mix(in oklab, var(--accent) 45%, transparent); animation: palm-sweep 1.6s ease-in-out infinite alternate; }
+@keyframes palm-sweep { from { top: 2%; } to { top: 97%; } }
+.palm-reticle { position: absolute; transform: translate(-50%, -50%); opacity: 0; animation: palm-pop .5s ease-out forwards; }
+.palm-reticle-ring { display: block; width: 34px; height: 34px; border: 2px solid var(--accent); border-radius: 50%; box-shadow: 0 0 10px var(--accent); animation: palm-pulse 1.1s ease-out infinite; }
+.palm-reticle-label { position: absolute; left: 40px; top: 6px; white-space: nowrap; font-size: .7rem; letter-spacing: .04em; color: var(--text-invert); background: color-mix(in oklab, var(--bg-invert) 75%, transparent); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--accent); }
+@keyframes palm-pop { to { opacity: 1; } }
+@keyframes palm-pulse { 0% { transform: scale(.8); } 70% { transform: scale(1.25); opacity: .5; } 100% { transform: scale(.8); opacity: 1; } }
+@keyframes palm-fade { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+.palm-scan-title { color: var(--accent); letter-spacing: .2em; animation: palm-fade 1.4s ease-in-out infinite; }
+.palm-ticker { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-family: var(--font-mono); font-size: .85rem; }
+.palm-ticker [data-state="next"] { opacity: .35; }
+.palm-ticker [data-state="now"] { color: var(--accent); }
+
+/* Home card */
+.palm-home { display: grid; grid-template-columns: auto 1fr; gap: clamp(16px, 4vw, 32px); align-items: center; margin-block: clamp(24px, 6vw, 48px); padding: clamp(18px, 4vw, 30px); border: 1px solid var(--accent); border-radius: 18px; background: color-mix(in oklab, var(--accent) 7%, var(--surface)); box-shadow: 0 16px 50px color-mix(in oklab, var(--accent) 18%, transparent); }
+.palm-home-art { position: relative; width: clamp(90px, 22vw, 150px); aspect-ratio: 200 / 260; overflow: hidden; }
+.palm-home-art .palm-guide-art { width: 100%; }
+.palm-home-copy { display: grid; gap: 10px; justify-items: start; }
+.palm-home-copy p { margin: 0; }
+@media (max-width: 520px) { .palm-home { grid-template-columns: 1fr; justify-items: center; text-align: center; } .palm-home-copy { justify-items: center; } }
+@media (prefers-reduced-motion: reduce) { .palm-laser, .palm-reticle-ring, .palm-scan-title { animation: none; } }
+.palm-reticle[data-side="left"] .palm-reticle-label { left: auto; right: 40px; }
+.palm-ticker { font-size: .78rem; max-width: 420px; }
+.palm-reticle .palm-reticle-label, .palm-reticle[data-side="left"] .palm-reticle-label { left: 50%; right: auto; top: 40px; transform: translateX(-50%); }

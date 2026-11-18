@@ -16,10 +16,12 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DesignRouteImport } from './routes/design'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MasterRouteImport } from './routes/master'
+import { Route as PalmRouteImport } from './routes/palm'
 import { Route as QaRouteImport } from './routes/qa'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as XemChiTayRouteImport } from './routes/xem-chi-tay'
 import { Route as YouRouteImport } from './routes/you'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminLibraryRouteImport } from './routes/admin.library'
@@ -82,6 +84,11 @@ const MasterRoute = MasterRouteImport.update({
   path: '/master',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PalmRoute = PalmRouteImport.update({
+  id: '/palm',
+  path: '/palm',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const QaRoute = QaRouteImport.update({
   id: '/qa',
   path: '/qa',
@@ -100,6 +107,11 @@ const SavedRoute = SavedRouteImport.update({
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const XemChiTayRoute = XemChiTayRouteImport.update({
+  id: '/xem-chi-tay',
+  path: '/xem-chi-tay',
   getParentRoute: () => rootRouteImport,
 } as any)
 const YouRoute = YouRouteImport.update({
@@ -242,10 +254,12 @@ export interface FileRoutesByFullPath {
   '/design': typeof DesignRoute
   '/login': typeof LoginRoute
   '/master': typeof MasterRoute
+  '/palm': typeof PalmRoute
   '/qa': typeof QaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
   '/shop': typeof ShopRouteWithChildren
+  '/xem-chi-tay': typeof XemChiTayRoute
   '/you': typeof YouRoute
   '/admin/library': typeof AdminLibraryRoute
   '/admin/payments': typeof AdminPaymentsRoute
@@ -281,9 +295,11 @@ export interface FileRoutesByTo {
   '/design': typeof DesignRoute
   '/login': typeof LoginRoute
   '/master': typeof MasterRoute
+  '/palm': typeof PalmRoute
   '/qa': typeof QaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
+  '/xem-chi-tay': typeof XemChiTayRoute
   '/you': typeof YouRoute
   '/admin/library': typeof AdminLibraryRoute
   '/admin/payments': typeof AdminPaymentsRoute
@@ -320,10 +336,12 @@ export interface FileRoutesById {
   '/design': typeof DesignRoute
   '/login': typeof LoginRoute
   '/master': typeof MasterRoute
+  '/palm': typeof PalmRoute
   '/qa': typeof QaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
   '/shop': typeof ShopRouteWithChildren
+  '/xem-chi-tay': typeof XemChiTayRoute
   '/you': typeof YouRoute
   '/admin/library': typeof AdminLibraryRoute
   '/admin/payments': typeof AdminPaymentsRoute
@@ -361,10 +379,12 @@ export interface FileRouteTypes {
     | '/design'
     | '/login'
     | '/master'
+    | '/palm'
     | '/qa'
     | '/reset-password'
     | '/saved'
     | '/shop'
+    | '/xem-chi-tay'
     | '/you'
     | '/admin/library'
     | '/admin/payments'
@@ -400,9 +420,11 @@ export interface FileRouteTypes {
     | '/design'
     | '/login'
     | '/master'
+    | '/palm'
     | '/qa'
     | '/reset-password'
     | '/saved'
+    | '/xem-chi-tay'
     | '/you'
     | '/admin/library'
     | '/admin/payments'
@@ -438,10 +460,12 @@ export interface FileRouteTypes {
     | '/design'
     | '/login'
     | '/master'
+    | '/palm'
     | '/qa'
     | '/reset-password'
     | '/saved'
     | '/shop'
+    | '/xem-chi-tay'
     | '/you'
     | '/admin/library'
     | '/admin/payments'
@@ -478,10 +502,12 @@ export interface RootRouteChildren {
   DesignRoute: typeof DesignRoute
   LoginRoute: typeof LoginRoute
   MasterRoute: typeof MasterRoute
+  PalmRoute: typeof PalmRoute
   QaRoute: typeof QaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SavedRoute: typeof SavedRoute
   ShopRoute: typeof ShopRouteWithChildren
+  XemChiTayRoute: typeof XemChiTayRoute
   YouRoute: typeof YouRoute
   AdminLibraryRoute: typeof AdminLibraryRoute
   AdminPaymentsRoute: typeof AdminPaymentsRoute
@@ -559,6 +585,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MasterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/palm': {
+      id: '/palm'
+      path: '/palm'
+      fullPath: '/palm'
+      preLoaderRoute: typeof PalmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/qa': {
       id: '/qa'
       path: '/qa'
@@ -585,6 +618,13 @@ declare module '@tanstack/react-router' {
       path: '/shop'
       fullPath: '/shop'
       preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/xem-chi-tay': {
+      id: '/xem-chi-tay'
+      path: '/xem-chi-tay'
+      fullPath: '/xem-chi-tay'
+      preLoaderRoute: typeof XemChiTayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/you': {
@@ -792,10 +832,12 @@ const rootRouteChildren: RootRouteChildren = {
   DesignRoute: DesignRoute,
   LoginRoute: LoginRoute,
   MasterRoute: MasterRoute,
+  PalmRoute: PalmRoute,
   QaRoute: QaRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SavedRoute: SavedRoute,
   ShopRoute: ShopRouteWithChildren,
+  XemChiTayRoute: XemChiTayRoute,
   YouRoute: YouRoute,
   AdminLibraryRoute: AdminLibraryRoute,
   AdminPaymentsRoute: AdminPaymentsRoute,

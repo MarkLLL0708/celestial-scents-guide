@@ -8,6 +8,7 @@ export const AI_QUOTAS = {
   skill: { perHour: 40, perDay: 120, globalPerDay: 3000 },
   reading: { perHour: 60, perDay: 200, globalPerDay: 6000 },
   share: { perHour: 20, perDay: 60, globalPerDay: 3000 },
+  palm: { perHour: 8, perDay: 15, globalPerDay: 1500 },
 } as const;
 export type QuotaKind = keyof typeof AI_QUOTAS;
 

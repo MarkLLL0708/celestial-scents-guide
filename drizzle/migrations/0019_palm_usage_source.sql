@@ -1,0 +1,2 @@
+ALTER TABLE public.ask_usage DROP CONSTRAINT IF EXISTS ask_usage_source_check;
+ALTER TABLE public.ask_usage ADD CONSTRAINT ask_usage_source_check CHECK (source = ANY (ARRAY['library','ai','fallback','limited','skill','reading','share','palm']));
