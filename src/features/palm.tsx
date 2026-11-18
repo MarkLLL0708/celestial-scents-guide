@@ -9,6 +9,7 @@ import { useAccount } from "@/data/auth";
 import { analyzePalm, palmAccess, palmFullReading, startPalmCheckout } from "@/data/palm.functions";
 import { PaymentDialog, type Checkout } from "@/features/payment";
 import { PALM_PRICE_VND } from "@/lib/membership";
+import palmPhoto from "@/assets/palm-photo.jpg";
 import { freeReading, fullReading, type PalmScan } from "@/lib/palm/engine";
 
 const SCAN_KEY = "tuvi12:palm-scan";
@@ -27,12 +28,59 @@ async function shrink(file: File): Promise<string> {
   } finally { URL.revokeObjectURL(url); }
 }
 
-/** Outline palm used for the frame guide. */
-function PalmOutline({ className }: { className?: string }) {
+/** Real palm photo used as the guide and the fallback map backdrop. */
+function PalmPhoto({ className }: { className?: string }) {
+  return <img src={palmPhoto} alt="" width={768} height={1024} loading="lazy" className={className} />;
+}
+
+type LineKey = "heart" | "head" | "life" | "fate";
+/** Overlay paths in % of a 3:4 frame, traced on the reference palm photo. */
+const LINE_PATHS: Record<LineKey, string> = {
+  heart: "M20 52 C 32 48, 46 47, 62 47",
+  head: "M68 53 C 52 55, 36 58, 22 62",
+  life: "M67 54 C 54 60, 50 70, 55 79",
+  fate: "M48 79 C 47 68, 46 57, 46 46",
+};
+const LINE_ORDER: LineKey[] = ["heart", "fate", "head", "life"];
+const LINE_INFO: Record<LineKey, { vi: [string, string, string]; en: [string, string, string] }> = {
+  heart: { vi: ["Tình Cảm", "Đường Tâm Đạo", "Chủ về tình duyên, hôn nhân và cách bạn yêu."], en: ["Love", "Heart line", "Governs romance, marriage and the way you love."] },
+  fate: { vi: ["Sự Nghiệp", "Đường Định Mệnh", "Chủ về công danh, bước ngoặt nghề nghiệp và tiền tài."], en: ["Career", "Fate line", "Governs career, turning points and wealth."] },
+  head: { vi: ["Trí Tuệ", "Đường Trí Đạo", "Chủ về tư duy, quyết đoán và tài mưu lược."], en: ["Wisdom", "Head line", "Governs thinking, judgement and strategy."] },
+  life: { vi: ["Sinh Mệnh", "Đường Sinh Đạo", "Chủ về sức khỏe, sinh lực và những lần đổi đời."], en: ["Life", "Life line", "Governs health, vitality and life changes."] },
+};
+
+/** Interactive overlay: glowing lines over the palm photo, auto-playing until the reader taps one. */
+function PalmMap({ photo, lang, texts }: { photo: string | null; lang: "vi" | "en"; texts: Partial<Record<LineKey, string>> }) {
+  const [active, setActive] = useState<LineKey>("heart");
+  const [auto, setAuto] = useState(true);
+  useEffect(() => {
+    if (!auto) return;
+    const id = setInterval(() => setActive((a) => LINE_ORDER[(LINE_ORDER.indexOf(a) + 1) % LINE_ORDER.length]), 3200);
+    return () => clearInterval(id);
+  }, [auto]);
+  const info = LINE_INFO[active][lang];
   return (
-    <svg className={className} viewBox="0 0 200 260" fill="none" aria-hidden="true">
-      <path d="M58 250c-10-40-30-70-40-100-6-18 8-26 18-14l18 26V48c0-10 14-10 14 0v80V30c0-11 15-11 15 0v96V38c0-11 15-11 15 0v90V58c0-10 14-10 14 0v104c0 40-14 70-24 88" stroke="currentColor" strokeWidth="2" strokeDasharray="5 6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <section className="palm-map" aria-label={lang === "vi" ? "Bản đồ chỉ tay" : "Palm map"}>
+      <div className="palm-map-tabs" role="tablist">
+        {LINE_ORDER.map((k) => (
+          <button key={k} type="button" role="tab" aria-selected={active === k} data-line={k} className="palm-map-tab" onClick={() => { setAuto(false); setActive(k); }}>
+            {LINE_INFO[k][lang][0]}
+          </button>
+        ))}
+      </div>
+      <div className="palm-map-frame" data-active={active}>
+        <img src={photo ?? palmPhoto} alt="" className="palm-map-photo" />
+        <svg className="palm-map-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {LINE_ORDER.map((k) => <path key={k + (active === k ? "-on" : "")} d={LINE_PATHS[k]} data-line={k} className={active === k ? "on" : ""} />)}
+        </svg>
+        <span className="palm-map-tag" data-line={active}>{info[1]}</span>
+      </div>
+      <div className="palm-map-copy" data-line={active} aria-live="polite">
+        <p className="label">✦ {info[1]} · {info[0]}</p>
+        <p className="muted small">{info[2]}</p>
+        {texts[active] && <p className="palm-map-text">{texts[active]}</p>}
+      </div>
+    </section>
   );
 }
 
@@ -52,10 +100,10 @@ function ScanStage({ photo, lang }: { photo: string; lang: "vi" | "en" }) {
         <img src={photo} alt="" className="palm-scan-photo" />
         <div className="palm-scan-grid" />
         <svg className="palm-scan-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path className="ln ln-life" d="M40 40 C 26 52, 26 72, 40 92" />
-          <path className="ln ln-head" d="M40 42 C 52 46, 64 52, 80 60" />
-          <path className="ln ln-heart" d="M88 36 C 74 32, 58 30, 40 34" />
-          <path className="ln ln-fate" d="M58 92 C 57 74, 56 56, 55 30" />
+          <path className="ln ln-life" d={LINE_PATHS.life} />
+          <path className="ln ln-head" d={LINE_PATHS.head} />
+          <path className="ln ln-heart" d={LINE_PATHS.heart} />
+          <path className="ln ln-fate" d={LINE_PATHS.fate} />
         </svg>
         {reticles.map((r, i) => (
           <div key={r.label} className="palm-reticle" data-side={r.left ? "left" : "right"} style={{ left: `${r.x}%`, top: `${r.y}%`, animationDelay: `${1.2 + i * 0.6}s` }}>
@@ -139,7 +187,7 @@ export function PalmPage() {
           <h1 className="palm-title">{p.title}</h1>
           <p className="muted">{p.lead}</p>
           <div className="palm-guide">
-            <PalmOutline className="palm-guide-art" />
+            <PalmPhoto className="palm-guide-art" />
             <ol className="palm-tips"><li>{p.tip1}</li><li>{p.tip2}</li></ol>
           </div>
           {error && <p role="alert" className="palm-error">{error}</p>}
@@ -155,9 +203,18 @@ export function PalmPage() {
   }
 
   const r = freeReading(scan, lang);
+  const verdict = (k: string) => r.verdicts.find((v) => v.key === k)?.text;
+  const paidLine = (k: LineKey) => paid?.lines.find((l) => l.id === k)?.items[0]?.text;
+  const mapTexts: Partial<Record<LineKey, string>> = {
+    heart: paidLine("heart") ?? verdict("love"),
+    fate: paidLine("fate") ?? verdict("wealth"),
+    head: paidLine("head"),
+    life: paidLine("life") ?? verdict("health"),
+  };
   return (
     <div className="page palm-page">
       {inputs}
+      <PalmMap photo={photo} lang={lang} texts={mapTexts} />
       <section className="palm-slip" aria-labelledby="palm-slip-h">
         <p className="label muted">{p.slip}</p>
         <h1 id="palm-slip-h" className="palm-slip-title">{r.slip}</h1>
@@ -243,7 +300,13 @@ export function PalmHomeCard() {
   const p = palmText(lang);
   return (
     <section className="palm-home" aria-labelledby="palm-home-h">
-      <div className="palm-home-art"><PalmOutline className="palm-guide-art" /><div className="palm-laser" /></div>
+      <div className="palm-home-art">
+        <PalmPhoto className="palm-home-photo" />
+        <svg className="palm-map-lines palm-home-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {LINE_ORDER.map((k) => <path key={k} d={LINE_PATHS[k]} data-line={k} />)}
+        </svg>
+        <div className="palm-laser" />
+      </div>
       <div className="palm-home-copy">
         <p className="label muted">{p.eyebrow}</p>
         <h2 id="palm-home-h" className="palm-h2">{p.homeTitle}</h2>
