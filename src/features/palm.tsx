@@ -10,6 +10,7 @@ import { analyzePalm, palmAccess, palmFullReading, startPalmCheckout } from "@/d
 import { PaymentDialog, type Checkout } from "@/features/payment";
 import { PALM_PRICE_VND } from "@/lib/membership";
 import palmPhoto from "@/assets/palm-photo.jpg";
+import { isEstimate, tracePath, type Traces } from "@/lib/palm/traces";
 import { freeReading, fullReading, type PalmScan } from "@/lib/palm/engine";
 
 const SCAN_KEY = "tuvi12:palm-scan";
@@ -50,8 +51,13 @@ const LINE_INFO: Record<LineKey, { vi: [string, string, string]; en: [string, st
 };
 
 /** Interactive overlay: glowing lines over the palm photo, auto-playing until the reader taps one. */
-function PalmMap({ photo, lang, texts }: { photo: string | null; lang: "vi" | "en"; texts: Partial<Record<LineKey, string>> }) {
+function PalmMap({ photo, lang, texts, traces }: { photo: string | null; lang: "vi" | "en"; texts: Partial<Record<LineKey, string>>; traces?: Traces }) {
   const [active, setActive] = useState<LineKey>("heart");
+  const [ratio, setRatio] = useState<string | undefined>(undefined);
+  // Traces only apply to the photo they were detected on; without it, show the guide palm and guide paths.
+  const own = Boolean(photo && traces);
+  const pathFor = (k: LineKey) => (own && traces?.[k] ? tracePath(traces[k]!.points) : LINE_PATHS[k]);
+  const estimate = !own || isEstimate(traces?.[active]);
   const [auto, setAuto] = useState(true);
   useEffect(() => {
     if (!auto) return;
@@ -68,12 +74,13 @@ function PalmMap({ photo, lang, texts }: { photo: string | null; lang: "vi" | "e
           </button>
         ))}
       </div>
-      <div className="palm-map-frame" data-active={active}>
-        <img src={photo ?? palmPhoto} alt="" className="palm-map-photo" />
+      <div className="palm-map-frame" data-active={active} style={own && ratio ? { aspectRatio: ratio } : undefined}>
+        <img src={photo ?? palmPhoto} alt="" className="palm-map-photo" onLoad={(e) => { const i = e.currentTarget; if (i.naturalWidth) setRatio(`${i.naturalWidth} / ${i.naturalHeight}`); }} />
         <svg className="palm-map-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {LINE_ORDER.map((k) => <path key={k + (active === k ? "-on" : "")} d={LINE_PATHS[k]} data-line={k} className={active === k ? "on" : ""} />)}
+          {LINE_ORDER.map((k) => <path key={k + (active === k ? "-on" : "")} d={pathFor(k)} data-line={k} className={[active === k ? "on" : "", own && isEstimate(traces?.[k]) ? "est" : ""].join(" ").trim()} />)}
         </svg>
         <span className="palm-map-tag" data-line={active}>{info[1]}</span>
+        {estimate && <span className="palm-map-est" role="note">{lang === "vi" ? (own ? "≈ Ước tính · đường chỉ mờ, khó nhận rõ" : "≈ Vị trí minh họa") : (own ? "≈ Estimate · crease faint or unclear" : "≈ Illustrative position")}</span>}
       </div>
       <div className="palm-map-copy" data-line={active} aria-live="polite">
         <p className="label">✦ {info[1]} · {info[0]}</p>
@@ -214,7 +221,7 @@ export function PalmPage() {
   return (
     <div className="page palm-page">
       {inputs}
-      <PalmMap photo={photo} lang={lang} texts={mapTexts} />
+      <PalmMap photo={photo} lang={lang} texts={mapTexts} traces={scan.traces} />
       <section className="palm-slip" aria-labelledby="palm-slip-h">
         <p className="label muted">{p.slip}</p>
         <h1 id="palm-slip-h" className="palm-slip-title">{r.slip}</h1>

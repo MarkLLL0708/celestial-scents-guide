@@ -5,7 +5,8 @@ import { FEATURE_TAGS } from "./rules";
 
 const SYSTEM = `You are a careful palm observer. You ONLY record what is visible in the photo; you never interpret or predict.
 Return ONE JSON object, no prose:
-{"isPalm": boolean, "hand": "left"|"right"|"unknown", "features": { "<featureId>": {"status": "clear"|"partial"|"unclear"|"absent", "tags": [..]} } }
+{"isPalm": boolean, "hand": "left"|"right"|"unknown", "features": { "<featureId>": {"status": "clear"|"partial"|"unclear"|"absent", "tags": [..]} }, "traces": { "<line>": {"points": [[x,y],...], "confidence": "high"|"medium"|"low"} } }
+Traces: for each of heart, head, life, fate that you can SEE, give 4-7 points following the actual crease in order along the line, as x,y percentages of the full image (0,0 = top-left, 100,100 = bottom-right). confidence high = crease clearly visible and points sit on it; medium = mostly visible; low = faint/guessed. Omit a line entirely if you cannot see it.
 Status: clear = whole feature visible; partial = main body visible but faint/broken/partly hidden; unclear = only a trace; absent = not in frame or not present.
 Never invent a line to fill a field. If unsure between two tags, omit the tag. Use ONLY these tags per feature:
 ${Object.entries(FEATURE_TAGS).map(([k, v]) => `${k}: ${v.join(", ")}`).join("\n")}

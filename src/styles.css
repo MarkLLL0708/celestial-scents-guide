@@ -3837,3 +3837,7 @@ button.cta-box {
 .palm-map-copy .label { color: var(--line); }
 .palm-map-text { font-family: var(--font-serif); font-size: 1.05rem; }
 @media (prefers-reduced-motion: reduce) { .palm-map-lines path, .palm-home-lines path { animation: none !important; stroke-dashoffset: 0 !important; } }
+
+.palm-map-est { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; font-size: .72rem; letter-spacing: .04em; white-space: nowrap; color: var(--text-invert); background: color-mix(in oklab, var(--bg-invert) 75%, transparent); border: 1px dashed var(--accent); }
+.palm-map-frame .palm-map-lines path.est.on { stroke-dasharray: 3 2.5; animation: palm-glow 1.6s ease-in-out infinite alternate; }
+.palm-map-frame { max-height: 78vh; }

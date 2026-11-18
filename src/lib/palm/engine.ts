@@ -1,10 +1,11 @@
+import { cleanTraces, type Traces } from "./traces";
 /** Deterministic palm reading: same scan + same date → same report. No AI here; pure and shared by server and screens. */
 import { MONTH_TERMS } from "./calendar";
 import { ELEMENT_NAMES, ELEMENT_WEIGHTS, FEATURE_IDS, FEATURE_NAMES, FEATURE_TAGS, FOCUS_NAMES, MONTH_KINDS, RULES, SLIPS, STAGES, type Element, type FeatureId, type FocusKey, type Index, type MonthKind, type Rule, type Status } from "./rules";
 
 export type Lang = "vi" | "en";
 export interface PalmFeature { status: Status; tags: string[] }
-export interface PalmScan { isPalm: boolean; hand?: "left" | "right" | "unknown"; features: Partial<Record<FeatureId, PalmFeature>> }
+export interface PalmScan { isPalm: boolean; hand?: "left" | "right" | "unknown"; features: Partial<Record<FeatureId, PalmFeature>>; traces?: Traces }
 
 export const WEIGHT: Record<Status, number> = { clear: 1, partial: 0.7, unclear: 0.3, absent: 0 };
 export const INDEXES: Index[] = ["career", "wealth", "love", "romance", "health"];
@@ -21,7 +22,7 @@ const clamp = (n: number) => Math.max(45, Math.min(95, Math.round(n)));
 
 /** Keeps only known features and tags so a scanner can never inject unknown values. */
 export function cleanScan(raw: unknown): PalmScan {
-  const o = (raw ?? {}) as { isPalm?: unknown; hand?: unknown; features?: Record<string, { status?: unknown; tags?: unknown }> };
+  const o = (raw ?? {}) as { isPalm?: unknown; hand?: unknown; traces?: unknown; features?: Record<string, { status?: unknown; tags?: unknown }> };
   const features: PalmScan["features"] = {};
   for (const id of FEATURE_IDS) {
     const f = o.features?.[id];
@@ -31,7 +32,7 @@ export function cleanScan(raw: unknown): PalmScan {
     features[id] = { status, tags };
   }
   const hand = o.hand === "left" || o.hand === "right" ? o.hand : "unknown";
-  return { isPalm: o.isPalm === true, hand, features };
+  return { isPalm: o.isPalm === true, hand, features, traces: cleanTraces(o.traces) };
 }
 
 export interface Hit { rule: Rule; weight: number }
