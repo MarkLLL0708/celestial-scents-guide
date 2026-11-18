@@ -6,14 +6,22 @@ import { cleanScan, fullReading } from "@/lib/palm/engine";
 
 /** Free, sign-in-free scan. The photo is analysed in memory and never stored. */
 export const analyzePalm = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ image: z.string().startsWith("data:image/").max(2_500_000), lang: z.enum(["vi", "en"]) }))
+  .inputValidator(z.object({ image: z.string().startsWith("data:image/").max(2_500_000), lang: z.enum(["vi", "en"]), key: z.string().regex(/^[a-f0-9]{64}$/).optional() }))
   .handler(async ({ data }) => {
+    // Same photo -> same reading: reuse the stored observation (scan JSON only, never the photo).
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const path = data.key ? `palm-cache/${data.key}.json` : null;
+    if (path) {
+      const { data: hit } = await supabaseAdmin.storage.from("skills").download(path);
+      if (hit) { try { return { error: null, scan: cleanScan(JSON.parse(await hit.text())) }; } catch { /* rescan */ } }
+    }
     const { takeQuota } = await import("@/lib/ai/quota.server");
     if (!(await takeQuota("palm", data.lang))) return { error: "limit" as const, scan: null };
     try {
       const { scanPalm } = await import("@/lib/palm/scan.server");
       const scan = await scanPalm(data.image);
       if (!scan.isPalm) return { error: "not-palm" as const, scan: null };
+      if (path) await supabaseAdmin.storage.from("skills").upload(path, JSON.stringify(scan), { contentType: "application/json", upsert: true });
       return { error: null, scan };
     } catch (e) {
       console.error("palm scan failed", e);

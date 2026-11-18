@@ -162,11 +162,12 @@ export function PalmPage() {
     if (!file) return;
     setError(""); setPaid(null);
     const img = await shrink(file).catch(() => null);
+    const key = await file.arrayBuffer().then((b) => crypto.subtle.digest("SHA-256", b)).then((h) => Array.from(new Uint8Array(h), (x) => x.toString(16).padStart(2, "0")).join("")).catch(() => undefined);
     if (!img) { setError(p.errFailed); return; }
     setPhoto(img); setScanning(true); setScan(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
     const started = Date.now();
-    const r = await analyze({ data: { image: img, lang } }).catch(() => ({ error: "failed" as const, scan: null }));
+    const r = await analyze({ data: { image: img, lang, key } }).catch(() => ({ error: "failed" as const, scan: null }));
     await new Promise((ok) => setTimeout(ok, Math.max(0, MIN_SCAN_MS - (Date.now() - started))));
     setScanning(false);
     if (r.error || !r.scan) { setError(r.error === "limit" ? p.errLimit : r.error === "not-palm" ? p.errNotPalm : p.errFailed); setPhoto(null); return; }
