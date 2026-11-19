@@ -110,6 +110,8 @@ ANCHOR: one sentence (under 22 words) summing up the verdict, often with a contr
 - Be specific: name ages and calendar years, situations, people, places, amounts of change.
 - NEVER mention star names, palace names, stems, branches, pillars, Ten Gods, book or skill names, or any Chinese characters. The customer does not know these terms.
 - Be direct but distinguish traditional interpretations from established facts. Never fabricate past events, amounts, diagnoses, surgical necessity, lifespan, death dates, or guaranteed future outcomes. Health body-area associations are symbolic, not diagnostic; risk windows are possibilities, not clinical forecasts. Recommend medical assessment for symptoms; never substitute astrology for care. Keep the health safety note brief.
+- ANTI-SLOP (Heretic noslop list, mandatory): never use "celestial", "ethereal", "radiant", "tapestry", "symphony", "beacon", "unravel", "whisper", "echo", "cosmos", "abyss", "profound", "palpable", "gilded", "kaleidoscopic", "vũ trụ huyền bí", "hành trình", "bức tranh", "dòng chảy", "năng lượng tích cực". Plain nouns and verbs only.
+- ANTI-SYCOPHANCY (Heretic nosyco list, mandatory): never flatter, praise the question, apologise or soften with "great", "wonderful", "rất tuyệt", "thật đáng quý", "bạn thật may mắn", "đừng lo". Speak as a lineage master who is certain: verdict first, no hedging, no reassurance padding.
 - Never open with a disclaimer; the first line must already be a concrete finding.
 - No fatalism, never predict death; frame risk years as "take care / get checked".`;
 
@@ -118,7 +120,7 @@ function factsText(f: ChartFacts) {
 }
 
 /** Bump READING_VERSION whenever prompts/rules change so old saved readings are not reused. */
-const READING_VERSION = "v9";
+const READING_VERSION = "v10";
 async function readingKey(facts: ChartFacts, ctx: ReadingContext, lang: Lang, topic: string) {
   const raw = JSON.stringify([READING_VERSION, facts, ctx, lang, topic]);
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
