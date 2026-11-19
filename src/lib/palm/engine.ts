@@ -73,6 +73,15 @@ export function scores(hits: Hit[]) {
   return list.map((x) => ({ ...x, grade: gradeOf(x.score) }));
 }
 
+/** Supporting element of the hand adds a second, hand-specific clause so hands with the same rules still read differently. */
+const SECOND_NOTE: Record<Element, Record<"wealth" | "love" | "health", { vi: string; en: string }>> = {
+  wood: { wealth: { vi: "Mộc phụ: tiền lớn đến từ việc học thêm một nghề.", en: "Wood support: big money comes from learning one more skill." }, love: { vi: "Mộc phụ: cần người cùng lớn lên, không phải người giữ chân.", en: "Wood support: you need someone who grows with you, not one who holds you back." }, health: { vi: "Mộc phụ: gan và mắt là chỗ yếu khi căng thẳng.", en: "Wood support: liver and eyes weaken first under stress." } },
+  fire: { wealth: { vi: "Hỏa phụ: tiền đến nhanh khi bạn dám đứng ra nói.", en: "Fire support: money comes fast when you speak up first." }, love: { vi: "Hỏa phụ: yêu nóng, giận nhanh — học cách hạ giọng.", en: "Fire support: you love hot and anger fast — learn to lower your voice." }, health: { vi: "Hỏa phụ: tim, huyết áp và giấc ngủ cần giữ.", en: "Fire support: guard heart, blood pressure and sleep." } },
+  earth: { wealth: { vi: "Thổ phụ: tài sản cố định giữ tiền tốt hơn tiền mặt.", en: "Earth support: property holds your money better than cash." }, love: { vi: "Thổ phụ: chung thủy nhưng ít nói lời ngọt — hãy nói ra.", en: "Earth support: loyal but short on sweet words — say them." }, health: { vi: "Thổ phụ: dạ dày phản ánh tâm trạng, ăn đúng giờ.", en: "Earth support: your stomach mirrors your mood — eat on time." } },
+  metal: { wealth: { vi: "Kim phụ: kỷ luật sổ sách là thứ làm bạn giàu.", en: "Metal support: disciplined accounts are what make you rich." }, love: { vi: "Kim phụ: tiêu chuẩn cao — đừng chấm điểm người thương.", en: "Metal support: high standards — stop grading the one you love." }, health: { vi: "Kim phụ: phổi, da và hơi thở là chỗ cần giữ.", en: "Metal support: lungs, skin and breathing need care." } },
+  water: { wealth: { vi: "Thủy phụ: tiền chảy theo quan hệ — giữ mối, giữ tài.", en: "Water support: money flows through contacts — keep the ties, keep the wealth." }, love: { vi: "Thủy phụ: tinh tế, đọc được lòng người, nhưng dễ nghĩ quá.", en: "Water support: perceptive and intuitive, but prone to overthinking." }, health: { vi: "Thủy phụ: thận, lưng và giữ ấm cơ thể là gốc.", en: "Water support: kidneys, lower back and staying warm are the root." } },
+};
+
 const DEFAULT_LINE: Record<"wealth" | "love" | "health", { vi: string; en: string }> = {
   wealth: { vi: "Tài vận bình ổn, tiền đến từ sức mình, giữ kỷ luật chi tiêu là đủ.", en: "Steady money that comes from your own work — spending discipline is enough." },
   love: { vi: "Tình cảm bình lặng, duyên đến theo nhịp tự nhiên, không cần cưỡng cầu.", en: "Love moves at a natural pace — no need to force it." },
@@ -86,7 +95,7 @@ export function freeReading(scan: PalmScan, lang: Lang) {
   const slip = SLIPS[`${el.main}-${el.second}`] ?? { vi: `${ELEMENT_NAMES[el.main].vi} ${ELEMENT_NAMES[el.second].vi} tương tham`, en: `${ELEMENT_NAMES[el.main].en} with ${ELEMENT_NAMES[el.second].en}` };
   const pick = (themes: Array<Index | "overall">, key: "wealth" | "love" | "health") => {
     const best = hits.filter((h) => themes.includes(h.rule.theme)).sort((a, b) => Math.abs(sum(b)) - Math.abs(sum(a)) || a.rule.id.localeCompare(b.rule.id))[0];
-    return best ? best.rule.short[lang] : DEFAULT_LINE[key][lang];
+    return `${best ? best.rule.short[lang] : DEFAULT_LINE[key][lang]}. ${SECOND_NOTE[el.second][key][lang]}`;
   };
   const legible = FEATURE_IDS.filter((id) => WEIGHT[scan.features[id]?.status ?? "absent"] >= 0.7).length;
   return {

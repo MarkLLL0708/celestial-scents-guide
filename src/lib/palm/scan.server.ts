@@ -18,7 +18,8 @@ head=head line (joined-life = starts joined with life line; medium/long length; 
 fate=vertical career line (starts-center = starts mid-palm; broken = discontinuous; stops-short = does not reach middle finger base; reaches-finger). health=line toward little finger (touches-heart).
 shape: oblong/square, thick/thin, fine-lines (many fine lines), short-fingers (fingers shorter than palm) / long-fingers. center: hollow-center (raised edges, shallow centre).
 color: ruddy (red overall), pale, yellowish, red-edges (thumb base/edge/base redder than centre). venus=thumb mount full. moon=outer lower mount full. kan=palm base reddish.
-xun (under index finger), li (under ring finger), kun (under little finger): exactly one of fuller, even-full, flat, sunken.
+xun (under index finger), li (under ring finger), kun (under little finger): exactly one of fuller, even-full, flat, sunken — whenever status is clear or partial you MUST give one tag (pick the closest), never an empty list.
+For heart, head, life and fate: when status is clear or partial, give every tag that fits (at least one if any applies); judge length and shape, do not leave tags empty out of caution.
 thumb: thick-long, wide-angle (opens wide). pinky: splayed. fingers: smooth-knuckles/knotty-knuckles, round-tips/pointed-tips. print: whorl on middle fingertip only if visible. wrist: two-clear (two clear wrist creases).
 If the image is not a human palm, return {"isPalm": false, "features": {}}.`;
 
@@ -29,6 +30,8 @@ Return ONE JSON object only: {"traces": {...same shape...}, "anchors": {...same 
 async function ask(instructions: string, text: string, imageDataUrl: string): Promise<any> {
   const res = await generateResponse({
     model: "openai/gpt-6.1-sol",
+    // Low reasoning: the checklist is observation, not deduction — cuts the scan from ~40s to ~9s.
+    reasoning: { effort: "low" },
     instructions,
     input: [{ role: "user", content: [{ type: "input_text", text }, { type: "input_image", image_url: imageDataUrl, detail: "high" }] }],
   });
