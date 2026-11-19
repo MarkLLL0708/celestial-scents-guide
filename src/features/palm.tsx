@@ -16,8 +16,10 @@ import { freeReading, fullReading, type PalmScan } from "@/lib/palm/engine";
 import { photoIssue, type PhotoIssue } from "@/lib/palm/quality";
 import { crossCheck } from "@/lib/palm/crosscheck";
 import { TUVI_KEY } from "@/features/tuvi";
+import { ShareReading } from "@/features/share";
 import type { TuviInput } from "@/lib/tuvi/types";
 
+const clipText = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 const SCAN_KEY = "tuvi12:palm-scan";
 const MIN_SCAN_MS = 5200;
 
@@ -423,6 +425,14 @@ export function PalmPage() {
           </>}
         </section>
       )}
+
+      <ShareReading kind="palm" prepare={async () => ({
+        tier: "palm",
+        chapters: [
+          { title: clipText(r.slip, 80), bullets: r.verdicts.slice(0, 3).map((v) => clipText(`${v.label}: ${v.text}`, 180)), anchor: clipText(r.element.nature, 200) },
+          { title: clipText(p.gauges, 80), bullets: [clipText(r.scores.map((s) => `${s.label} ${s.score}`).join(" · "), 180)], anchor: "" },
+        ],
+      })} />
 
       {bridges}
 

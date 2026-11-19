@@ -11,8 +11,9 @@ export const Route = createFileRoute("/share/$id")({
   },
   head: ({ loaderData, params }) => {
     const vi = loaderData?.lang !== "en";
-    const title = vi ? "Lá số Tử Vi của bạn mình — Star Notes" : "A friend's Tử Vi reading — Star Notes";
-    const desc = vi ? "Xem tóm tắt lá số của bạn mình, rồi tự lập lá số Tử Vi miễn phí tại Star Notes." : "See a friend's reading summary, then calculate your own free Tử Vi chart on Star Notes.";
+    const palm = loaderData?.tier === "palm";
+    const title = palm ? (vi ? "Kết quả xem chỉ tay của bạn mình — Tuvi12" : "A friend's palm reading — Tuvi12") : vi ? "Lá số Tử Vi của bạn mình — Star Notes" : "A friend's Tử Vi reading — Star Notes";
+    const desc = palm ? (vi ? "Xem cốt tướng bàn tay của bạn mình, rồi tự xem chỉ tay miễn phí trên Tuvi12." : "See a friend's palm highlights, then scan your own palm free on Tuvi12.") : vi ? "Xem tóm tắt lá số của bạn mình, rồi tự lập lá số Tử Vi miễn phí tại Star Notes." : "See a friend's reading summary, then calculate your own free Tử Vi chart on Star Notes.";
     const url = `https://celestial-scents-guide.lovable.app/share/${params.id}`;
     return {
       meta: [
@@ -33,21 +34,24 @@ export const Route = createFileRoute("/share/$id")({
 function SharePage() {
   const r = Route.useLoaderData();
   const vi = r.lang !== "en";
+  const palm = r.tier === "palm";
+  const ctaTo = palm ? "/xem-chi-tay" : "/tu-vi";
+  const ctaText = palm ? (vi ? "Xem chỉ tay của bạn" : "Scan your own palm") : (vi ? "Lập lá số của bạn" : "Calculate your own chart");
   const cta = (
     <div className="share-invite">
       <p className="share-kicker">{vi ? "✦ Đến lượt bạn" : "✦ Your turn"}</p>
-      <h2 className="share-title">{vi ? "Lá số của bạn nói gì?" : "What does your chart say?"}</h2>
-      <p className="share-body">{vi ? "Khám phá 12 cung mệnh, năm bước ngoặt sự nghiệp & tài vận — hoàn toàn miễn phí, chỉ trong 1 phút." : "Discover your 12 palaces, career turning-point years and money pattern — free, in about a minute."}</p>
-      <Link className="share-cta" to="/tu-vi"><Sparkles size={16} aria-hidden /> {vi ? "Lập lá số của bạn" : "Calculate your own chart"}</Link>
+      <h2 className="share-title">{palm ? (vi ? "Bàn tay bạn nói gì?" : "What does your palm say?") : (vi ? "Lá số của bạn nói gì?" : "What does your chart say?")}</h2>
+      <p className="share-body">{palm ? (vi ? "Chụp lòng bàn tay, 10 giây có ngay cốt tướng và điểm số — miễn phí." : "Snap your palm and get your hand type and scores in 10 seconds — free.") : vi ? "Khám phá 12 cung mệnh, năm bước ngoặt sự nghiệp & tài vận — hoàn toàn miễn phí, chỉ trong 1 phút." : "Discover your 12 palaces, career turning-point years and money pattern — free, in about a minute."}</p>
+      <Link className="share-cta" to={ctaTo}><Sparkles size={16} aria-hidden /> {ctaText}</Link>
     </div>
   );
   return (
     <div className="share-page">
       <header className="share-hero">
         <p className="share-kicker">{vi ? "✦ Một người bạn đã gửi cho bạn" : "✦ A friend shared this with you"}</p>
-        <h1>{vi ? "Bản đồ vận mệnh Tử Vi" : "A Tử Vi celestial blueprint"}</h1>
-        <p className="share-body">{r.tier === "premium" ? (vi ? "Bản luận giải chuyên sâu đầy đủ các chương." : "Full in-depth reading across every chapter.") : (vi ? "Tóm tắt 4 phần luận giải miễn phí." : "Highlights from the 4 free chapters.")}</p>
-        <Link className="share-cta" to="/tu-vi"><Sparkles size={16} aria-hidden /> {vi ? "Lập lá số của bạn" : "Calculate your own chart"}</Link>
+        <h1>{palm ? (vi ? "Kết quả xem chỉ tay" : "A palm reading") : vi ? "Bản đồ vận mệnh Tử Vi" : "A Tử Vi celestial blueprint"}</h1>
+        <p className="share-body">{palm ? (vi ? "Cốt tướng và điểm số từ bàn tay của bạn mình." : "Hand type and scores from a friend's palm.") : r.tier === "premium" ? (vi ? "Bản luận giải chuyên sâu đầy đủ các chương." : "Full in-depth reading across every chapter.") : (vi ? "Tóm tắt 4 phần luận giải miễn phí." : "Highlights from the 4 free chapters.")}</p>
+        <Link className="share-cta" to={ctaTo}><Sparkles size={16} aria-hidden /> {ctaText}</Link>
       </header>
       <div className="share-grid">
         {r.chapters.map((c, i) => (

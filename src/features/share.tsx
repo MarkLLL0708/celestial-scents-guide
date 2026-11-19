@@ -41,13 +41,18 @@ const GUIDE = {
   },
 };
 
-export type ShareSnapshot = { tier: "free" | "premium"; chapters: ShareChapter[] };
+export type ShareSnapshot = { tier: "free" | "premium" | "palm"; chapters: ShareChapter[] };
+
+const PALM_T = {
+  en: { kicker: "✦ Share your palm reading", title: "Send your palm highlights to a friend", body: "We create a summary page of your hand type and scores — never your photo — with an invitation for your friend to scan their own palm free.", invite: "See what my palm says on Tuvi12 — then scan your own palm free:" },
+  vi: { kicker: "✦ Chia sẻ kết quả xem chỉ tay", title: "Gửi tóm tắt chỉ tay cho bạn bè", body: "Chúng tôi tạo trang tóm tắt cốt tướng và điểm số — không bao giờ kèm ảnh bàn tay — cùng lời mời bạn bè tự xem chỉ tay miễn phí.", invite: "Xem bàn tay mình nói gì trên Tuvi12 — rồi tự xem chỉ tay miễn phí:" },
+};
 
 /** Premium share card: builds a public summary page of the reading, then offers share actions. */
-export function ShareReading({ prepare }: { prepare: () => Promise<ShareSnapshot> }) {
+export function ShareReading({ prepare, kind = "tuvi" }: { prepare: () => Promise<ShareSnapshot>; kind?: "tuvi" | "palm" }) {
   const { lang } = useLanguage();
   const l = lang === "vi" ? "vi" : "en";
-  const t = T[l];
+  const t = kind === "palm" ? { ...T[l], ...PALM_T[l] } : T[l];
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
