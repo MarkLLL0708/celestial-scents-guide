@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Sparkles } from "lucide-react";
 import { getSharedReading } from "@/data/share.functions";
+import ziweiShare from "@/assets/tuvi12-share-ziwei.jpg.asset.json";
 
 export const Route = createFileRoute("/share/$id")({
   loader: async ({ params }) => {
@@ -14,12 +15,16 @@ export const Route = createFileRoute("/share/$id")({
     const palm = loaderData?.tier === "palm";
     const title = palm ? (vi ? "Kết quả xem chỉ tay của bạn mình — Tuvi12" : "A friend's palm reading — Tuvi12") : vi ? "Lá số Tử Vi của bạn mình — Star Notes" : "A friend's Tử Vi reading — Star Notes";
     const desc = palm ? (vi ? "Xem cốt tướng bàn tay của bạn mình, rồi tự xem chỉ tay miễn phí trên Tuvi12." : "See a friend's palm highlights, then scan your own palm free on Tuvi12.") : vi ? "Xem tóm tắt lá số của bạn mình, rồi tự lập lá số Tử Vi miễn phí tại Star Notes." : "See a friend's reading summary, then calculate your own free Tử Vi chart on Star Notes.";
-    const url = `https://celestial-scents-guide.lovable.app/share/${params.id}`;
+    const url = `https://tuvi12.com/share/${params.id}`;
+    const image = palm ? "https://tuvi12.com/og-palm.jpg" : `https://tuvi12.com${ziweiShare.url}`;
     return {
       meta: [
         { title }, { name: "description", content: desc },
         { property: "og:title", content: title }, { property: "og:description", content: desc },
         { property: "og:type", content: "article" }, { property: "og:url", content: url },
+        { property: "og:image", content: image }, { property: "og:image:width", content: "1200" }, { property: "og:image:height", content: "630" },
+        { property: "og:image:alt", content: title }, { name: "twitter:image", content: image },
+        { name: "twitter:title", content: title }, { name: "twitter:description", content: desc },
         { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" },
       ],
       links: [{ rel: "canonical", href: url }],

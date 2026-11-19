@@ -41,6 +41,17 @@ const GUIDE = {
   },
 };
 
+/** Copies text, falling back to a hidden textarea where in-app browsers (Zalo, Facebook, TikTok) lack the clipboard API. */
+async function copyText(text: string): Promise<boolean> {
+  try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); return true; } } catch { /* fall through */ }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand("copy"); ta.remove(); return ok;
+  } catch { return false; }
+}
+
 export type ShareSnapshot = { tier: "free" | "premium" | "palm"; chapters: ShareChapter[] };
 
 const PALM_T = {
@@ -66,11 +77,13 @@ export function ShareReading({ prepare, kind = "tuvi" }: { prepare: () => Promis
       const snap = await prepare();
       const res = await createShared({ data: { lang: l, tier: snap.tier, chapters: snap.chapters } });
       if (!res.id) throw new Error(res.error ?? "failed");
-      setUrl(`${window.location.origin}/share/${res.id}`);
+      // Always hand out the public domain: preview addresses need a Lovable login and would dead-end for friends.
+      const origin = window.location.hostname === "localhost" ? window.location.origin : "https://tuvi12.com";
+      setUrl(`${origin}/share/${res.id}`);
     } catch { setErr(t.failed); } finally { setBusy(false); }
   }
   const text = t.invite;
-  const copy = () => void navigator.clipboard?.writeText(`${text}\n${url}`).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800); });
+  const copy = () => void copyText(`${text}\n${url}`).then((ok) => { if (ok) { setCopied(true); setTimeout(() => setCopied(false), 1800); } });
   const canNative = typeof navigator !== "undefined" && "share" in navigator;
   const isPhone = typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   const flash = (hint: string) => { setNote(hint); setTimeout(() => setNote(""), 5000); };
@@ -79,7 +92,7 @@ export function ShareReading({ prepare, kind = "tuvi" }: { prepare: () => Promis
   const [guide, setGuide] = useState<"" | "ig" | "tk">("");
   /** Instagram/TikTok have no web composer: copy the link, open the app, and show how to paste it. */
   const openApp = async (which: "ig" | "tk") => {
-    try { await navigator.clipboard?.writeText(url); } catch { /* ignore */ }
+    await copyText(url);
     setGuide(which);
     if (isPhone) window.location.href = which === "ig" ? "instagram://app" : "snssdk1233://";
     else window.open(which === "ig" ? "https://www.instagram.com/" : "https://www.tiktok.com/", "_blank", "noopener");
@@ -89,7 +102,7 @@ export function ShareReading({ prepare, kind = "tuvi" }: { prepare: () => Promis
       try { await navigator.share({ title: "Tuvi12", text, url }); return; }
       catch (e) { if ((e as Error)?.name === "AbortError") return; }
     }
-    try { await navigator.clipboard?.writeText(`${text}\n${url}`); } catch { /* ignore */ }
+    await copyText(`${text}\n${url}`);
     flash(hint);
   };
 
