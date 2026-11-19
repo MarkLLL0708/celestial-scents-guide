@@ -41,9 +41,9 @@ describe("palm engine", () => {
   });
 });
 
-import { fullReading as fr } from "./engine";
+import { fullReading as fr, cleanScan as cs } from "./engine";
 import { test as t2, expect as e2 } from "vitest";
 t2("consecutive same-element months never repeat their text", () => {
-  const months = fr({ isPalm: true, features: {} } as never, "en", new Date("2027-01-20T00:00:00Z")).months;
+  const months = fr(cs({ isPalm: true, features: {} }), "en", new Date("2027-01-20T00:00:00Z")).months;
   for (let i = 1; i < months.length; i++) e2(months[i]!.text).not.toBe(months[i - 1]!.text);
 });
