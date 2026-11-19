@@ -5,7 +5,8 @@ import { FEATURE_TAGS } from "./rules";
 
 const SYSTEM = `You are a careful palm observer. You ONLY record what is visible in the photo; you never interpret or predict.
 Return ONE JSON object, no prose:
-{"isPalm": boolean, "hand": "left"|"right"|"unknown", "features": { "<featureId>": {"status": "clear"|"partial"|"unclear"|"absent", "tags": [..]} }, "traces": { "<line>": {"points": [[x,y],...], "confidence": "high"|"medium"|"low", "depth": "deep"|"medium"|"faint"} }, "anchors": {"venus": [x,y], "fork": [x,y], "xun": [x,y], "li": [x,y]} }
+{"isPalm": boolean, "hand": "left"|"right"|"unknown", "features": { "<featureId>": {"status": "clear"|"partial"|"unclear"|"absent", "tags": [..]} }, "traces": { "<line>": {"points": [[x,y],...], "confidence": "high"|"medium"|"low", "depth": "deep"|"medium"|"faint"} }, "anchors": {"venus": [x,y], "fork": [x,y], "xun": [x,y], "li": [x,y]}, "palmBox": [x1,y1,x2,y2] }
+palmBox = tight box around the PALM SURFACE only (wrist crease to finger bases, thumb edge to little-finger edge), in % of the full image. Tables, chairs, wood grain, cloth, shadows and finger joints are NOT creases: every trace point must lie on palm skin inside palmBox.
 Coordinates are x,y percentages of the FULL image as given (0,0 = top-left, 100,100 = bottom-right), never of the palm alone. First locate the palm, which hand it is (thumb side tells you) and its rotation.
 Traces: for each of heart, head, life, fate that you can SEE, give 6-8 points placed exactly INSIDE the dark groove of the crease, in order from start to end. Life line curves around the thumb mount; heart line runs under the fingers across the top of the palm; head line runs across the middle; fate line runs vertically up the centre. Each point must lie on visible crease pixels, not on smooth skin beside it. confidence high = groove clearly visible and every point sits on it; medium = mostly visible; low = faint/guessed. depth = how dark and deep the groove looks. Omit a line entirely if you cannot see it.
 Anchors: venus = centre of the thumb mount; fork = where head and life lines meet/start near the thumb-index gap; xun = mount under the index finger; li = mount under the ring finger. Omit any you cannot locate.
@@ -37,16 +38,29 @@ async function ask(instructions: string, text: string, imageDataUrl: string): Pr
   return JSON.parse(json || "{}");
 }
 
+type Box = [number, number, number, number];
+const boxOf = (b: unknown): Box | null => Array.isArray(b) && b.length === 4 && b.every((n) => typeof n === "number" && n >= 0 && n <= 100) && b[2] > b[0] && b[3] > b[1] ? (b as Box) : null;
+/** Drops any line whose points leave the palm surface (e.g. furniture edges) and any anchor outside it. */
+function insidePalm(scan: PalmScan, raw: unknown): PalmScan {
+  const box = boxOf(raw);
+  if (!box) return scan;
+  const pad = 3;
+  const inside = ([x, y]: [number, number]) => x >= box[0] - pad && x <= box[2] + pad && y >= box[1] - pad && y <= box[3] + pad;
+  const traces = Object.fromEntries(Object.entries(scan.traces ?? {}).filter(([, t]) => t && t.points.every(inside)));
+  const anchors = Object.fromEntries(Object.entries(scan.anchors ?? {}).filter(([, p]) => p && inside(p)));
+  return { ...scan, traces, anchors };
+}
+
 export async function scanPalm(imageDataUrl: string): Promise<PalmScan> {
   const draft = await ask(SYSTEM, "Record the observation JSON for this photo.", imageDataUrl);
-  const scan = cleanScan(draft);
+  const scan = insidePalm(cleanScan(draft), draft.palmBox);
   if (!scan.isPalm || !Object.keys(scan.traces ?? {}).length) return scan;
   // Second pass: re-check every point against the photo so lines sit on the real creases.
   try {
     const fixed = await ask(REFINE, `Draft: ${JSON.stringify({ traces: scan.traces, anchors: scan.anchors })}`, imageDataUrl);
     const refined = cleanScan({ ...draft, traces: fixed.traces, anchors: fixed.anchors });
     // Per line/anchor: keep the corrected version when the check returned one, otherwise the draft.
-    return { ...scan, traces: { ...scan.traces, ...refined.traces }, anchors: { ...scan.anchors, ...refined.anchors } };
+    return insidePalm({ ...scan, traces: { ...scan.traces, ...refined.traces }, anchors: { ...scan.anchors, ...refined.anchors } }, draft.palmBox);
   } catch {
     return scan;
   }

@@ -85,7 +85,7 @@ const ANCHOR_FOR: Record<LineKey, AnchorKey> = { heart: "li", fate: "xun", head:
 const DEPTH_LABEL = { deep: { vi: "Sâu", en: "Deep" }, medium: { vi: "Vừa", en: "Medium" }, faint: { vi: "Mờ", en: "Faint" } } as const;
 
 /** Interactive overlay: glowing lines over the palm photo, auto-playing until the reader taps one. */
-function PalmMap({ photo, lang, texts, traces, anchors, hand }: { photo: string | null; lang: "vi" | "en"; texts: Partial<Record<LineKey, string>>; traces?: Traces; anchors?: Anchors; hand?: string }) {
+function PalmMap({ photo, lang, texts, traces, anchors, hand, onRetake }: { onRetake?: () => void; photo: string | null; lang: "vi" | "en"; texts: Partial<Record<LineKey, string>>; traces?: Traces; anchors?: Anchors; hand?: string }) {
   const [active, setActive] = useState<LineKey>("heart");
   const [ratio, setRatio] = useState<string | undefined>(undefined);
   // Traces only apply to the photo they were detected on; low-confidence lines are hidden instead of drawn off the crease.
@@ -98,18 +98,14 @@ function PalmMap({ photo, lang, texts, traces, anchors, hand }: { photo: string 
   const estimate = !own || (activeTrace ? isEstimate(activeTrace) : false);
   const anchor = own ? anchors?.[ANCHOR_FOR[active]] : undefined;
   const depth = activeTrace?.depth;
-  const [auto, setAuto] = useState(true);
-  useEffect(() => {
-    if (!auto) return;
-    const id = setInterval(() => setActive((a) => LINE_ORDER[(LINE_ORDER.indexOf(a) + 1) % LINE_ORDER.length]), 3200);
-    return () => clearInterval(id);
-  }, [auto]);
+  const idx = LINE_ORDER.indexOf(active);
+  const step = (d: number) => setActive(LINE_ORDER[(idx + d + LINE_ORDER.length) % LINE_ORDER.length]);
   const info = LINE_INFO[active][lang];
   return (
     <section className="palm-map" aria-label={lang === "vi" ? "Bản đồ chỉ tay" : "Palm map"}>
       <div className="palm-map-tabs" role="tablist">
         {LINE_ORDER.map((k) => (
-          <button key={k} type="button" role="tab" aria-selected={active === k} data-line={k} className="palm-map-tab" onClick={() => { setAuto(false); setActive(k); }}>
+          <button key={k} type="button" role="tab" aria-selected={active === k} data-line={k} className="palm-map-tab" onClick={() => setActive(k)}>
             {LINE_INFO[k][lang][0]}
           </button>
         ))}
@@ -128,6 +124,12 @@ function PalmMap({ photo, lang, texts, traces, anchors, hand }: { photo: string 
         {hidden ? <span className="palm-map-est" role="note">{lang === "vi" ? "Chỉ mờ · luận theo gò bàn tay" : "Faint crease · read from the mount"}</span>
           : estimate && <span className="palm-map-est" role="note">{lang === "vi" ? (own ? "≈ Ước tính · đường chỉ hơi mờ" : "≈ Vị trí minh họa") : (own ? "≈ Estimate · crease slightly faint" : "≈ Illustrative position")}</span>}
       </div>
+      {onRetake && <Button type="button" variant="outline" className="palm-retake" onClick={onRetake}>{lang === "vi" ? "📷 Chụp lại ảnh khác" : "📷 Retake photo"}</Button>}
+      <div className="palm-map-step" data-line={active}>
+        <button type="button" className="palm-map-arrow" aria-label={lang === "vi" ? "Đường trước" : "Previous line"} onClick={() => step(-1)}>←</button>
+        <span className="label">{idx + 1} / {LINE_ORDER.length} · {info[1]}</span>
+        <button type="button" className="palm-map-arrow" aria-label={lang === "vi" ? "Đường tiếp theo" : "Next line"} onClick={() => step(1)}>→</button>
+      </div>
       <div className="palm-map-copy" data-line={active} aria-live="polite">
         <p className="label">✦ {info[1]} · {info[0]}</p>
         <p className="muted small">{info[2]}</p>
@@ -143,27 +145,12 @@ function ScanStage({ photo, lang }: { photo: string; lang: "vi" | "en" }) {
   const p = palmText(lang);
   const [step, setStep] = useState(0);
   useEffect(() => { const id = setInterval(() => setStep((s) => Math.min(s + 1, p.ticker.length - 1)), 1300); return () => clearInterval(id); }, [p.ticker.length]);
-  const reticles = [
-    { x: 30, y: 30, left: false, label: lang === "vi" ? "Cung Tốn · Tài Bạch" : "Xun · Wealth" },
-    { x: 70, y: 44, left: true, label: lang === "vi" ? "Cung Ly · Danh Vọng" : "Li · Fame" },
-    { x: 34, y: 74, left: false, label: lang === "vi" ? "Gò Kim Tinh · Sinh Khí" : "Venus · Vitality" },
-  ];
   return (
     <div className="palm-scan" role="status" aria-live="polite">
       <div className="palm-scan-frame">
         <img src={photo} alt="" className="palm-scan-photo" />
         <div className="palm-scan-grid" />
-        <svg className="palm-scan-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path className="ln ln-life" d={LINE_PATHS.life} />
-          <path className="ln ln-head" d={LINE_PATHS.head} />
-          <path className="ln ln-heart" d={LINE_PATHS.heart} />
-          <path className="ln ln-fate" d={LINE_PATHS.fate} />
-        </svg>
-        {reticles.map((r, i) => (
-          <div key={r.label} className="palm-reticle" data-side={r.left ? "left" : "right"} style={{ left: `${r.x}%`, top: `${r.y}%`, animationDelay: `${1.2 + i * 0.6}s` }}>
-            <span className="palm-reticle-ring" /><span className="palm-reticle-label">{r.label}</span>
-          </div>
-        ))}
+        <div className="palm-scan-corners" aria-hidden="true"><i /><i /><i /><i /></div>
         <div className="palm-laser" />
       </div>
       <p className="label palm-scan-title">{p.scanning}</p>
@@ -346,7 +333,7 @@ export function PalmPage() {
   return (
     <div className="page palm-page">
       {inputs}
-      <PalmMap photo={photo} lang={lang} texts={mapTexts} traces={scan.traces} anchors={scan.anchors} hand={scan.hand} />
+      <PalmMap onRetake={reset} photo={photo} lang={lang} texts={mapTexts} traces={scan.traces} anchors={scan.anchors} hand={scan.hand} />
       <section className="palm-slip" aria-labelledby="palm-slip-h">
         <p className="label muted">{p.slip}</p>
         <h1 id="palm-slip-h" className="palm-slip-title">{r.slip}</h1>
@@ -436,10 +423,6 @@ export function PalmPage() {
 
       {bridges}
 
-      <div className="palm-actions">
-        <Button type="button" variant="outline" onClick={reset}>{p.again}</Button>
-      </div>
-      <p className="small muted palm-foot">{p.footer} {p.credit}</p>
       <PaymentDialog checkout={checkout} onClose={() => setCheckout(null)} onPaid={() => { setCheckout(null); setUnlocked(true); }} />
     </div>
   );

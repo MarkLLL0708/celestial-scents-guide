@@ -3877,3 +3877,15 @@ button.cta-box {
   .tuvi-split-chart { position: sticky; top: 88px; max-height: calc(100vh - 104px); overflow-y: auto; gap: 20px; scrollbar-width: thin; }
   .tuvi-split-chart .tuvi-grid-wrap > .tuvi-grid { min-width: 0; }
 }
+
+/* Palm: manual line stepper, top retake, clean scan corners */
+.palm-map-step { display: flex; align-items: center; justify-content: center; gap: 12px; width: min(100%, 380px); }
+.palm-map-step .label { flex: 1; text-align: center; color: var(--line); }
+.palm-map-arrow { min-width: 44px; min-height: 44px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: inherit; font-size: 1.1rem; cursor: pointer; touch-action: manipulation; }
+.palm-map-arrow:active { background: color-mix(in oklab, var(--line) 22%, transparent); }
+.palm-retake { min-height: 44px; width: min(100%, 380px); }
+.palm-scan-corners i { position: absolute; width: 28px; height: 28px; border: 2px solid var(--accent); animation: palm-fade 1.6s ease-in-out infinite; }
+.palm-scan-corners i:nth-child(1) { top: 12%; left: 12%; border-right: 0; border-bottom: 0; }
+.palm-scan-corners i:nth-child(2) { top: 12%; right: 12%; border-left: 0; border-bottom: 0; }
+.palm-scan-corners i:nth-child(3) { bottom: 12%; left: 12%; border-right: 0; border-top: 0; }
+.palm-scan-corners i:nth-child(4) { bottom: 12%; right: 12%; border-left: 0; border-top: 0; }
