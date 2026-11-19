@@ -239,7 +239,8 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
   const p = { name: vnPlace?.name ?? (wPlace ? `${wPlace.city.name}, ${lang === "vi" ? wPlace.country.vi : wPlace.country.en}` : "") };
 
   return (
-    <div className="wide tuvi-page">
+    <div className="wide tuvi-page tuvi-split">
+      <aside className="tuvi-split-chart">
       <header className="tuvi-head">
         <h1 data-proper>{chart.input.name}</h1>
         <p className="muted">{t.chartIntro}</p>
@@ -278,8 +279,9 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
           <span>{pillarsLabel(chart.pillars, lang)}</span>
         </div>
       </section></div>
+      </aside>
 
-      <LifeQuestions chart={chart} year={year} />
+      <div className="tuvi-split-reading"><LifeQuestions chart={chart} year={year} /></div>
     </div>
   );
 }

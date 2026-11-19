@@ -3869,3 +3869,11 @@ button.cta-box {
   .palm-map-tabs { position: sticky; bottom: 72px; z-index: 15; background: var(--bg); padding: 6px; border: var(--rule) solid var(--elevate-border); }
   .palm-map-tabs button, .chapter-arrow { min-height: 44px; min-width: 44px; }
 }
+
+/* Desktop: chart pinned left, reading scrolls right */
+.tuvi-split-chart, .tuvi-split-reading { display: grid; gap: 32px; min-width: 0; }
+@media (min-width: 1100px) {
+  .tuvi-page.wide.tuvi-split { max-width: 1440px; grid-template-columns: minmax(460px, 520px) minmax(0, 1fr); align-items: start; gap: 48px; }
+  .tuvi-split-chart { position: sticky; top: 88px; max-height: calc(100vh - 104px); overflow-y: auto; gap: 20px; scrollbar-width: thin; }
+  .tuvi-split-chart .tuvi-grid-wrap > .tuvi-grid { min-width: 0; }
+}
