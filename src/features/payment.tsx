@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { copyText } from "@/lib/copyText";
 import { useServerFn } from "@tanstack/react-start";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useLanguage } from "@/i18n/provider";
@@ -11,7 +12,7 @@ function CopyButton({ value, lang }: { value: string; lang: string }) {
   const [done, setDone] = useState(false);
   return (
     <button type="button" className="nn-button nn-text pay-copy" onClick={() => {
-      void navigator.clipboard?.writeText(value).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); });
+      void copyText(value).then((ok) => { if (ok) { setDone(true); setTimeout(() => setDone(false), 1500); } });
     }}>
       {done ? (lang === "vi" ? "Đã chép" : "Copied") : (lang === "vi" ? "Chép" : "Copy")}
     </button>

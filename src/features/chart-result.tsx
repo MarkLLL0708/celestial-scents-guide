@@ -1,4 +1,5 @@
 import { LIP_PRODUCTS, lipName } from "@/lib/lips";
+import { copyText } from "@/lib/copyText";
 import { signLine } from "@/lib/reading/fallback";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
@@ -1339,12 +1340,8 @@ export function ShareDialog({
         <Button
           variant="secondary"
           onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(window.location.href);
-              notify(t.copied);
-            } catch {
-              notify(t.copyError, "error");
-            }
+            if (await copyText(window.location.href)) notify(t.copied);
+            else notify(t.copyError, "error");
           }}
         >
           {t.copyLink}

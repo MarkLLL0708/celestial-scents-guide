@@ -4,6 +4,7 @@ import { useLanguage } from "@/i18n/provider";
 import { useServerFn } from "@tanstack/react-start";
 import { createSharedReading } from "@/data/share.functions";
 import type { ShareChapter } from "@/lib/shareSummary";
+import { copyText } from "@/lib/copyText";
 
 const T = {
   en: {
@@ -40,17 +41,6 @@ const GUIDE = {
     tk: { title: "♪ Đã sao chép liên kết & đang mở TikTok!", steps: ["Tin nhắn: mở hộp thư bạn bè → giữ và chọn Dán (Paste).", "Trang cá nhân: vào Sửa hồ sơ → dán vào mục Trang web / Tiểu sử (Bio).", "Video: dán đường dẫn vào phần mô tả (caption) hoặc bình luận đầu tiên."] },
   },
 };
-
-/** Copies text, falling back to a hidden textarea where in-app browsers (Zalo, Facebook, TikTok) lack the clipboard API. */
-async function copyText(text: string): Promise<boolean> {
-  try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); return true; } } catch { /* fall through */ }
-  try {
-    const ta = document.createElement("textarea");
-    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
-    const ok = document.execCommand("copy"); ta.remove(); return ok;
-  } catch { return false; }
-}
 
 export type ShareSnapshot = { tier: "free" | "premium" | "palm"; chapters: ShareChapter[] };
 

@@ -47,7 +47,8 @@ export function AdminDashboard() {
     if (r.error) setMsg(r.error === "taken" ? "That code is already used." : "Could not create the link.");
     else { setName(""); setCode(""); void load(); }
   }
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://tuvi12.com";
+  // Sales links always use the public domain; preview addresses need a Lovable login.
+  const origin = typeof window !== "undefined" && window.location.hostname === "localhost" ? window.location.origin : "https://tuvi12.com";
   const m = data.metrics;
   const cards = [
     ["Revenue (paid)", vnd(m.revenue)], ["Paid today", String(m.todayOrders)], ["Awaiting payment", String(m.pendingOrders)],

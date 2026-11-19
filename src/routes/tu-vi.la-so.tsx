@@ -8,6 +8,6 @@ function Page() {
 }
 export const Route = createFileRoute("/tu-vi/la-so")({
   validateSearch: validatePreview,
-  head: () => metadata("Your Zi Wei consultation", "Explore your Star Notes Zi Wei chart and personal consultation, with private supporting rules, current-cycle guidance and two-person compatibility."),
+  head: () => metadata("Luận giải lá số Tử Vi", "Lá số Tử Vi 12 cung và bản luận giải riêng: sự nghiệp, tài lộc, tình duyên, vận hạn hiện tại và xem hợp tuổi hai người."),
   component: Page,
 });
