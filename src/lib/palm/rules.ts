@@ -238,6 +238,15 @@ export const MONTH_KINDS: Record<MonthKind, { grade: "good" | "even" | "caution"
   expression: { grade: "even", vi: "Tháng Biểu Đạt", en: "Expression month", textVi: "Nhiều ý tưởng, muốn tiêu tiền hưởng thụ, nói năng cũng dễ gắt.", textEn: "Full of ideas and urges to spend; your words run sharp.", doVi: "Làm nội dung, bàn hợp tác, đi chơi", doEn: "Create, pitch partnerships, travel", avoidVi: "Mua sắm bốc đồng, cãi nơi đông người", avoidEn: "Impulse buys, public arguments" },
 };
 
+/** Wording for the second month of a season (same element as the month before), so consecutive cards never repeat. */
+export const MONTH_LATE: Record<MonthKind, { textVi: string; textEn: string; doVi: string; doEn: string; avoidVi: string; avoidEn: string }> = {
+  wealth: { textVi: "Tài khí đã vào guồng — tiền về chậm nhưng đều, thời điểm giữ và tích lũy.", textEn: "Money is now flowing steadily — the month to keep and build, not chase.", doVi: "Gửi tiết kiệm, trả nợ, mua tài sản nhỏ", doEn: "Save, pay down debt, buy small assets", avoidVi: "Tiêu tiền vừa kiếm được", avoidEn: "Spending what just came in" },
+  mentor: { textVi: "Quý nhân đã mở cửa — giờ là lúc chứng minh, đừng chỉ chờ được kéo.", textEn: "The door a mentor opened is now yours to walk through — deliver, don't wait.", doVi: "Báo cáo kết quả, cảm ơn người giúp, nhận việc lớn", doEn: "Show results, thank helpers, take the bigger task", avoidVi: "Hứa nhiều làm ít", avoidEn: "Over-promising" },
+  pressure: { textVi: "Áp lực kéo dài sang tháng thứ hai — sức bền quyết định, không phải tốc độ.", textEn: "The pressure carries into a second month — stamina wins, not speed.", doVi: "Cắt bớt việc phụ, nghỉ giữa tuần, giữ lịch ngủ", doEn: "Drop side tasks, rest mid-week, keep sleep hours", avoidVi: "Ra quyết định lớn khi mệt", avoidEn: "Big decisions when tired" },
+  leak: { textVi: "Hao tài chuyển sang chuyện người thân và bạn bè — tình cảm dễ kéo theo tiền.", textEn: "The leak shifts to family and friends — feelings pull money out with them.", doVi: "Đặt giới hạn rõ, đối chiếu chi tiêu tuần", doEn: "Set clear limits, review spending weekly", avoidVi: "Hùn vốn vì nể nang", avoidEn: "Investing out of politeness" },
+  expression: { textVi: "Ý tưởng tháng trước giờ cần thành sản phẩm — nói ít, làm ra thứ cầm được.", textEn: "Last month's ideas now need to become something real — talk less, ship more.", doVi: "Hoàn thiện dự án, ra mắt, ký thỏa thuận", doEn: "Finish projects, launch, sign agreements", avoidVi: "Mở thêm việc mới khi việc cũ chưa xong", avoidEn: "Starting new things before finishing old ones" },
+};
+
 /** Three life periods by palm palace (source: 相三主). */
 export const STAGES: Array<{ feature: "xun" | "li" | "kun"; span: string; vi: string; en: string; text: Record<string, { vi: string; en: string }> }> = [
   { feature: "xun", span: "0–25", vi: "Sơ chủ · Cung Tốn", en: "Early years · Xun palace", text: {

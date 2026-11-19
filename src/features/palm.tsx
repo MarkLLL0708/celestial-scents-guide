@@ -21,7 +21,7 @@ import type { TuviInput } from "@/lib/tuvi/types";
 
 const clipText = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 const SCAN_KEY = "tuvi12:palm-scan";
-const MIN_SCAN_MS = 5200;
+const MIN_SCAN_MS = 2200;
 
 /** Shrinks the photo in the browser (max 1280px JPEG) so only a small image is sent for scanning. */
 /** Samples the shrunk photo's centre in greyscale to warn about dark, blown-out or flat shots before scanning. */
@@ -46,11 +46,11 @@ async function shrink(file: File): Promise<string> {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = url; });
-    const k = Math.min(1, 1280 / Math.max(img.width, img.height));
+    const k = Math.min(1, 1024 / Math.max(img.width, img.height));
     const c = document.createElement("canvas");
     c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
     c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-    return c.toDataURL("image/jpeg", 0.85);
+    return c.toDataURL("image/jpeg", 0.8);
   } finally { URL.revokeObjectURL(url); }
 }
 

@@ -54,14 +54,6 @@ function insidePalm(scan: PalmScan, raw: unknown): PalmScan {
 export async function scanPalm(imageDataUrl: string): Promise<PalmScan> {
   const draft = await ask(SYSTEM, "Record the observation JSON for this photo.", imageDataUrl);
   const scan = insidePalm(cleanScan(draft), draft.palmBox);
-  if (!scan.isPalm || !Object.keys(scan.traces ?? {}).length) return scan;
-  // Second pass: re-check every point against the photo so lines sit on the real creases.
-  try {
-    const fixed = await ask(REFINE, `Draft: ${JSON.stringify({ traces: scan.traces, anchors: scan.anchors })}`, imageDataUrl);
-    const refined = cleanScan({ ...draft, traces: fixed.traces, anchors: fixed.anchors });
-    // Per line/anchor: keep the corrected version when the check returned one, otherwise the draft.
-    return insidePalm({ ...scan, traces: { ...scan.traces, ...refined.traces }, anchors: { ...scan.anchors, ...refined.anchors } }, draft.palmBox);
-  } catch {
-    return scan;
-  }
+    // Single pass for speed: the palm-box filter already drops off-palm lines.
+  return scan;
 }

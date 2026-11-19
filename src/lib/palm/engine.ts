@@ -1,7 +1,7 @@
 import { cleanAnchors, cleanTraces, type Anchors, type Traces } from "./traces";
 /** Deterministic palm reading: same scan + same date → same report. No AI here; pure and shared by server and screens. */
 import { MONTH_TERMS } from "./calendar";
-import { ELEMENT_NAMES, ELEMENT_WEIGHTS, FEATURE_IDS, FEATURE_NAMES, FEATURE_TAGS, FOCUS_NAMES, MONTH_KINDS, RULES, SLIPS, STAGES, type Element, type FeatureId, type FocusKey, type Index, type MonthKind, type Rule, type Status } from "./rules";
+import { ELEMENT_NAMES, ELEMENT_WEIGHTS, FEATURE_IDS, FEATURE_NAMES, FEATURE_TAGS, FOCUS_NAMES, MONTH_KINDS, MONTH_LATE, RULES, SLIPS, STAGES, type Element, type FeatureId, type FocusKey, type Index, type MonthKind, type Rule, type Status } from "./rules";
 
 export type Lang = "vi" | "en";
 export interface PalmFeature { status: Status; tags: string[] }
@@ -52,7 +52,15 @@ export function elements(scan: PalmScan) {
     const f = scan.features[w.feature];
     if (f && WEIGHT[f.status] >= 0.7 && f.tags.includes(w.tag)) for (const [el, n] of Object.entries(w.el)) pts[el as Element] += n!;
   }
-  const order: Element[] = ["earth", "fire", "metal", "wood", "water"]; // stable tie-break
+  // Tie-break by this hand's deepest crease, so tied hands do not all collapse into Earth.
+  const LINE_EL: Record<string, Element> = { heart: "fire", head: "water", life: "earth", fate: "metal" };
+  const DEPTH_N: Record<string, number> = { deep: 3, medium: 2, faint: 1 };
+  const CONF_N: Record<string, number> = { high: 3, medium: 2, low: 1 };
+  const lead = Object.entries(scan.traces ?? {}).filter(([k, t]) => t && LINE_EL[k]).sort(([ka, a], [kb, b]) => (DEPTH_N[b!.depth ?? ""] ?? 0) * 3 + (CONF_N[b!.confidence] ?? 0) - ((DEPTH_N[a!.depth ?? ""] ?? 0) * 3 + (CONF_N[a!.confidence] ?? 0)) || ka.localeCompare(kb))[0]?.[0];
+  if (scan.features.shape?.tags.includes("oblong")) pts.wood += 0.5;
+  if (scan.features.shape?.tags.includes("long-fingers")) pts.wood += 0.25;
+  if (lead) pts[LINE_EL[lead]!] += 0.5;
+  const order: Element[] = ["earth", "fire", "metal", "wood", "water"];
   const ranked = [...order].sort((a, b) => pts[b] - pts[a] || order.indexOf(a) - order.indexOf(b));
   return { main: ranked[0]!, second: ranked[1]!, points: pts };
 }
@@ -119,9 +127,10 @@ export function solarMonths(today: Date, count = 6) {
 export function fullReading(scan: PalmScan, lang: Lang, today: Date) {
   const hits = matchRules(scan);
   const el = elements(scan);
-  const months = solarMonths(today).map((m) => {
+  const months = solarMonths(today).map((m, i, all) => {
     const kind = relation(el.main, m.element);
-    const k = MONTH_KINDS[kind];
+    // The second month of a season shares the element: use its own wording so cards never repeat.
+    const k = i > 0 && all[i - 1]!.element === m.element ? { ...MONTH_KINDS[kind], ...MONTH_LATE[kind] } : MONTH_KINDS[kind];
     const [y, mo] = m.month.split("-");
     return { month: m.month, label: lang === "vi" ? `Tháng ${Number(mo)}/${y}` : `${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][Number(mo) - 1]} ${y}`, from: `${m.startDay}/${Number(mo)}`, kind, grade: k.grade, title: lang === "vi" ? k.vi : k.en, text: lang === "vi" ? k.textVi : k.textEn, good: lang === "vi" ? k.doVi : k.doEn, avoid: lang === "vi" ? k.avoidVi : k.avoidEn, element: ELEMENT_NAMES[m.element][lang] };
   });

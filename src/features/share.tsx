@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Share2, Link2, MessageCircle, Facebook, Instagram, Music2, Sparkles, Check, Loader2 } from "lucide-react";
 import { useLanguage } from "@/i18n/provider";
 import { useServerFn } from "@tanstack/react-start";
@@ -9,8 +9,8 @@ import { copyText } from "@/lib/copyText";
 const T = {
   en: {
     kicker: "✦ Share your celestial blueprint",
-    title: "Send your reading summary to a friend",
-    body: "We create a private summary page of your chapters — no name or birth details — with an invitation for your friend to calculate their own chart for free.",
+    title: "Share on Zalo, Facebook or TikTok",
+    body: "Your friends see your highlights — never your name or birth details — and can make their own chart free.",
     create: "Create my summary link", creating: "Preparing your summary…",
     ready: "Your summary page is ready", native: "Share", copy: "Copy link", copied: "Link copied!", view: "Preview page",
     invite: "See my Tử Vi reading on Star Notes — then calculate your own chart for free:", failed: "Could not create the link. Please try again.",
@@ -19,8 +19,8 @@ const T = {
   },
   vi: {
     kicker: "✦ Chia sẻ bản đồ vận mệnh",
-    title: "Gửi bản tóm tắt lá số cho bạn bè",
-    body: "Chúng tôi tạo một trang tóm tắt các phần luận giải — không kèm tên hay ngày sinh — cùng lời mời bạn bè tự lập lá số miễn phí.",
+    title: "Chia sẻ lên Zalo, Facebook, TikTok",
+    body: "Bạn bè xem điểm nổi bật của bạn — không kèm tên hay ngày sinh — và tự lập lá số miễn phí.",
     create: "Tạo liên kết tóm tắt", creating: "Đang chuẩn bị bản tóm tắt…",
     ready: "Trang tóm tắt đã sẵn sàng", native: "Chia sẻ", copy: "Sao chép", copied: "Đã sao chép liên kết!", view: "Xem trang",
     invite: "Xem lá số Tử Vi của mình trên Star Notes — rồi tự lập lá số miễn phí của bạn:", failed: "Chưa tạo được liên kết, vui lòng thử lại.",
@@ -45,8 +45,8 @@ const GUIDE = {
 export type ShareSnapshot = { tier: "free" | "premium" | "palm"; chapters: ShareChapter[] };
 
 const PALM_T = {
-  en: { kicker: "✦ Share your palm reading", title: "Send your palm highlights to a friend", body: "We create a summary page of your hand type and scores — never your photo — with an invitation for your friend to scan their own palm free.", invite: "See what my palm says on Tuvi12 — then scan your own palm free:" },
-  vi: { kicker: "✦ Chia sẻ kết quả xem chỉ tay", title: "Gửi tóm tắt chỉ tay cho bạn bè", body: "Chúng tôi tạo trang tóm tắt cốt tướng và điểm số — không bao giờ kèm ảnh bàn tay — cùng lời mời bạn bè tự xem chỉ tay miễn phí.", invite: "Xem bàn tay mình nói gì trên Tuvi12 — rồi tự xem chỉ tay miễn phí:" },
+  en: { kicker: "✦ Share your palm reading", title: "Share on Zalo, Facebook or TikTok", body: "Friends see your hand type and scores — never your photo — and can scan their own palm free.", invite: "See what my palm says on Tuvi12 — then scan your own palm free:" },
+  vi: { kicker: "✦ Chia sẻ kết quả xem chỉ tay", title: "Chia sẻ lên Zalo, Facebook, TikTok", body: "Bạn bè xem cốt tướng và điểm số — không bao giờ thấy ảnh bàn tay — và tự xem chỉ tay miễn phí.", invite: "Xem bàn tay mình nói gì trên Tuvi12 — rồi tự xem chỉ tay miễn phí:" },
 };
 
 /** Premium share card: builds a public summary page of the reading, then offers share actions. */
@@ -72,6 +72,8 @@ export function ShareReading({ prepare, kind = "tuvi" }: { prepare: () => Promis
       setUrl(`${origin}/share/${res.id}`);
     } catch { setErr(t.failed); } finally { setBusy(false); }
   }
+  // Prepare the link as soon as the card shows, so every platform button works in one tap.
+  useEffect(() => { void create(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const text = t.invite;
   const copy = () => void copyText(`${text}\n${url}`).then((ok) => { if (ok) { setCopied(true); setTimeout(() => setCopied(false), 1800); } });
   const canNative = typeof navigator !== "undefined" && "share" in navigator;
@@ -101,14 +103,10 @@ export function ShareReading({ prepare, kind = "tuvi" }: { prepare: () => Promis
       <p className="share-kicker">{t.kicker}</p>
       <h3 className="share-title">{t.title}</h3>
       <p className="share-body">{t.body}</p>
-      {!url ? (
-        <button type="button" className="share-cta" onClick={create} disabled={busy}>
-          {busy ? <Loader2 size={16} className="spin" aria-hidden /> : <Sparkles size={16} aria-hidden />}
-          {busy ? t.creating : t.create}
-        </button>
-      ) : (
+      {busy && !url && <p className="share-ready"><Loader2 size={14} className="spin" aria-hidden /> {t.creating}</p>}
+      {err && !url && <button type="button" className="share-cta" onClick={create}><Sparkles size={16} aria-hidden /> {l === "vi" ? "Thử lại" : "Try again"}</button>}
+      {url && (
         <>
-          <p className="share-ready"><Check size={14} aria-hidden /> {t.ready} · <a href={url} target="_blank" rel="noopener noreferrer">{t.view}</a></p>
           <div className="share-actions">
             <button type="button" className="share-pill zalo" onClick={() => void shareTo(t.zaloNote)}><MessageCircle size={16} aria-hidden /> Zalo</button>
             <a className="share-pill" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer"><Facebook size={16} aria-hidden /> Facebook</a>
