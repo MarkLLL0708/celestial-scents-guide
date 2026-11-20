@@ -37,6 +37,7 @@ import { MasterCta } from "@/features/master-cta";
 import { ReadingFaq } from "@/features/faq";
 import { NumberAudit } from "@/features/number-audit";
 import { BirthSettings } from "./sanctuary-controls";
+import oraIdle from "@/assets/ora_mystical_idle.png.asset.json";
 export function Landing({ state = "" }: { state?: string }) {
   const { t, lang } = useLanguage();
   const m = membershipText(lang);
@@ -66,6 +67,15 @@ export function Landing({ state = "" }: { state?: string }) {
             ))}
           </ul>
         </section>
+        <figure className="ora-medallion">
+          <div className="ora-frame">
+            <img src={oraIdle.url} alt={t.oraAlt} width={1920} height={1920} fetchPriority="high" />
+          </div>
+          <figcaption>
+            <strong>Ora</strong>
+            <span>{t.oraCaption}</span>
+          </figcaption>
+        </figure>
       </div>
       </div>
 

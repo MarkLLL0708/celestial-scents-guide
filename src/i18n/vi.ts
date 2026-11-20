@@ -942,6 +942,8 @@ export const vi: Dictionary = {
   tvAskQ4: "Nói thật, mình là người thế nào?",
   heroMicro: "Ngày sinh · Giờ sinh · Nơi sinh",
   heroFlagship: "Lá Số Tử Vi Trọn Đời",
+  oraAlt: "Ora, Linh Thần Tinh Tú, đang thiền giữa trời sao tím",
+  oraCaption: "Người giữ Thiên Bàn 12 Cung",
   heroPill1: "12 Cung Số Mệnh",
   heroPill2: "Giờ Mặt Trời Thực",
   heroPill3: "Bảo Mật Trên Máy Bạn",

@@ -940,6 +940,8 @@ export const en = {
   tvAskQ4: "What am I like, honestly?",
   heroMicro: "Date of birth · Time of birth · Place of birth",
   heroFlagship: "Flagship 12-Palace Reading",
+  oraAlt: "Ora, the celestial oracle, meditating among violet stars",
+  oraCaption: "Guardian of the 12 Celestial Palaces",
   heroPill1: "12 Life Palaces",
   heroPill2: "True Solar Time",
   heroPill3: "Private on Device",
