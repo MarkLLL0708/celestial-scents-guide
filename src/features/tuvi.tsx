@@ -12,6 +12,7 @@ import { TOPICS, tuviElements, type TopicKey } from "@/lib/tuvi/reading";
 import { branchLabel, brightLabel, bureauLabel, lunarLabel, mutagenLabel, noMajorLabel, palaceLabel, pillarsLabel, starLabel, stemLabel } from "@/lib/tuvi/labels";
 import { Wheel } from "@/components/scent/controls";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import oraPeek from "@/assets/ora_curious_peek.webp.asset.json";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -151,6 +152,7 @@ export function TuviForm() {
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
   return (
     <div className="page tuvi-page">
+      <figure className="ora-pose ora-pose-peek" aria-hidden="true"><img src={oraPeek.url} alt="" width={240} height={240} decoding="async" /></figure>
       <h1>{t.tuviTitle}</h1>
       <p className="muted">{t.tuviIntro}</p>
       <p className="small muted">{t.birthHelper}</p>

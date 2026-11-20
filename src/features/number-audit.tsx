@@ -10,6 +10,7 @@ import { TUVI_KEY } from "@/features/tuvi";
 import { safeSet } from "@/data/api";
 import type { NumberKind } from "@/lib/numbers/bacuc";
 import { AltarInvite } from "@/features/incense";
+import oraLucky from "@/assets/ora_cheerful_lucky_sign.webp.asset.json";
 
 /** Home-page 4-digit number check. Birth details stay in the browser; only calculated chart facts are sent. */
 export function NumberAudit() {
@@ -75,6 +76,7 @@ export function NumberAudit() {
       {error && <p role="alert">{error}</p>}
       {result && (
         <div className="stack" role="status" lang={lang}>
+          <figure className="ora-pose ora-pose-lucky" aria-hidden="true"><img src={oraLucky.url} alt="" width={200} height={200} decoding="async" /></figure>
           <Sections sections={[{ id: "number", title: result.title, lines: result.lines }]} />
           <div className="number-bridge">
             <p className="label master-cta-badge">{vi ? "Số chỉ là trợ lực, gốc vẫn là lá số" : "A number is only a tool"}</p>
