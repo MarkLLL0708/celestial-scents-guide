@@ -18,7 +18,6 @@ import { crossCheck } from "@/lib/palm/crosscheck";
 import { TUVI_KEY } from "@/features/tuvi";
 import { ShareReading } from "@/features/share";
 import type { TuviInput } from "@/lib/tuvi/types";
-import oraVerdict from "@/assets/ora_revealing_verdict.webp.asset.json";
 
 const clipText = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 const SCAN_KEY = "tuvi12:palm-scan";
@@ -336,7 +335,6 @@ export function PalmPage() {
       {inputs}
       <PalmMap onRetake={reset} photo={photo} lang={lang} texts={mapTexts} traces={scan.traces} anchors={scan.anchors} hand={scan.hand} />
       <section className="palm-slip" aria-labelledby="palm-slip-h">
-        <figure className="ora-pose ora-pose-verdict" aria-hidden="true"><img src={oraVerdict.url} alt="" width={220} height={220} decoding="async" /></figure>
         <p className="label muted">{p.slip}</p>
         <h1 id="palm-slip-h" className="palm-slip-title">{r.slip}</h1>
         <p className="muted">{p.handType(r.element.main, r.element.second)} — {r.element.nature}.</p>
