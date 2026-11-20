@@ -8,6 +8,11 @@
   --text-muted: oklch(0.82 0.03 60);
   --accent: #cf9d7b;
   --accent-deep: #724b39;
+  --accent-bright: #e3b896;
+  --accent-soft: color-mix(in oklab, #cf9d7b 12%, transparent);
+  --accent-line: color-mix(in oklab, #cf9d7b 55%, transparent);
+  --gradient-cta: linear-gradient(135deg, #e3b896 0%, #cf9d7b 55%, #b9835f 100%);
+  --shadow-cta: 0 10px 34px -10px color-mix(in oklab, #cf9d7b 65%, transparent), 0 0 0 1px color-mix(in oklab, #e3b896 40%, transparent);
   --on-accent: #070c10;
   --bg-invert: #070c10;
   --surface-invert: #0e161c;

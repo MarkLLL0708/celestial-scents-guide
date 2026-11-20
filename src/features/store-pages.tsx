@@ -49,17 +49,22 @@ export function Landing({ state = "" }: { state?: string }) {
       <ShootingStar className="shooting-star-2" />
       <div className="wide landing-hero archive-hero">
         <section className="landing-intro">
-          <p className="label muted">{t.heroEyebrow}</p>
+          <p className="hero-flagship">
+            <span aria-hidden="true">✦</span> {t.heroFlagship}
+          </p>
           <h1 className="xl">{t.hero}</h1>
           <p className="subline muted">{t.subline}</p>
-          <p className="subline muted">{t.heroSupport}</p>
-          <Button asChild>
+          <Button asChild className="hero-cta">
             <Link to="/tu-vi">
-              {t.readChart}
-              <ArrowRight size={16} />
+              <span>✦ {t.readChart}</span>
+              <ArrowRight size={18} />
             </Link>
           </Button>
-          <p className="small muted">{t.heroMicro}</p>
+          <ul className="hero-pills" aria-label={t.heroMicro}>
+            {[t.heroPill1, t.heroPill2, t.heroPill3].map((pill) => (
+              <li key={pill}>{pill}</li>
+            ))}
+          </ul>
         </section>
       </div>
       </div>
