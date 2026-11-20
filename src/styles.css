@@ -4050,3 +4050,17 @@ main {
 }
 @media (prefers-reduced-motion: reduce) { .landing-hero-wrap::before { animation: none; } }
 .landing-dark { -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); }
+
+/* Hero alignment pass: balanced headline, compact Ora, CTA above fold */
+.archive-hero .xl { text-wrap: balance; }
+.archive-hero .subline { text-wrap: pretty; }
+@media (max-width: 899px) {
+  .archive-hero { gap: 16px; }
+  .ora-medallion { width: 220px; max-width: 60vw; margin-bottom: 0; }
+  .archive-hero .landing-intro { gap: 16px; }
+  .archive-hero .xl { max-width: 15ch; }
+  .landing-intro .nn-button.hero-cta { justify-content: center; gap: 12px; }
+}
+@media (max-width: 899px) and (max-height: 760px) {
+  .ora-medallion { width: 180px; }
+}

@@ -33,7 +33,7 @@ export const vi: Dictionary = {
   close: "Đóng",
   language: "Ngôn ngữ",
   heroEyebrow: "TỬ VI ĐẨU SỐ",
-  hero: "Lá Số Của Bạn. Bí Mật Của Bạn.",
+  hero: "Lá Số Của Bạn. Bí\u00a0Mật Của\u00a0Bạn.",
   subline:
     "Ngày giờ bạn sinh ra không chỉ đánh dấu sự khởi đầu của một cuộc đời. Trong huyền học phương Đông, đó còn là điểm khởi đầu để giải đọc những dấu ấn ẩn sâu trong vận mệnh.",
   heroSupport:
