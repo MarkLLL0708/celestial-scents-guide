@@ -4018,3 +4018,35 @@ main { background-image: radial-gradient(60% 30% at 50% 55%, color-mix(in oklab,
   .ora-medallion { width: 240px; max-width: 70vw; margin-bottom: -24px; }
   .ora-frame { aspect-ratio: 1 / 1; }
 }
+
+/* Ora bigger + cosmic smoke + no section lines (Option B) */
+.landing-hero-wrap { overflow: visible; }
+.landing-hero-wrap::before {
+  inset: -20% -30% -60%;
+  background:
+    radial-gradient(50% 45% at 72% 40%, color-mix(in oklab, var(--violet) 26%, transparent), transparent 75%),
+    radial-gradient(35% 30% at 60% 70%, color-mix(in oklab, var(--violet) 14%, transparent), transparent 75%),
+    radial-gradient(40% 30% at 15% 30%, color-mix(in oklab, var(--violet) 10%, transparent), transparent 75%),
+    radial-gradient(30% 25% at 85% 90%, color-mix(in oklab, var(--accent) 8%, transparent), transparent 75%);
+  filter: blur(20px);
+  animation: cosmic-pulse 12s ease-in-out infinite;
+}
+@keyframes cosmic-pulse { 0%,100% { opacity: .85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.04); } }
+main {
+  background-image:
+    radial-gradient(55% 18% at 80% 28%, color-mix(in oklab, var(--violet) 12%, transparent), transparent 75%),
+    radial-gradient(50% 15% at 15% 48%, color-mix(in oklab, var(--violet) 10%, transparent), transparent 75%),
+    radial-gradient(45% 14% at 75% 68%, color-mix(in oklab, var(--violet) 9%, transparent), transparent 75%),
+    radial-gradient(40% 12% at 25% 88%, color-mix(in oklab, var(--accent) 6%, transparent), transparent 75%);
+}
+.ora-medallion { width: min(640px, 100%); }
+.ora-frame {
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 48%, #000 68%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 48%, #000 68%, transparent 100%);
+}
+.archive-section { border-top: 0; padding-block: clamp(48px, 8vw, 80px); }
+@media (max-width: 899px) {
+  .ora-medallion { width: 320px; max-width: 86vw; margin-bottom: -40px; }
+}
+@media (prefers-reduced-motion: reduce) { .landing-hero-wrap::before { animation: none; } }
+.landing-dark { -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); }
