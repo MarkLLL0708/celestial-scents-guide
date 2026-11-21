@@ -99,3 +99,25 @@ export const numberReading = createServerFn({ method: "POST" })
       return { title: "", lines: [] as string[], error: readingError(e, data.lang) };
     }
   });
+
+/** Birth-hour finder: 2–3 candidate charts (calculated in the browser) + the person's own life events. Shares the free-reading quota. */
+export const rectifyHour = createServerFn({ method: "POST" })
+  .inputValidator(z.object({
+    candidates: z.array(z.object({ time: z.string().regex(/^\d{2}:\d{2}$/), facts })).min(2).max(3),
+    answers: z.record(z.string().max(20), z.string().max(400)),
+    year: z.number().int().min(1900).max(2200),
+    lang,
+  }))
+  .handler(async ({ data }) => {
+    const { takeQuota } = await import("@/lib/ai/quota.server");
+    let allowed = false;
+    try { allowed = await takeQuota("skill", data.lang); } catch (e) { console.error("rectify quota", e); }
+    if (!allowed) return { result: null, error: data.lang === "vi" ? "Bạn đã dùng nhiều lượt hôm nay. Vui lòng quay lại sau." : "You've used many checks today. Please try again later." };
+    const { writeHourRectification } = await import("@/lib/skills/skill-reading.server");
+    try {
+      return { result: await writeHourRectification(data.candidates, data.answers, data.year, data.lang), error: null as string | null };
+    } catch (e) {
+      console.error("rectifyHour", e);
+      return { result: null, error: readingError(e, data.lang) };
+    }
+  });

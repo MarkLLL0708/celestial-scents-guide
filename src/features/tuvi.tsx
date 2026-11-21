@@ -12,6 +12,7 @@ import { TOPICS, tuviElements, type TopicKey } from "@/lib/tuvi/reading";
 import { branchLabel, brightLabel, bureauLabel, lunarLabel, mutagenLabel, noMajorLabel, palaceLabel, pillarsLabel, starLabel, stemLabel } from "@/lib/tuvi/labels";
 import { Wheel } from "@/components/scent/controls";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { HourFinder } from "@/features/hour-finder";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -173,6 +174,12 @@ export function TuviForm() {
             <span className="small muted">{t.tuviApproxNote}</span>
           </label>
         )}
+        {unknown && (() => {
+          const vn = PROVINCES.find((x) => x.id === f.province);
+          const world = vn ? null : findCity(f.province);
+          const place = vn ? { lon: vn.lon } : world ? { lon: world.city.lon, tz: world.city.tz ?? world.country.tz } : null;
+          return <HourFinder input={place && f.date ? { ...f, ...place } : null} rangeIndex={APPROX_VALUES.indexOf(f.time)} onPick={(time) => { setUnknown(false); set("time", time); }} />;
+        })()}
         <label>{t.tuviCountry}
           <select className="tuvi-input" value={country} onChange={(e) => { const c = COUNTRIES.find((x) => x.id === e.target.value); set("province", c ? c.cities[0].id : "ha-noi"); }}>
             <option value="vn">{lang === "vi" ? "Việt Nam" : "Vietnam"}</option>
