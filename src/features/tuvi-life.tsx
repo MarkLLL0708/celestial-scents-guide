@@ -188,23 +188,26 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
     setDone(found); setErrors({});
   }, [chart, lang, same]);
 
+  const langRef = useRef(lang);
+  langRef.current = lang;
   const load = useCallback(async (id: string) => {
     const t = TABS.find((x) => x.id === id);
-    if (!t || id === "match" || done[id] || busy[id]) return;
+    const bk = `${lang}:${id}`;
+    if (!t || id === "match" || done[id] || busy[bk]) return;
     if (t.paid && !isPremium) return;
-    setBusy((b) => ({ ...b, [id]: true })); setErrors((e) => ({ ...e, [id]: "" }));
+    setBusy((b) => ({ ...b, [bk]: true })); setErrors((e) => ({ ...e, [id]: "" }));
     try {
       const payload = { data: { facts: factsOf(chart), ctx: { ...CTX, year, same }, lang, topic: id } };
       const res = await (t.paid ? readPremium(payload) : read(payload));
       const sec = res.sections[0];
       if (sec) {
         const s: Section = { ...sec, title: lang === "vi" ? t.vi : t.en };
-        setDone((d) => ({ ...d, [id]: s }));
         try { sessionStorage.setItem(cacheKey(chart, lang, id, same), JSON.stringify(s)); } catch { /* storage full */ }
+        if (langRef.current === lang) setDone((d) => ({ ...d, [id]: s }));
       } else setErrors((e) => ({ ...e, [id]: res.error ?? "" }));
     } catch {
       setErrors((e) => ({ ...e, [id]: lang === "vi" ? "Chưa viết được bài luận, vui lòng thử lại." : "The reading could not be written. Please try again." }));
-    } finally { setBusy((b) => ({ ...b, [id]: false })); }
+    } finally { setBusy((b) => ({ ...b, [bk]: false })); }
   }, [chart, lang, year, same, done, busy, isPremium, read, readPremium]);
 
   useEffect(() => { void load(tab); }, [tab, load]);

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,22 @@ export function NumberAudit() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ title: string; lines: string[] } | null>(null);
+  const last = useRef<Omit<Parameters<typeof read>[0]["data"], "lang"> | null>(null);
+  const byLang = useRef<Partial<Record<"en" | "vi", { title: string; lines: string[] }>>>({});
+  // Switching language re-writes the same number reading in the new language (cached per language).
+  useEffect(() => {
+    const req = last.current;
+    if (!req) return;
+    const hit = byLang.current[lang];
+    if (hit) { setResult(hit); return; }
+    let alive = true;
+    setBusy(true); setError(null); setResult(null);
+    read({ data: { ...req, lang } })
+      .then((res) => { if (!alive) return; if (res.error) setError(res.error); else { byLang.current[lang] = res; setResult(res); } })
+      .catch(() => alive && setError(lang === "vi" ? "Chưa xem được số này, vui lòng thử lại." : "The number check failed. Please try again."))
+      .finally(() => alive && setBusy(false));
+    return () => { alive = false; };
+  }, [lang, read]);
   const kinds: [NumberKind, string][] = [["phone", vi ? "Sim điện thoại" : "Phone number"], ["car", vi ? "Biển số xe" : "Car plate"], ["home", vi ? "Số nhà / căn hộ" : "Home / unit no."]];
 
   async function submit(e: FormEvent) {
@@ -36,8 +52,10 @@ export function NumberAudit() {
       const { buildChart } = await import("@/lib/tuvi/engine");
       const chart = buildChart(input);
       safeSet(TUVI_KEY, JSON.stringify(input));
-      const res = await read({ data: { facts: factsOf(chart), digits, kind, year: new Date().getFullYear(), lang } });
-      if (res.error) setError(res.error); else setResult(res);
+      const req = { facts: factsOf(chart), digits, kind, year: new Date().getFullYear() };
+      last.current = req; byLang.current = {};
+      const res = await read({ data: { ...req, lang } });
+      if (res.error) setError(res.error); else { byLang.current[lang] = res; setResult(res); }
     } catch { setError(vi ? "Chưa xem được số này, vui lòng thử lại." : "The number check failed. Please try again."); }
     finally { setBusy(false); }
   }
