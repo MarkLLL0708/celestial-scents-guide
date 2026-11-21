@@ -13,6 +13,7 @@ import { branchLabel, brightLabel, bureauLabel, lunarLabel, mutagenLabel, noMajo
 import { Wheel } from "@/components/scent/controls";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { HourFinder } from "@/features/hour-finder";
+import { rangeForTime } from "@/lib/tuvi/rectify";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -124,7 +125,6 @@ const POS: Record<string, [number, number]> = {
 
 // Midpoints of each approximate range; the last ("no idea") uses noon as a neutral baseline.
 const APPROX_VALUES = ["05:00", "09:00", "12:01", "15:00", "19:00", "00:00", "12:00"];
-const APPROX_TIMES = APPROX_VALUES;
 
 export function TuviForm() {
   const { t, lang } = useLanguage();
@@ -165,7 +165,7 @@ export function TuviForm() {
         </fieldset>
         <DateWheels label={t.tuviDate} value={f.date} onChange={(v) => set("date", v)} />
         {!unknown && <TimeWheels label={t.tuviTime} value={f.time} onChange={(v) => set("time", v)} />}
-        <label className="tuvi-unknown"><input type="checkbox" checked={unknown} onChange={(e) => { setUnknown(e.target.checked); if (e.target.checked && !APPROX_TIMES.includes(f.time)) set("time", "12:00"); }} />{t.tuviUnknown}</label>
+        <label className="tuvi-unknown"><input type="checkbox" checked={unknown} onChange={(e) => { setUnknown(e.target.checked); if (e.target.checked) set("time", APPROX_VALUES[rangeForTime(f.time)]!); }} />{t.tuviUnknown}</label>
         {unknown && (
           <label>{t.tuviApprox}
             <select className="tuvi-input" value={f.time} onChange={(e) => set("time", e.target.value)}>

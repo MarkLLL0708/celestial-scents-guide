@@ -18,4 +18,10 @@ d("skill routing defaults", () => {
     for (const n of ["ps-anli-ku", "ps-duan-guibao", "ps-jinkoujue"]) expect(defaultsFor("mangpai", n, "skill").enabled).toBe(false);
     expect(defaultsFor("mangpai", "ps-zonglun", "reference").enabled).toBe(false);
   });
+  it("the birth-hour pack is routed to its own domain, never core", () => {
+    expect(defaultsFor("pstime", "pstime-rectify", "skill")).toMatchObject({ domains: ["rectify"], enabled: true });
+    expect(defaultsFor("pstime-master", "Pstime-master", "skill").domains).toEqual(["rectify"]);
+    expect(defaultsFor("pstime", "ask-list", "reference")).toMatchObject({ domains: ["rectify"], enabled: true });
+    expect(defaultsFor("pstime", "bazi-tiyao", "reference")).toMatchObject({ domains: ["rectify"], enabled: false });
+  });
 });

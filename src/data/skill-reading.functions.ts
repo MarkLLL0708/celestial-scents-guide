@@ -100,10 +100,10 @@ export const numberReading = createServerFn({ method: "POST" })
     }
   });
 
-/** Birth-hour finder: 2–3 candidate charts (calculated in the browser) + the person's own life events. Shares the free-reading quota. */
+/** Birth-hour finder: 2–4 candidate charts (calculated in the browser) + the person's own life events. Shares the free-reading quota. */
 export const rectifyHour = createServerFn({ method: "POST" })
   .inputValidator(z.object({
-    candidates: z.array(z.object({ time: z.string().regex(/^\d{2}:\d{2}$/), facts })).min(2).max(3),
+    candidates: z.array(z.object({ time: z.string().regex(/^\d{2}:\d{2}$/), facts })).min(2).max(4),
     answers: z.record(z.string().max(20), z.string().max(400)),
     year: z.number().int().min(1900).max(2200),
     lang,

@@ -35,6 +35,16 @@ const KEYWORDS: [RegExp, string[], boolean][] = [
 /** Never loaded at runtime: case banks and verse indexes, used only as reference. */
 export const NEVER_LOAD = new Set(["ps-anli-ku", "ps-duan-guibao", "ps-jinkoujue", "ps-gdc-jinkoujue"]);
 
+/**
+ * Birth-hour rectification (Pstime) is its own exclusive domain: it must never enter life readings,
+ * so uploads of that pack are tagged "rectify" instead of falling through to "core".
+ */
+export const RECTIFY_DOMAIN = "rectify";
+const RECTIFY_PACK = /pstime|dingshichen|rectif/i;
+/** Small Pstime data files the finder needs; the large classical references stay off for speed and cost. */
+const RECTIFY_REFS_ON = new Set(["ask-list", "xiangyan-table"]);
+export const isRectifySkill = (domains: readonly string[]) => domains.includes(RECTIFY_DOMAIN);
+
 /** "mangpai/ps-zonglun/SKILL.md" → name ps-zonglun, kind skill. */
 export function describe(path: string) {
   const parts = path.split("/").filter(Boolean);
@@ -44,7 +54,9 @@ export function describe(path: string) {
   return { name, kind };
 }
 
-export function defaultsFor(_set: string, name: string, kind: "skill" | "reference"): SkillDefaults {
+export function defaultsFor(set: string, name: string, kind: "skill" | "reference"): SkillDefaults {
+  if (RECTIFY_PACK.test(set) || RECTIFY_PACK.test(name))
+    return { domains: [RECTIFY_DOMAIN], priority: kind === "skill" ? 0 : 5, risky: false, enabled: kind === "skill" || RECTIFY_REFS_ON.has(name) };
   if (kind === "reference" || NEVER_LOAD.has(name)) return { domains: [], priority: 50, risky: false, enabled: false };
   const exact = EXACT[name];
   if (exact) return { ...exact, enabled: true };
