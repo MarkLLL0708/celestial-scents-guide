@@ -141,6 +141,13 @@
       "when": 1794995322663,
       "tag": "0019_palm_usage_source",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795258677203,
+      "tag": "0020_shared_readings_number_tier",
+      "breakpoints": true
     }
   ]
 }

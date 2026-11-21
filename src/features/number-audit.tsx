@@ -10,6 +10,8 @@ import { TUVI_KEY } from "@/features/tuvi";
 import { safeSet } from "@/data/api";
 import type { NumberKind } from "@/lib/numbers/bacuc";
 import { AltarInvite } from "@/features/incense";
+import { ShareReading } from "@/features/share";
+import { buildShareChapters } from "@/lib/shareSummary";
 
 /** Home-page 4-digit number check. Birth details stay in the browser; only calculated chart facts are sent. */
 export function NumberAudit() {
@@ -76,6 +78,7 @@ export function NumberAudit() {
       {result && (
         <div className="stack" role="status" lang={lang}>
           <Sections sections={[{ id: "number", title: result.title, lines: result.lines }]} />
+          <ShareReading key={result.title + result.lines.length} kind="number" prepare={async () => ({ tier: "number" as const, chapters: buildShareChapters([{ title: result.title, lines: result.lines }], 3) })} />
           <div className="number-bridge">
             <p className="label master-cta-badge">{vi ? "Số chỉ là trợ lực, gốc vẫn là lá số" : "A number is only a tool"}</p>
             <p>{vi ? "Lá số Tử Vi của bạn đã lập xong. Xem rõ công danh, tiền bạc, tình duyên theo đúng giờ sinh của bạn." : "Your Tử Vi chart is already calculated. See your full career, money and love reading from your exact birth time."}</p>

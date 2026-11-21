@@ -42,18 +42,23 @@ const GUIDE = {
   },
 };
 
-export type ShareSnapshot = { tier: "free" | "premium" | "palm"; chapters: ShareChapter[] };
+export type ShareSnapshot = { tier: "free" | "premium" | "palm" | "number"; chapters: ShareChapter[] };
 
 const PALM_T = {
   en: { kicker: "✦ Share your palm reading", title: "Share on Zalo, Facebook or TikTok", body: "Friends see your hand type and scores — never your photo — and can scan their own palm free.", invite: "See what my palm says on Tuvi12 — then scan your own palm free:" },
   vi: { kicker: "✦ Chia sẻ kết quả xem chỉ tay", title: "Chia sẻ lên Zalo, Facebook, TikTok", body: "Bạn bè xem cốt tướng và điểm số — không bao giờ thấy ảnh bàn tay — và tự xem chỉ tay miễn phí.", invite: "Xem bàn tay mình nói gì trên Tuvi12 — rồi tự xem chỉ tay miễn phí:" },
 };
 
+const NUMBER_T = {
+  en: { kicker: "✦ Share your lucky number reading", title: "Share on Zalo, Facebook or TikTok", body: "Friends see your number's verdict — never your name or birth date — and can check their own free.", invite: "See what my lucky number says on Tuvi12 — then check yours free:" },
+  vi: { kicker: "✦ Chia sẻ kết quả luận số", title: "Chia sẻ lên Zalo, Facebook, TikTok", body: "Bạn bè xem lời luận số của bạn — không kèm tên hay ngày sinh — và tự xem số của mình miễn phí.", invite: "Xem 4 số cuối của mình hợp hay khắc trên Tuvi12 — rồi tự xem số của bạn miễn phí:" },
+};
+
 /** Premium share card: builds a public summary page of the reading, then offers share actions. */
-export function ShareReading({ prepare, kind = "tuvi" }: { prepare: () => Promise<ShareSnapshot>; kind?: "tuvi" | "palm" }) {
+export function ShareReading({ prepare, kind = "tuvi" }: { prepare: () => Promise<ShareSnapshot>; kind?: "tuvi" | "palm" | "number" }) {
   const { lang } = useLanguage();
   const l = lang === "vi" ? "vi" : "en";
-  const t = kind === "palm" ? { ...T[l], ...PALM_T[l] } : T[l];
+  const t = kind === "palm" ? { ...T[l], ...PALM_T[l] } : kind === "number" ? { ...T[l], ...NUMBER_T[l] } : T[l];
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");

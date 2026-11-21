@@ -4088,3 +4088,11 @@ main {
 .hf-card header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
 .hf-card header strong { white-space: nowrap; }
 .hf-top { border-color: var(--accent); }
+
+/* Share card polish (UI audit: 44px touch targets, clear primary action, Zalo brand hint) */
+.share-premium { background: linear-gradient(160deg, color-mix(in oklab, var(--accent) 9%, var(--surface)), var(--surface) 60%); box-shadow: 0 10px 30px -18px color-mix(in oklab, var(--accent) 60%, transparent); }
+.share-pill { min-height: 44px; }
+.share-pill.zalo { border-color: var(--accent); background: var(--accent); color: var(--bg); font-weight: 600; }
+.share-pill.zalo:hover, .share-pill.zalo:focus-visible { color: var(--bg); filter: brightness(1.08); }
+.share-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 520px) { .share-premium { padding: 18px; } .share-actions { display: grid; grid-template-columns: 1fr 1fr; } .share-pill { justify-content: center; } }
