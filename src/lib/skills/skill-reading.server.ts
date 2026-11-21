@@ -72,7 +72,7 @@ async function loadSkills(domains: string[], admin: any): Promise<{ text: string
     .order("priority");
   if (error) throw new Error("Skill library unavailable.");
   // Birth-hour (Pstime) files are exclusive to the finder, even if an admin also tags them "core".
-  const all = ((data ?? []) as Row[]).filter((r) => !isRectifySkill(r.domains));
+  const all = ((data ?? []) as Row[]).filter((r) => !isRectifySkill(r.domains, r.skill_set));
   // Speed: keep the whole Zi Wei library, plus only the top topic-specific specialist packs (by priority).
   const primary = all.filter((r) => r.skill_set === "ziwei-main");
   const topical = all.filter((r) => r.skill_set !== "ziwei-main" && r.domains.some((d) => domains.includes(d))).slice(0, 3);

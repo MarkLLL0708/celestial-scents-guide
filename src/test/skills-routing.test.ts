@@ -1,5 +1,5 @@
 import { describe as d, expect, it } from "vitest";
-import { defaultsFor, describe } from "@/lib/skills/routing";
+import { defaultsFor, describe, isRectifySkill } from "@/lib/skills/routing";
 
 d("skill routing defaults", () => {
   it("only SKILL.md counts as a skill", () => {
@@ -23,5 +23,10 @@ d("skill routing defaults", () => {
     expect(defaultsFor("pstime-master", "Pstime-master", "skill").domains).toEqual(["rectify"]);
     expect(defaultsFor("pstime", "ask-list", "reference")).toMatchObject({ domains: ["rectify"], enabled: true });
     expect(defaultsFor("pstime", "bazi-tiyao", "reference")).toMatchObject({ domains: ["rectify"], enabled: false });
+  });
+  it("birth-hour files stay excluded from readings even if their domains are edited to core", () => {
+    expect(isRectifySkill(["core"], "pstime")).toBe(true);
+    expect(isRectifySkill(["rectify"], "other")).toBe(true);
+    expect(isRectifySkill(["core"], "ziwei-main")).toBe(false);
   });
 });

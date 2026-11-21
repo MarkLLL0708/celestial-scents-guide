@@ -43,7 +43,8 @@ export const RECTIFY_DOMAIN = "rectify";
 const RECTIFY_PACK = /pstime|dingshichen|rectif/i;
 /** Small Pstime data files the finder needs; the large classical references stay off for speed and cost. */
 const RECTIFY_REFS_ON = new Set(["ask-list", "xiangyan-table"]);
-export const isRectifySkill = (domains: readonly string[]) => domains.includes(RECTIFY_DOMAIN);
+/** True for any birth-hour file: tagged "rectify", or belonging to the Pstime pack even if its domains were edited. */
+export const isRectifySkill = (domains: readonly string[], set = "") => domains.includes(RECTIFY_DOMAIN) || RECTIFY_PACK.test(set);
 
 /** "mangpai/ps-zonglun/SKILL.md" → name ps-zonglun, kind skill. */
 export function describe(path: string) {
