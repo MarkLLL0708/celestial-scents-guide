@@ -12,13 +12,14 @@ import { DateWheels, TimeWheels } from "@/features/tuvi";
 import { PROVINCES } from "@/lib/tuvi/provinces";
 import { COUNTRIES, findCity } from "@/lib/tuvi/places";
 import { pillarsLabel } from "@/lib/tuvi/labels";
-import { computeWealth, freeWealth, parsePillars, type Section } from "@/lib/wealth/boss";
+import { computeWealth, freeWealth, parsePillars, type Cycle, type Section } from "@/lib/wealth/boss";
+import { luckPeriods } from "@/lib/wealth/luck";
 import type { TuviChart, TuviInput } from "@/lib/tuvi/types";
 import { PaymentDialog, type Checkout } from "@/features/payment";
 import { MasterCta } from "@/features/master-cta";
 
 type Input = Omit<TuviInput, "lon" | "tz">;
-const factsOf = (c: TuviChart) => ({ pillars: c.pillars, birthYear: c.birthYear, cycles: c.palaces.map((p) => ({ branch: p.branch, decade: p.decade })) });
+const factsOf = (c: TuviChart, cycles: Cycle[]) => ({ pillars: c.pillars, birthYear: c.birthYear, cycles });
 
 export function WealthHome() {
   const { lang } = useLanguage(); const w = wealthText(lang);
@@ -34,13 +35,13 @@ export function WealthPage() {
   const { t, lang } = useLanguage(); const w = wealthText(lang); const { user } = useAccount();
   const access = useServerFn(wealthAccess); const full = useServerFn(wealthFullReading); const pay = useServerFn(startWealthCheckout);
   const [input, setInput] = useState<Input>({ name: "", date: "", time: "", gender: "male", province: "ha-noi" });
-  const [chart, setChart] = useState<TuviChart | null>(null); const [busy, setBusy] = useState(false); const [error, setError] = useState("");
+  const [chart, setChart] = useState<TuviChart | null>(null); const luck = useMemo(() => chart ? luckPeriods(chart.solar.date, chart.solar.time, chart.input.gender) : [], [chart]); const [busy, setBusy] = useState(false); const [error, setError] = useState("");
   const [unlocked, setUnlocked] = useState(false); const [paid, setPaid] = useState<Section[] | null>(null); const [checkout, setCheckout] = useState<Checkout | null>(null); const [payBusy, setPayBusy] = useState(false);
   const set = <K extends keyof Input>(k: K, v: Input[K]) => { setInput((i) => ({ ...i, [k]: v })); setChart(null); setPaid(null); };
   const country = findCity(input.province)?.country.id ?? "vn";
   useEffect(() => { let live = true; setUnlocked(false); if (user) void access().then((r) => { if (live) setUnlocked(r.unlocked); }).catch(() => {}); return () => { live = false; }; }, [user, access]);
-  const verdict = useMemo(() => { const p = chart && parsePillars(chart.pillars); return p && chart ? computeWealth(p, factsOf(chart).cycles) : null; }, [chart]);
-  const loadFull = useCallback(async (c: TuviChart) => { const r = await full({ data: { ...factsOf(c), lang } }); if (!r.locked) setPaid(r.sections); }, [full, lang]);
+  const verdict = useMemo(() => { const p = chart && parsePillars(chart.pillars); return p && chart ? computeWealth(p, luck) : null; }, [chart, luck]);
+  const loadFull = useCallback(async (c: TuviChart) => { const r = await full({ data: { ...factsOf(c, luckPeriods(c.solar.date, c.solar.time, c.input.gender)), lang } }); if (!r.locked) setPaid(r.sections); }, [full, lang]);
   useEffect(() => { if (chart && unlocked && paid) void loadFull(chart); /* refresh language */ // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang]);
   async function submit(e: FormEvent) {

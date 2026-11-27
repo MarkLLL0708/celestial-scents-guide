@@ -1,7 +1,7 @@
 /**
  * "Mệnh Làm Chủ Hay Làm Thuê" — pure wealth-tier engine distilled from the WSA9BOSS rule pack
  * (home = day/hour pillars, outside = year/month; controlling the year's wealth/officer = top tier,
- * the month's = middle tier, none = salaried). Timing uses the chart's own 10-year cycles.
+ * the month's = middle tier, none = salaried). Timing uses the BaZi 10-year luck periods (大运) from luck.ts.
  * Deterministic: same chart, same verdict. No AI writes any verdict.
  */
 export type Lang = "vi" | "en";
@@ -40,7 +40,7 @@ function relation(a: string, b: string): Method {
   return "none";
 }
 
-export interface Cycle { branch: string; decade: [number, number] }
+export interface Cycle { stem?: string; branch: string; decade: [number, number] }
 export interface WealthVerdict {
   tier: Tier;
   /** Wealth sits in an earthly branch (real, accumulates) rather than only an exposed stem. */
@@ -142,7 +142,7 @@ export function fullWealth(v: WealthVerdict, birthYear: number, lang: Lang): Sec
   return [
     { id: "tier", title: t.tier[v.tier], text: t.tierText[v.tier] + (v.lateBoss ? " " + t.late : "") },
     { id: "boom", title: t.boom, text: v.boom ? t.boomText(yrs(v.boom, birthYear, lang)) : (lang === "vi" ? "Chưa có chữ chế tiền nên không có một chu kỳ bùng nổ riêng; tiền tăng theo thâm niên và chuyên môn." : "No capturing character, so no single breakthrough cycle; money grows with seniority and expertise.") },
-    { id: "risk", title: t.risk, text: t.riskText(yrs(v.risk, birthYear, lang)) },
+    { id: "risk", title: t.risk, text: v.risk ? t.riskText(yrs(v.risk, birthYear, lang)) : (lang === "vi" ? "Trong các vận 10 năm của đời người chưa gặp vận xung thẳng vào gốc kiếm tiền; rủi ro lớn chủ yếu đến từ quyết định cá nhân, không phải từ vận." : "None of your lifetime 10-year luck periods clashes your earning root directly; big losses would come from personal decisions rather than timing.") },
   ];
 }
 export const tierName = (tier: Tier, lang: Lang) => T[lang].tier[tier];

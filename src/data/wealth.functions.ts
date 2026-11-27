@@ -4,10 +4,10 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { computeWealth, fullWealth, parsePillars } from "@/lib/wealth/boss";
 import { WEALTH_PRICE_VND, normalizeAccount, normalizeBank, transferCode, vietQrUrl, vietQrBackupUrl } from "@/lib/membership";
 
-/** Only calculated chart facts arrive here: pillars, birth year and 10-year cycle branches. */
+/** Only calculated chart facts arrive here: pillars, birth year and BaZi luck-period pillars. */
 const input = z.object({
   pillars: z.string().max(20), birthYear: z.number().int().min(1900).max(2100), lang: z.enum(["vi", "en"]),
-  cycles: z.array(z.object({ branch: z.string().length(1), decade: z.tuple([z.number().int(), z.number().int()]) })).length(12),
+  cycles: z.array(z.object({ stem: z.string().length(1).optional(), branch: z.string().length(1), decade: z.tuple([z.number().int().min(0).max(130), z.number().int().min(0).max(130)]) })).min(1).max(12),
 });
 
 async function paid(context: { supabase: any; userId: string }) {
