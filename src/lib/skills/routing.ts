@@ -46,6 +46,14 @@ const RECTIFY_REFS_ON = new Set(["ask-list", "xiangyan-table"]);
 /** True for any birth-hour file: tagged "rectify", or belonging to the Pstime pack even if its domains were edited. */
 export const isRectifySkill = (domains: readonly string[], set = "") => domains.includes(RECTIFY_DOMAIN) || RECTIFY_PACK.test(set);
 
+/** Couple-only material must not leak into single-chart chapters or the number check. */
+export const COMPATIBILITY_DOMAIN = "compatibility";
+export const isCompatibilitySkill = (domains: readonly string[], set = "", name = "") =>
+  domains.includes(COMPATIBILITY_DOMAIN) || /ps[-_]?hehun/i.test(set) || /ps[-_]?hehun/i.test(name);
+export const COMPATIBILITY_REFERENCES = new Set([
+  "geju", "huaxiang", "zongheng", "gonghu", "yingqi", "jiating", "jixian", "jinyong", "buhe-matrix", "input-contract", "输入契约",
+]);
+
 /** "mangpai/ps-zonglun/SKILL.md" → name ps-zonglun, kind skill. */
 export function describe(path: string) {
   const parts = path.split("/").filter(Boolean);
@@ -58,6 +66,8 @@ export function describe(path: string) {
 export function defaultsFor(set: string, name: string, kind: "skill" | "reference"): SkillDefaults {
   if (RECTIFY_PACK.test(set) || RECTIFY_PACK.test(name))
     return { domains: [RECTIFY_DOMAIN], priority: kind === "skill" ? 0 : 5, risky: false, enabled: kind === "skill" || RECTIFY_REFS_ON.has(name) };
+  if (isCompatibilitySkill([], set, name))
+    return { domains: [COMPATIBILITY_DOMAIN], priority: kind === "skill" ? 0 : 5, risky: false, enabled: kind === "skill" || COMPATIBILITY_REFERENCES.has(name) };
   if (kind === "reference" || NEVER_LOAD.has(name)) return { domains: [], priority: 50, risky: false, enabled: false };
   const exact = EXACT[name];
   if (exact) return { ...exact, enabled: true };

@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Integrate pshehun into the existing partner compatibility check only; install private rules and verify routing and bilingual writer results
+- [ ] Verify a complete paid partner-check journey: blocked by the owner's missing premium entitlement; no access/payment records changed
+
 - [x] Zi Wei-first: activate upstream pattern detector and primary private rulebooks; supporting packs cross-check, never replace Zi Wei
 - [ ] Zi Wei-first: remove offline consultation output from the chart reading, retain concise bilingual live output
 - [ ] Zi Wei-first: test real reading and compatibility through the preview; report any AI access blocker

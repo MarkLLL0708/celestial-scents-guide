@@ -271,26 +271,57 @@ export function LifeQuestions({ chart, year, after }: { chart: TuviChart; year: 
   );
 }
 
-function MatchForm({ chart, year }: { chart: TuviChart; year: number }) {
+export function MatchForm({ chart, year }: { chart: TuviChart; year: number }) {
   const { t, lang } = useLanguage();
   const match = useServerFn(skillMatch);
   const [date, setDate] = useState("");
-  const [time, setTime] = useState("12:00");
+  const [time, setTime] = useState("");
   const [gender, setGender] = useState<"male" | "female">(chart.input.gender === "male" ? "female" : "male");
   const [result, setResult] = useState<{ title: string; lines: string[]; score: number | null } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  type MatchPayload = { a: ReturnType<typeof factsOf>; b: ReturnType<typeof factsOf>; year: number };
+  type MatchResult = { title: string; lines: string[]; score: number | null };
+  const last = useRef<MatchPayload | null>(null);
+  const byLanguage = useRef<Partial<Record<"en" | "vi", MatchResult>>>({});
+  const sequence = useRef(0);
+  const currentLanguage = useRef(lang);
+  currentLanguage.current = lang;
+  const readMatch = useCallback(async (payload: MatchPayload, language: "en" | "vi") => {
+    const request = ++sequence.current;
+    const hit = byLanguage.current[language];
+    setError(null); setResult(hit ?? null); setBusy(!hit);
+    if (hit) return;
+    try {
+      const res = await match({ data: { ...payload, lang: language } });
+      if (request !== sequence.current || language !== currentLanguage.current) return;
+      if (res.error) setError(res.error);
+      else { byLanguage.current[language] = res; setResult(res); }
+    } catch {
+      if (request === sequence.current) setError(language === "vi" ? "Chưa xem được độ hợp, vui lòng thử lại." : "The compatibility check failed. Please try again.");
+    } finally { if (request === sequence.current) setBusy(false); }
+  }, [match]);
+  useEffect(() => {
+    sequence.current++; last.current = null; byLanguage.current = {};
+    setResult(null); setError(null); setBusy(false);
+  }, [date, time, gender, chart, year]);
+  useEffect(() => {
+    if (last.current) void readMatch(last.current, lang);
+  }, [lang, readMatch]);
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!date) return;
+    if (!date || !time) return;
     setBusy(true); setError(null); setResult(null);
+    const request = ++sequence.current;
     try {
       const { buildChart } = await import("@/lib/tuvi/engine");
       const other = await buildChart({ name: "", gender, date, time, province: chart.input.province, lon: chart.input.lon, tz: chart.input.tz });
-      const res = await match({ data: { a: factsOf(chart), b: factsOf(other), year, lang } });
-      if (res.error) setError(res.error); else setResult(res);
-    } catch { setError(lang === "vi" ? "Chưa xem được độ hợp, vui lòng thử lại." : "The compatibility check failed. Please try again."); }
-    finally { setBusy(false); }
+      if (request !== sequence.current) return;
+      last.current = { a: factsOf(chart), b: factsOf(other), year }; byLanguage.current = {};
+      await readMatch(last.current, currentLanguage.current);
+    } catch {
+      if (request === sequence.current) { setError(lang === "vi" ? "Chưa xem được độ hợp, vui lòng thử lại." : "The compatibility check failed. Please try again."); setBusy(false); }
+    }
   }
   return (
     <div className="stack" aria-labelledby="match-h">
@@ -298,7 +329,7 @@ function MatchForm({ chart, year }: { chart: TuviChart; year: number }) {
       <p className="muted">{t.matchIntro}</p>
       <form onSubmit={submit} className="stack">
         <label>{t.matchDate}<input className="input" type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></label>
-        <label>{t.matchTime}<input className="input" type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
+        <label>{t.matchTime}<input className="input" type="time" required value={time} onChange={(e) => setTime(e.target.value)} /></label>
         <Choice label={t.matchGender} value={gender} set={setGender} options={[["male", t.tuviMale], ["female", t.tuviFemale]]} />
         <Button type="submit" disabled={busy}>{busy ? (lang === "vi" ? "Đang xem…" : "Checking…") : t.matchGo}</Button>
       </form>

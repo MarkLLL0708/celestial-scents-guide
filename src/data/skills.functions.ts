@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { cleanSegment, defaultsFor, describe } from "@/lib/skills/routing";
+import { cleanSegment, defaultsFor, describe, isCompatibilitySkill } from "@/lib/skills/routing";
 
 type Ctx = { supabase: any; userId: string };
 async function assertAdmin(context: Ctx) {
@@ -34,18 +34,21 @@ export const uploadSkills = createServerFn({ method: "POST" })
     let saved = 0;
     for (const f of data.files) {
       if (!/\.md$/i.test(f.path)) continue;
-      const rel = f.path.split("/").filter(Boolean).map(cleanSegment).join("/");
+      const coupleOnly = isCompatibilitySkill([], set, f.path);
+      const sourcePath = coupleOnly ? f.path.replace(/(^|\/)输入契约\.md$/i, "$1input-contract.md") : f.path;
+      const rel = sourcePath.split("/").filter(Boolean).map(cleanSegment).join("/");
       const path = `${set}/${rel}`;
       const { error: upErr } = await supabaseAdmin.storage
         .from("skills").upload(path, new Blob([f.text], { type: "text/markdown" }), { upsert: true, contentType: "text/markdown" });
       if (upErr) throw new Error(upErr.message);
       const { name, kind } = describe(rel);
       const size_kb = Math.round((new TextEncoder().encode(f.text).length / 1024) * 10) / 10;
+      const d = defaultsFor(coupleOnly ? "pshehun" : set, name, kind);
       const { data: existing } = await supabaseAdmin.from("skills_manifest").select("id").eq("path", path).maybeSingle();
       if (existing) {
-        await supabaseAdmin.from("skills_manifest").update({ size_kb, updated_at: new Date().toISOString() }).eq("id", existing.id);
+        const { error } = await supabaseAdmin.from("skills_manifest").update({ size_kb, updated_at: new Date().toISOString(), ...(coupleOnly ? d : {}) }).eq("id", existing.id);
+        if (error) throw new Error(error.message);
       } else {
-        const d = defaultsFor(set, name, kind);
         const { error } = await supabaseAdmin.from("skills_manifest").insert({ skill_set: set, name, path, kind, size_kb, ...d });
         if (error) throw new Error(error.message);
       }

@@ -1,5 +1,5 @@
 import { describe as d, expect, it } from "vitest";
-import { defaultsFor, describe, isRectifySkill } from "@/lib/skills/routing";
+import { defaultsFor, describe, isCompatibilitySkill, isRectifySkill } from "@/lib/skills/routing";
 
 d("skill routing defaults", () => {
   it("only SKILL.md counts as a skill", () => {
@@ -28,5 +28,16 @@ d("skill routing defaults", () => {
     expect(isRectifySkill(["core"], "pstime")).toBe(true);
     expect(isRectifySkill(["rectify"], "other")).toBe(true);
     expect(isRectifySkill(["core"], "ziwei-main")).toBe(false);
+  });
+  it("pshehun is exclusive to the existing two-person compatibility check", () => {
+    expect(defaultsFor("pshehun", "pshehun", "skill")).toMatchObject({ domains: ["compatibility"], enabled: true });
+    expect(defaultsFor("pshehun", "gonghu", "reference")).toMatchObject({ domains: ["compatibility"], enabled: true });
+    expect(defaultsFor("pshehun", "wenxian", "reference").enabled).toBe(false);
+  });
+  it("reuploads and edited tags cannot put pshehun in life or number readings", () => {
+    expect(isCompatibilitySkill(["core", "love"], "pshehun-main", "alias")).toBe(true);
+    expect(isCompatibilitySkill(["core"], "renamed", "pshehun")).toBe(true);
+    expect(isCompatibilitySkill(["compatibility"], "renamed", "alias")).toBe(true);
+    expect(isCompatibilitySkill(["love", "family"], "ziwei-main", "nihai-love-family")).toBe(false);
   });
 });
