@@ -1,0 +1,2 @@
+ALTER TABLE public.shared_readings DROP CONSTRAINT shared_readings_tier_check;
+ALTER TABLE public.shared_readings ADD CONSTRAINT shared_readings_tier_check CHECK (tier IN ('free','premium','palm','number','compatibility'));

@@ -1,0 +1,36 @@
+const en = {
+  kicker: "TWO CHARTS · ONE RELATIONSHIP", title: "How do you work as a couple?",
+  intro: "Compare how you communicate, handle money and disagree. Start with a free reading of both charts.",
+  open: "Read our compatibility", free: "Free preview", full: "Detailed couple report", a: "Person A", b: "Person B",
+  privacy: "Birth inputs stay on this device. Only calculated chart facts are sent for interpretation.",
+  consent: "I have permission to use the other person's birth details.",
+  unknown: "Birth hour unknown? Find it first", missing: "Confirm both birth dates, times and places, and permission to use them.",
+  go: "Get our free reading", wait: "Comparing both charts and consulting the relationship rules…",
+  anchors: "Calculated chart anchors", anchorNote: "These are calculated placements. The patterns below are traditional interpretations, not verified facts about your relationship.",
+  bureau: "Chart bureau", life: "Life palace", spouse: "Relationship palace", wealth: "Money palace",
+  lockTitle: "Go beyond the first three findings", lockIntro: "Explore each person's needs, practical agreements and supported timing — without a compatibility score.",
+  unlock: "Unlock detailed report · 99,000₫", login: "Sign in to unlock · 99,000₫", readFull: "Read our detailed report",
+  included: "Included in your full Tử Vi access, or with a one-time couple-report purchase for this account.",
+  policy: "Digital reports are non-refundable once unlocked, subject to the terms. Duplicate payments and system errors can be reported from your account.",
+  retry: "Try again", paymentError: "Could not open checkout. Your reading is still here.",
+  headings: { communication: "How you communicate", money: "How you decide about money", friction: "Your clearest point of friction", baseline: "Each person's relationship approach", expectations: "Needs versus what the other provides", complement: "Where you support each other", interaction: "Disagreement triggers and responses", timing: "Commitment and pressure · 2027–2028", family: "Family boundaries and shared decisions" },
+};
+type Copy = Omit<typeof en, "headings"> & { headings: Record<keyof typeof en.headings, string> };
+const vi: Copy = {
+  kicker: "HAI LÁ SỐ · MỘT MỐI QUAN HỆ", title: "Hai người có hợp nhau không?",
+  intro: "Đối chiếu cách nói chuyện, quyết định tiền bạc và xử lý bất đồng. Xem ba phần đầu miễn phí từ lá số của cả hai.",
+  open: "Xem độ hợp của hai người", free: "Bản xem miễn phí", full: "Bản hợp đôi chi tiết", a: "Người A", b: "Người B",
+  privacy: "Ngày giờ và nơi sinh chỉ ở trên thiết bị. Chỉ các dữ kiện lá số đã tính được gửi để luận giải.",
+  consent: "Tôi được người kia đồng ý cho sử dụng thông tin sinh.", unknown: "Chưa rõ giờ sinh? Tìm giờ trước",
+  missing: "Vui lòng xác nhận ngày, giờ, nơi sinh của cả hai và sự đồng ý dùng thông tin.",
+  go: "Xem hợp đôi miễn phí", wait: "Đang đối chiếu hai lá số và tra quy tắc hợp đôi…",
+  anchors: "Dữ kiện lá số đã tính", anchorNote: "Đây là vị trí sao được tính toán. Lời luận bên dưới dựa trên cách luận truyền thống, không phải sự việc đã được xác minh trong mối quan hệ.",
+  bureau: "Cục", life: "Cung Mệnh", spouse: "Cung Phu Thê", wealth: "Cung Tài Bạch",
+  lockTitle: "Xem sâu hơn ba nhận định ban đầu", lockIntro: "Đọc rõ nhu cầu mỗi người, cách thống nhất và thời điểm có căn cứ — không chấm điểm độ hợp.",
+  unlock: "Mở bản chi tiết · 99.000₫", login: "Đăng nhập để mở · 99.000₫", readFull: "Đọc bản hợp đôi chi tiết",
+  included: "Đã gồm trong gói Tử Vi đầy đủ, hoặc mua bản hợp đôi một lần cho tài khoản này.",
+  policy: "Bản số không hoàn tiền sau khi mở khóa, theo điều khoản. Có thể báo thanh toán trùng hoặc lỗi hệ thống trong tài khoản.",
+  retry: "Thử lại", paymentError: "Chưa mở được thanh toán. Bài luận vẫn được giữ.",
+  headings: { communication: "Cách hai người nói chuyện", money: "Cách quyết định tiền bạc", friction: "Điểm dễ bất đồng nhất", baseline: "Cách mỗi người bước vào tình cảm", expectations: "Điều cần và điều người kia đáp lại", complement: "Điểm hai người hỗ trợ nhau", interaction: "Tình huống dễ cãi và cách xử lý", timing: "Cam kết và áp lực · 2027–2028", family: "Ranh giới gia đình và quyết định chung" },
+};
+export const coupleText = (lang: "en" | "vi"): Copy => lang === "vi" ? vi : en;

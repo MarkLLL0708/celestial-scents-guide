@@ -9,7 +9,7 @@ const chapter = z.object({
 }).strict();
 const shareInput = z.object({
   lang: z.enum(["en", "vi"]),
-  tier: z.enum(["free", "premium", "palm", "number"]),
+  tier: z.enum(["free", "premium", "palm", "number", "compatibility"]),
   chapters: z.array(chapter).min(1).max(15),
 }).strict();
 
@@ -32,5 +32,5 @@ export const getSharedReading = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row } = await supabaseAdmin.from("shared_readings").select("id,lang,tier,chapters").eq("id", data.id).maybeSingle();
     if (!row) return null;
-    return { id: row.id, lang: row.lang as "en" | "vi", tier: row.tier as "free" | "premium" | "palm" | "number", chapters: row.chapters as unknown as ShareChapter[] };
+    return { id: row.id, lang: row.lang as "en" | "vi", tier: row.tier as "free" | "premium" | "palm" | "number" | "compatibility", chapters: row.chapters as unknown as ShareChapter[] };
   });

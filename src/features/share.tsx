@@ -42,7 +42,7 @@ const GUIDE = {
   },
 };
 
-export type ShareSnapshot = { tier: "free" | "premium" | "palm" | "number"; chapters: ShareChapter[] };
+export type ShareSnapshot = { tier: "free" | "premium" | "palm" | "number" | "compatibility"; chapters: ShareChapter[] };
 
 const PALM_T = {
   en: { kicker: "✦ Share your palm reading", title: "Share on Zalo, Facebook or TikTok", body: "Friends see your hand type and scores — never your photo — and can scan their own palm free.", invite: "See what my palm says on Tuvi12 — then scan your own palm free:" },
@@ -55,10 +55,10 @@ const NUMBER_T = {
 };
 
 /** Premium share card: builds a public summary page of the reading, then offers share actions. */
-export function ShareReading({ prepare, kind = "tuvi" }: { prepare: () => Promise<ShareSnapshot>; kind?: "tuvi" | "palm" | "number" }) {
+export function ShareReading({ prepare, kind = "tuvi" }: { prepare: () => Promise<ShareSnapshot>; kind?: "tuvi" | "palm" | "number" | "compatibility" }) {
   const { lang } = useLanguage();
   const l = lang === "vi" ? "vi" : "en";
-  const t = kind === "palm" ? { ...T[l], ...PALM_T[l] } : kind === "number" ? { ...T[l], ...NUMBER_T[l] } : T[l];
+  const t = kind === "compatibility" ? { ...T[l], kicker: l === "vi" ? "Chia sẻ kết quả hợp đôi" : "Share your couple reading", body: l === "vi" ? "Chỉ chia sẻ điểm nổi bật miễn phí, không kèm tên, ngày giờ hay nơi sinh của cả hai." : "Share only free highlights — neither person's name, birth date, time or place is included.", invite: l === "vi" ? "Xem tóm tắt hợp đôi của mình — rồi xem miễn phí cho hai bạn:" : "See our couple-reading highlights — then try your own free:" } : kind === "palm" ? { ...T[l], ...PALM_T[l] } : kind === "number" ? { ...T[l], ...NUMBER_T[l] } : T[l];
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");

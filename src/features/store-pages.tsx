@@ -1,4 +1,5 @@
 import { PalmHomeCard } from "@/features/palm";
+import { CoupleHome } from "@/features/couple";
 import { useEffect, useState, useTransition } from "react";
 import { useAccount } from "@/data/auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -80,6 +81,7 @@ export function Landing({ state = "" }: { state?: string }) {
       </div>
 
       <div className="wide"><PalmHomeCard /></div>
+      <div className="wide"><CoupleHome /></div>
 
       <section className="landing-dark" data-theme="dark">
         <StarField />

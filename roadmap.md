@@ -1,5 +1,10 @@
 # Roadmap
 
+- [x] Homepage couple entry and two-person form with concrete free chart anchors and readings
+- [x] Separate 99,000₫ detailed compatibility unlock; preserve existing premium partner access
+- [x] Verify real couple previews, VI/EN switching, share/copy, return after login and signed-in checkout on phone/desktop; 40 tests passed
+- [ ] Verify bank-confirmed couple payment → detailed report: requires a real transfer; no payment or entitlement fabricated
+
 - [x] Integrate pshehun into the existing partner compatibility check only; install private rules and verify routing and bilingual writer results
 - [ ] Verify a complete paid partner-check journey: blocked by the owner's missing premium entitlement; no access/payment records changed
 

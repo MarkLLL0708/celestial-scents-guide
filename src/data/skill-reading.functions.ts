@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { FREE_TOPICS, PREMIUM_TOPICS } from "@/lib/membership";
 
-const facts = z.object({
+export const facts = z.object({
   gender: z.enum(["male", "female"]),
   birthYear: z.number().int().min(1900).max(2100),
   pillars: z.string().max(60),
@@ -62,8 +62,11 @@ export const premiumReading = createServerFn({ method: "POST" })
   });
 
 export const skillMatch = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ a: facts, b: facts, year: z.number().int(), lang }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { data: ent } = await context.supabase.from("entitlements").select("premium").eq("user_id", context.userId).maybeSingle();
+    if (!ent?.premium) return { title: "", lines: [], score: null, error: data.lang === "vi" ? "Cần mở khóa bản Chuyên Luận." : "Unlock the full reading first." };
     const { writeSkillMatch } = await import("@/lib/skills/skill-reading.server");
     try {
       const m = await writeSkillMatch(data.a, data.b, data.year, data.lang);

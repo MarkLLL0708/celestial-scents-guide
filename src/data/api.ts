@@ -188,6 +188,18 @@ export async function computeChart(profile: BirthProfile): Promise<Chart> {
   });
 }
 
+/** Independent couple inputs never replace the visitor's personal chart. */
+export async function computeCoupleChart(input: Omit<import("@/lib/tuvi/types").TuviInput, "lon" | "tz">) {
+  const [{ PROVINCES }, { findCity }, { buildChart }] = await Promise.all([
+    import("@/lib/tuvi/provinces"), import("@/lib/tuvi/places"), import("@/lib/tuvi/engine"),
+  ]);
+  const vn = PROVINCES.find((p) => p.id === input.province);
+  const world = vn ? null : findCity(input.province);
+  if (vn) return buildChart({ ...input, lon: vn.lon });
+  if (world) return buildChart({ ...input, lon: world.city.lon, tz: world.city.tz ?? world.country.tz });
+  throw new Error("NO_PLACE");
+}
+
 /** Keeps one chart in sessionStorage so a reload keeps it. Nothing else is stored. */
 export function storeChart(name: string, chart: Chart, prefs?: Prefs, birthProfile?: BirthProfile): ChartRecord {
   const record: ChartRecord = {

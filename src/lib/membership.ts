@@ -2,6 +2,8 @@
 export const PREMIUM_PRICE_VND = 199_000;
 /** Full palm reading unlock (one-time, per account). */
 export const PALM_PRICE_VND = 99_000;
+/** Standalone detailed couple reading, one-time per account; premium members retain access. */
+export const COMPATIBILITY_PRICE_VND = 99_000;
 export const MASTER_PRICE_VND = 1_500_000;
 export const MASTER_MINUTES = 60;
 /** Option B: 30% of the premium fee becomes credit toward a Grand Master session; never cash. */

@@ -4096,3 +4096,47 @@ main {
 .share-pill.zalo:hover, .share-pill.zalo:focus-visible { color: var(--bg); filter: brightness(1.08); }
 .share-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 520px) { .share-premium { padding: 18px; } .share-actions { display: grid; grid-template-columns: 1fr 1fr; } .share-pill { justify-content: center; } }
+
+/* Couple readings: unframed comparison, explicit evidence and accessible controls. */
+.couple-home { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; align-items: center; }
+.couple-home h2, .couple-heading h1 { text-wrap: balance; margin: 0; }
+.couple-home p { max-width: 58ch; margin: 0; }
+.couple-home .nn-button { align-self: flex-start; }
+.couple-home-art { position: relative; height: 180px; display: grid; place-items: center; color: var(--accent-bright); }
+.couple-home-art::before, .couple-home-art::after { content: ""; position: absolute; width: 130px; height: 130px; border: 1px solid var(--accent-line); border-radius: 50%; }
+.couple-home-art::before { transform: translateX(-38px); }
+.couple-home-art::after { transform: translateX(38px); border-color: var(--violet-line); }
+.couple-home-art span { position: absolute; bottom: 14px; font-family: var(--font-mono); font-size: 12px; }
+.couple-home-art span:first-of-type { left: 40px; }.couple-home-art span:last-of-type { right: 40px; }
+.couple-page { max-width: 980px; padding-block: 48px 100px; }
+.couple-heading { display: grid; gap: 16px; margin-bottom: 40px; max-width: 65ch; }
+.couple-heading h1 { font-size: 40px; line-height: 1.2; }
+.couple-heading p { margin: 0; }
+.couple-input-grid, .couple-anchor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
+.couple-person { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.couple-person > legend { font-size: 24px; padding-bottom: 24px; }
+.couple-person > label { display: grid; gap: 8px; }
+.couple-person .tuvi-input { width: 100%; min-height: 48px; }
+.couple-person .nn-text { justify-content: flex-start; }
+.couple-page .tuvi-gender { display: flex; flex-wrap: wrap; gap: 16px; }
+.couple-page .tuvi-gender label { display: flex; align-items: center; min-height: 44px; gap: 8px; }
+.couple-consent { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 16px; }
+.couple-consent input { width: 22px; height: 22px; flex: 0 0 22px; accent-color: var(--accent); }
+.couple-page .nn-button { min-height: 48px; white-space: normal; text-align: center; }
+.couple-page .nn-button:focus-visible, .couple-page input:focus-visible, .couple-page select:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 4px; }
+.couple-anchors, .couple-report, .couple-unlock { margin-top: 56px; }
+.couple-anchors h2, .couple-report h2, .couple-unlock h2 { font-size: 28px; line-height: 1.3; text-wrap: balance; }
+.couple-anchors dl { display: grid; gap: 16px; }
+.couple-anchors dt { color: var(--text-muted); font-size: 14px; }.couple-anchors dd { margin: 4px 0 0; }
+.couple-finding { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 16px; margin-block: 28px; }
+.couple-finding h3 { margin: 0 0 10px; font-size: 21px; line-height: 1.4; }.couple-finding p { margin: 0; line-height: 1.8; }
+.couple-unlock ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-block: 28px; }
+.couple-unlock li { display: flex; gap: 10px; align-items: baseline; }.couple-unlock li svg { flex: 0 0 16px; color: var(--accent); }
+.couple-page .share-premium { margin-top: 48px; }.couple-page p, .couple-page dd { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .couple-home { grid-template-columns: 1fr; gap: 20px; }.couple-home-art { height: 140px; width: 220px; justify-self: center; }
+  .couple-home .stack { align-items: flex-start; }.couple-home h2 { font-size: 30px; line-height: 1.25; }
+  .couple-input-grid, .couple-anchor-grid { grid-template-columns: 1fr; gap: 40px; }
+  .couple-page { padding-block: 32px 110px; }.couple-heading h1 { font-size: 32px; }
+  .couple-unlock ul { grid-template-columns: 1fr; }.couple-finding { gap: 10px; }
+}

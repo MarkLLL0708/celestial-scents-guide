@@ -14,6 +14,7 @@ import { Route as AltarRouteImport } from './routes/altar'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DesignRouteImport } from './routes/design'
+import { Route as HopDoiRouteImport } from './routes/hop-doi'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MasterRouteImport } from './routes/master'
 import { Route as PalmRouteImport } from './routes/palm'
@@ -72,6 +73,11 @@ const ContactRoute = ContactRouteImport.update({
 const DesignRoute = DesignRouteImport.update({
   id: '/design',
   path: '/design',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HopDoiRoute = HopDoiRouteImport.update({
+  id: '/hop-doi',
+  path: '/hop-doi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -252,6 +258,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
   '/design': typeof DesignRoute
+  '/hop-doi': typeof HopDoiRoute
   '/login': typeof LoginRoute
   '/master': typeof MasterRoute
   '/palm': typeof PalmRoute
@@ -293,6 +300,7 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
   '/design': typeof DesignRoute
+  '/hop-doi': typeof HopDoiRoute
   '/login': typeof LoginRoute
   '/master': typeof MasterRoute
   '/palm': typeof PalmRoute
@@ -334,6 +342,7 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
   '/design': typeof DesignRoute
+  '/hop-doi': typeof HopDoiRoute
   '/login': typeof LoginRoute
   '/master': typeof MasterRoute
   '/palm': typeof PalmRoute
@@ -377,6 +386,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/contact'
     | '/design'
+    | '/hop-doi'
     | '/login'
     | '/master'
     | '/palm'
@@ -418,6 +428,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/contact'
     | '/design'
+    | '/hop-doi'
     | '/login'
     | '/master'
     | '/palm'
@@ -458,6 +469,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/contact'
     | '/design'
+    | '/hop-doi'
     | '/login'
     | '/master'
     | '/palm'
@@ -500,6 +512,7 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   ContactRoute: typeof ContactRoute
   DesignRoute: typeof DesignRoute
+  HopDoiRoute: typeof HopDoiRoute
   LoginRoute: typeof LoginRoute
   MasterRoute: typeof MasterRoute
   PalmRoute: typeof PalmRoute
@@ -569,6 +582,13 @@ declare module '@tanstack/react-router' {
       path: '/design'
       fullPath: '/design'
       preLoaderRoute: typeof DesignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hop-doi': {
+      id: '/hop-doi'
+      path: '/hop-doi'
+      fullPath: '/hop-doi'
+      preLoaderRoute: typeof HopDoiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -830,6 +850,7 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   ContactRoute: ContactRoute,
   DesignRoute: DesignRoute,
+  HopDoiRoute: HopDoiRoute,
   LoginRoute: LoginRoute,
   MasterRoute: MasterRoute,
   PalmRoute: PalmRoute,

@@ -40,7 +40,7 @@ function PickerBox({ label, display, confirm, open, setOpen, onConfirm, children
 }
 
 /** Birth date (day · month · year), stored as YYYY-MM-DD. */
-function DateWheels({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+export function DateWheels({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   const { t, lang } = useLanguage();
   const [open, setOpen] = useState(false);
   const parse = (): [number, number, number] => { const [y, m, d] = value ? value.split("-").map(Number) : []; return [y || 1995, m || 1, d || 1]; };
@@ -62,7 +62,7 @@ function DateWheels({ label, value, onChange }: { label: string; value: string; 
 }
 
 /** Birth time (hour · minute), stored as HH:mm. */
-function TimeWheels({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+export function TimeWheels({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const parse = (): [number, number] => { const [h, m] = value ? value.split(":").map(Number) : []; return [Number.isFinite(h) ? h : 12, Number.isFinite(m) ? m : 0]; };
