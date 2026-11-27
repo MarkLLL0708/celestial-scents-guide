@@ -1,0 +1,2 @@
+# Palm rules
+- Palm reading (/xem-chi-tay) splits vision from verdicts: the AI only fills a fixed observation checklist (src/lib/palm/scan.server.ts, photo never stored) and the pure tested src/lib/palm engine (31 blcaptain-shouxiang rules, Apache-2.0) computes all text and scores; paid sections are computed only server-side after a paid "palm" order, so readings are never AI-written or unlockable client-side.
