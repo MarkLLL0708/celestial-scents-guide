@@ -4140,3 +4140,4 @@ main {
   .couple-page { padding-block: 32px 110px; }.couple-heading h1 { font-size: 32px; }
   .couple-unlock ul { grid-template-columns: 1fr; }.couple-finding { gap: 10px; }
 }
+.wealth-home-art::before { transform: none; width: 150px; height: 150px; } .wealth-home-art::after { transform: none; width: 110px; height: 110px; }

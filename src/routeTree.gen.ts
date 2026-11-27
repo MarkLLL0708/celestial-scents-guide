@@ -17,6 +17,7 @@ import { Route as DesignRouteImport } from './routes/design'
 import { Route as HopDoiRouteImport } from './routes/hop-doi'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MasterRouteImport } from './routes/master'
+import { Route as MenhLamChuRouteImport } from './routes/menh-lam-chu'
 import { Route as PalmRouteImport } from './routes/palm'
 import { Route as QaRouteImport } from './routes/qa'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -88,6 +89,11 @@ const LoginRoute = LoginRouteImport.update({
 const MasterRoute = MasterRouteImport.update({
   id: '/master',
   path: '/master',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MenhLamChuRoute = MenhLamChuRouteImport.update({
+  id: '/menh-lam-chu',
+  path: '/menh-lam-chu',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PalmRoute = PalmRouteImport.update({
@@ -261,6 +267,7 @@ export interface FileRoutesByFullPath {
   '/hop-doi': typeof HopDoiRoute
   '/login': typeof LoginRoute
   '/master': typeof MasterRoute
+  '/menh-lam-chu': typeof MenhLamChuRoute
   '/palm': typeof PalmRoute
   '/qa': typeof QaRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -303,6 +310,7 @@ export interface FileRoutesByTo {
   '/hop-doi': typeof HopDoiRoute
   '/login': typeof LoginRoute
   '/master': typeof MasterRoute
+  '/menh-lam-chu': typeof MenhLamChuRoute
   '/palm': typeof PalmRoute
   '/qa': typeof QaRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -345,6 +353,7 @@ export interface FileRoutesById {
   '/hop-doi': typeof HopDoiRoute
   '/login': typeof LoginRoute
   '/master': typeof MasterRoute
+  '/menh-lam-chu': typeof MenhLamChuRoute
   '/palm': typeof PalmRoute
   '/qa': typeof QaRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -389,6 +398,7 @@ export interface FileRouteTypes {
     | '/hop-doi'
     | '/login'
     | '/master'
+    | '/menh-lam-chu'
     | '/palm'
     | '/qa'
     | '/reset-password'
@@ -431,6 +441,7 @@ export interface FileRouteTypes {
     | '/hop-doi'
     | '/login'
     | '/master'
+    | '/menh-lam-chu'
     | '/palm'
     | '/qa'
     | '/reset-password'
@@ -472,6 +483,7 @@ export interface FileRouteTypes {
     | '/hop-doi'
     | '/login'
     | '/master'
+    | '/menh-lam-chu'
     | '/palm'
     | '/qa'
     | '/reset-password'
@@ -515,6 +527,7 @@ export interface RootRouteChildren {
   HopDoiRoute: typeof HopDoiRoute
   LoginRoute: typeof LoginRoute
   MasterRoute: typeof MasterRoute
+  MenhLamChuRoute: typeof MenhLamChuRoute
   PalmRoute: typeof PalmRoute
   QaRoute: typeof QaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -603,6 +616,13 @@ declare module '@tanstack/react-router' {
       path: '/master'
       fullPath: '/master'
       preLoaderRoute: typeof MasterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/menh-lam-chu': {
+      id: '/menh-lam-chu'
+      path: '/menh-lam-chu'
+      fullPath: '/menh-lam-chu'
+      preLoaderRoute: typeof MenhLamChuRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/palm': {
@@ -853,6 +873,7 @@ const rootRouteChildren: RootRouteChildren = {
   HopDoiRoute: HopDoiRoute,
   LoginRoute: LoginRoute,
   MasterRoute: MasterRoute,
+  MenhLamChuRoute: MenhLamChuRoute,
   PalmRoute: PalmRoute,
   QaRoute: QaRoute,
   ResetPasswordRoute: ResetPasswordRoute,
