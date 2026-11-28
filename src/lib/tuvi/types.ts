@@ -3,6 +3,8 @@ export interface TuviInput {
   gender: "male" | "female";
   date: string; // YYYY-MM-DD clock date
   time: string; // HH:mm Vietnam clock time
+  /** Browser-only input provenance; an estimate is never presented as a recorded birth hour. */
+  timeSource?: import("./birth-time").BirthTimeSource;
   province: string;
   lon: number;
   /** IANA time zone for births outside Vietnam; absent = Vietnam clock (UTC+7). */

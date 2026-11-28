@@ -18,6 +18,10 @@ import { useLanguage } from "@/i18n/provider";
 import type { TuviChart } from "@/lib/tuvi/types";
 import { premiumReading, skillMatch, skillReading } from "@/data/skill-reading.functions";
 
+import { BirthTimeInput } from "@/features/tuvi";
+import { birthTimeReady, estimatedTime, type BirthTimeSource } from "@/lib/tuvi/birth-time";
+import { birthTimeText } from "@/i18n/birth-time";
+
 interface Section { id: string; title: string; lines: string[] }
 
 /** Calculated chart facts only — no name, birth date or place leaves the browser. */
@@ -276,6 +280,7 @@ export function MatchForm({ chart, year }: { chart: TuviChart; year: number }) {
   const match = useServerFn(skillMatch);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
+  const [timeSource, setTimeSource] = useState<BirthTimeSource>("exact");
   const [gender, setGender] = useState<"male" | "female">(chart.input.gender === "male" ? "female" : "male");
   const [result, setResult] = useState<{ title: string; lines: string[]; score: number | null } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -304,13 +309,14 @@ export function MatchForm({ chart, year }: { chart: TuviChart; year: number }) {
   useEffect(() => {
     sequence.current++; last.current = null; byLanguage.current = {};
     setResult(null); setError(null); setBusy(false);
-  }, [date, time, gender, chart, year]);
+  }, [date, time, timeSource, gender, chart, year]);
   useEffect(() => {
     if (last.current) void readMatch(last.current, lang);
   }, [lang, readMatch]);
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!date || !time) return;
+    if (!birthTimeReady(time, timeSource)) { setError("birth-time"); return; }
+    if (!date) return;
     setBusy(true); setError(null); setResult(null);
     const request = ++sequence.current;
     try {
@@ -329,13 +335,14 @@ export function MatchForm({ chart, year }: { chart: TuviChart; year: number }) {
       <p className="muted">{t.matchIntro}</p>
       <form onSubmit={submit} className="stack">
         <label>{t.matchDate}<input className="input" type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></label>
-        <label>{t.matchTime}<input className="input" type="time" required value={time} onChange={(e) => setTime(e.target.value)} /></label>
+        <BirthTimeInput input={{ ...chart.input, name: "", date, time, timeSource, gender }} onChange={(next, source) => { setTime(next); setTimeSource(source); }} />
         <Choice label={t.matchGender} value={gender} set={setGender} options={[["male", t.tuviMale], ["female", t.tuviFemale]]} />
         <Button type="submit" disabled={busy}>{busy ? (lang === "vi" ? "Đang xem…" : "Checking…") : t.matchGo}</Button>
       </form>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{error === "birth-time" ? birthTimeText(lang).missing : error}</p>}
       {result && (
         <div lang={lang} role="status">
+          {(estimatedTime(timeSource) || estimatedTime(chart.input.timeSource)) && <p className="small muted">{birthTimeText(lang).estimate}</p>}
           {result.score !== null && <p><strong>{t.matchScore}: {result.score}/100.</strong></p>}
           <Sections sections={[{ id: "match", title: result.title, lines: result.lines }]} />
         </div>

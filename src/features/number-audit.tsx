@@ -6,12 +6,15 @@ import { useLanguage } from "@/i18n/provider";
 import { PROVINCES } from "@/lib/tuvi/provinces";
 import { numberReading } from "@/data/skill-reading.functions";
 import { factsOf, Sections } from "@/features/tuvi-life";
-import { TUVI_KEY } from "@/features/tuvi";
+import { BirthTimeInput, TUVI_KEY } from "@/features/tuvi";
 import { safeSet } from "@/data/api";
 import type { NumberKind } from "@/lib/numbers/bacuc";
 import { AltarInvite } from "@/features/incense";
 import { ShareReading } from "@/features/share";
 import { buildShareChapters } from "@/lib/shareSummary";
+
+import { birthTimeReady, estimatedTime, type BirthTimeSource } from "@/lib/tuvi/birth-time";
+import { birthTimeText } from "@/i18n/birth-time";
 
 /** Home-page 4-digit number check. Birth details stay in the browser; only calculated chart facts are sent. */
 export function NumberAudit() {
@@ -20,7 +23,7 @@ export function NumberAudit() {
   const read = useServerFn(numberReading);
   const [kind, setKind] = useState<NumberKind>("phone");
   const [digits, setDigits] = useState("");
-  const [f, setF] = useState({ name: "", gender: "female" as "male" | "female", date: "", time: "12:00", province: "ha-noi" });
+  const [f, setF] = useState({ name: "", gender: "female" as "male" | "female", date: "", time: "", timeSource: "exact" as BirthTimeSource, province: "ha-noi" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ title: string; lines: string[] } | null>(null);
@@ -44,6 +47,7 @@ export function NumberAudit() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (!birthTimeReady(f.time, f.timeSource)) { setError("birth-time"); return; }
     if (!/^\d{4}$/.test(digits) || !f.date) return;
     setBusy(true); setError(null); setResult(null);
     try {
@@ -83,7 +87,7 @@ export function NumberAudit() {
             </select>
           </label>
           <label>{vi ? "Ngày sinh" : "Birth date"}<input className="input" type="date" required value={f.date} onChange={(e) => set("date", e.target.value)} /></label>
-          <label>{vi ? "Giờ sinh" : "Birth time"}<input className="input" type="time" value={f.time} onChange={(e) => set("time", e.target.value)} /></label>
+          <BirthTimeInput input={f} onChange={(time, timeSource) => { setF((x) => ({ ...x, time, timeSource })); last.current = null; byLang.current = {}; setResult(null); setError(null); }} />
           <label>{vi ? "Nơi sinh" : "Birthplace"}
             <select className="input" value={f.province} onChange={(e) => set("province", e.target.value)}>
               {PROVINCES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -92,14 +96,15 @@ export function NumberAudit() {
         </div>
         <Button type="submit" className="master-cta-btn" disabled={busy}>{busy ? (vi ? "Đang luận số…" : "Reading your number…") : (vi ? "Luận số ngay →" : "Check my number →")}</Button>
       </form>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{error === "birth-time" ? birthTimeText(lang).missing : error}</p>}
       {result && (
         <div className="stack" role="status" lang={lang}>
+          {estimatedTime(f.timeSource) && <p className="small muted">{birthTimeText(lang).estimate}</p>}
           <Sections sections={[{ id: "number", title: result.title, lines: result.lines }]} />
           <ShareReading key={result.title + result.lines.length} kind="number" prepare={async () => ({ tier: "number" as const, chapters: buildShareChapters([{ title: result.title, lines: result.lines }], 3) })} />
           <div className="number-bridge">
             <p className="label master-cta-badge">{vi ? "Số chỉ là trợ lực, gốc vẫn là lá số" : "A number is only a tool"}</p>
-            <p>{vi ? "Lá số Tử Vi của bạn đã lập xong. Xem rõ công danh, tiền bạc, tình duyên theo đúng giờ sinh của bạn." : "Your Tử Vi chart is already calculated. See your full career, money and love reading from your exact birth time."}</p>
+            <p>{vi ? "Lá số Tử Vi của bạn đã lập xong. Xem rõ công danh, tiền bạc, tình duyên theo giờ sinh bạn đã chọn." : "Your Tử Vi chart is already calculated. See your full career, money and love reading from your selected birth time."}</p>
             <Button asChild className="master-cta-btn cta-box"><Link to="/tu-vi/la-so">{vi ? "Xem trọn lá số →" : "View my full chart reading →"}</Link></Button>
           </div>
           <AltarInvite />

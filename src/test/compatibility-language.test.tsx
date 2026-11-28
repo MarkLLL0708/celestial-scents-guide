@@ -6,7 +6,7 @@ import type { TuviChart } from "@/lib/tuvi/types";
 const mocks = vi.hoisted(() => ({ match: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({ Link: ({ children }: { children: ReactNode }) => <a>{children}</a> }));
 vi.mock("@tanstack/react-start", async (original) => ({ ...(await original<object>()), useServerFn: (fn: unknown) => fn }));
-vi.mock("@/data/skill-reading.functions", () => ({ skillMatch: mocks.match, premiumReading: vi.fn(), skillReading: vi.fn() }));
+vi.mock("@/data/skill-reading.functions", () => ({ skillMatch: mocks.match, premiumReading: vi.fn(), skillReading: vi.fn(), rectifyHour: vi.fn() }));
 
 const { MatchForm } = await import("@/features/tuvi-life");
 const { LanguageProvider, useLanguage } = await import("@/i18n/provider");
@@ -25,11 +25,11 @@ afterEach(cleanup);
 function start() { return render(<LanguageProvider><Switch /><MatchForm chart={chart} year={2026} /></LanguageProvider>); }
 async function submit(container: HTMLElement) {
   const date = container.querySelector('input[type="date"]');
-  const time = container.querySelector('input[type="time"]');
   const form = container.querySelector("form");
-  if (!date || !time || !form) throw new Error("Missing test form");
+  if (!date || !form) throw new Error("Missing test form");
   fireEvent.change(date, { target: { value: "1994-11-27" } });
-  fireEvent.change(time, { target: { value: "02:00" } });
+  fireEvent.click(screen.getByRole("button", { name: "Chạm để chọn" }));
+  fireEvent.click(screen.getByRole("button", { name: "Xác nhận giờ" }));
   fireEvent.submit(form);
   await waitFor(() => expect(mocks.match).toHaveBeenCalledTimes(1));
 }

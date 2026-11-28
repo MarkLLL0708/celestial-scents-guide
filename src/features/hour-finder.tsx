@@ -69,7 +69,7 @@ export function HourFinder({ input, rangeIndex, onPick }: { input: TuviInput | n
 
   return (
     <>
-      <button type="button" className="hour-finder-open" onClick={() => setOpen(true)}>✦ {t.hfOpen}</button>
+      <Button variant="text" type="button" className="hour-finder-open" onClick={() => setOpen(true)}>✦ {t.hfOpen}</Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="picker-dialog hour-finder">
           <DialogTitle>{t.hfTitle}</DialogTitle>

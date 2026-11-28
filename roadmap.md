@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add shared unknown/approximate birth-time help to Tử Vi, couple, wealth and number readings; estimates labelled, bilingual phone/desktop forms and provisional wealth result verified without AI calls
+
 - [x] Assess Graphify for a customer-facing overview of reading results; recommend a custom map of calculated facts and completed readings
 - [ ] AI model audit: catalogue checked; replacement of deprecated Claude Haiku 4.5 awaits owner approval
 

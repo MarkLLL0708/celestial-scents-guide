@@ -14,6 +14,8 @@ import { Wheel } from "@/components/scent/controls";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { HourFinder } from "@/features/hour-finder";
 import { rangeForTime } from "@/lib/tuvi/rectify";
+import { APPROX_TIMES, birthTimeReady, estimatedTime, type BirthTimeSource } from "@/lib/tuvi/birth-time";
+import { birthTimeText } from "@/i18n/birth-time";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -123,15 +125,36 @@ const POS: Record<string, [number, number]> = {
   卯: [3, 1], 戌: [3, 4], 寅: [4, 1], 丑: [4, 2], 子: [4, 3], 亥: [4, 4],
 };
 
-// Midpoints of each approximate range; the last ("no idea") uses noon as a neutral baseline.
-const APPROX_VALUES = ["05:00", "09:00", "12:01", "15:00", "19:00", "00:00", "12:00"];
+/** Shared exact/estimated/unknown control; no time is fabricated for an unknown hour. */
+export function BirthTimeInput({ input, onChange }: { input: Omit<TuviInput, "lon">; onChange: (time: string, source: BirthTimeSource) => void }) {
+  const { t, lang } = useLanguage(); const c = birthTimeText(lang);
+  const source = input.timeSource ?? "exact";
+  const unsure = source !== "exact";
+  const range = source === "unknown" ? 6 : rangeForTime(input.time);
+  const vn = PROVINCES.find((p) => p.id === input.province);
+  const world = vn ? null : findCity(input.province);
+  const place = vn ? { lon: vn.lon } : world ? { lon: world.city.lon, tz: world.city.tz ?? world.country.tz } : null;
+  return <div className="stack birth-time-input">
+    {!unsure && <TimeWheels label={t.tuviTime} value={input.time} onChange={(time) => onChange(time, "exact")} />}
+    <label className="tuvi-unknown"><input type="checkbox" checked={unsure} onChange={(e) => onChange("", e.target.checked ? "unknown" : "exact")} />{c.unsure}</label>
+    {unsure && <>
+      <label>{c.range}<select aria-label={c.range} className="tuvi-input" value={range} onChange={(e) => { const i = Number(e.target.value); onChange(APPROX_TIMES[i] ?? "", i === 6 ? "unknown" : "approximate"); }}>
+        {t.tuviRanges.split("|").map((label, i) => <option key={i} value={i}>{label}</option>)}
+      </select></label>
+      {source === "rectified" && <p className="small muted">{t.tuviTime}: {input.time}</p>}
+      <p className="small muted">{range === 6 ? c.unknown : c.note}</p>
+      {range !== 6 && <HourFinder input={place && input.date ? { ...input, ...place } : null} rangeIndex={range} onPick={(time) => onChange(time, "rectified")} />}
+      {range === 6 && <div className="stack"><Button asChild variant="outline"><Link to="/xem-chi-tay">{c.palm}</Link></Button><Button asChild variant="text"><Link to="/master">{c.master}</Link></Button></div>}
+    </>}
+  </div>;
+}
 
 export function TuviForm() {
   const { t, lang } = useLanguage();
   const navigate = useNavigate();
   const [f, setF] = useState<Omit<TuviInput, "lon">>({ name: "", gender: "female", date: "", time: "", province: "ha-noi" });
-  const [error, setError] = useState("");
-  const [unknown, setUnknown] = useState(false);
+  const [error, setError] = useState<"missing" | "time" | null>(null);
+
   useEffect(() => {
     const raw = safeGet(KEY);
     if (raw) try { const { lon: _lon, tz: _tz, ...rest } = JSON.parse(raw) as TuviInput; setF(rest); } catch { /* ignore */ }
@@ -140,8 +163,10 @@ export function TuviForm() {
     e.preventDefault();
     const vn = PROVINCES.find((x) => x.id === f.province);
     const world = vn ? null : findCity(f.province);
-    if (!f.name.trim() || !f.date || !f.time || (!vn && !world)) return setError(t.tuviMissing);
-    const place = vn ? { lon: vn.lon } : { lon: world!.city.lon, tz: world!.city.tz ?? world!.country.tz };
+    if (!birthTimeReady(f.time, f.timeSource)) return setError("time");
+    if (!f.name.trim() || !f.date || (!vn && !world)) return setError("missing");
+    const place = vn ? { lon: vn.lon } : world ? { lon: world.city.lon, tz: world.city.tz ?? world.country.tz } : null;
+    if (!place) return setError("missing");
     const saved = JSON.stringify({ ...f, name: f.name.trim(), ...place });
     safeSet(KEY, saved);
     // Keep the chart on the phone so closing Safari or switching to Zalo doesn't lose it.
@@ -164,22 +189,7 @@ export function TuviForm() {
           ))}
         </fieldset>
         <DateWheels label={t.tuviDate} value={f.date} onChange={(v) => set("date", v)} />
-        {!unknown && <TimeWheels label={t.tuviTime} value={f.time} onChange={(v) => set("time", v)} />}
-        <label className="tuvi-unknown"><input type="checkbox" checked={unknown} onChange={(e) => { setUnknown(e.target.checked); if (e.target.checked) set("time", APPROX_VALUES[rangeForTime(f.time)]!); }} />{t.tuviUnknown}</label>
-        {unknown && (
-          <label>{t.tuviApprox}
-            <select className="tuvi-input" value={f.time} onChange={(e) => set("time", e.target.value)}>
-              {t.tuviRanges.split("|").map((r, i) => <option key={r} value={APPROX_VALUES[i]}>{r}</option>)}
-            </select>
-            <span className="small muted">{t.tuviApproxNote}</span>
-          </label>
-        )}
-        {unknown && (() => {
-          const vn = PROVINCES.find((x) => x.id === f.province);
-          const world = vn ? null : findCity(f.province);
-          const place = vn ? { lon: vn.lon } : world ? { lon: world.city.lon, tz: world.city.tz ?? world.country.tz } : null;
-          return <HourFinder input={place && f.date ? { ...f, ...place } : null} rangeIndex={APPROX_VALUES.indexOf(f.time)} onPick={(time) => { setUnknown(false); set("time", time); }} />;
-        })()}
+        <BirthTimeInput input={f} onChange={(time, timeSource) => { setF((x) => ({ ...x, time, timeSource })); setError(null); }} />
         <label>{t.tuviCountry}
           <select className="tuvi-input" value={country} onChange={(e) => { const c = COUNTRIES.find((x) => x.id === e.target.value); set("province", c ? c.cities[0].id : "ha-noi"); }}>
             <option value="vn">{lang === "vi" ? "Việt Nam" : "Vietnam"}</option>
@@ -190,10 +200,10 @@ export function TuviForm() {
           <select className="tuvi-input" value={f.province} onChange={(e) => set("province", e.target.value)}>
             {country === "vn"
               ? PROVINCES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)
-              : COUNTRIES.find((c) => c.id === country)!.cities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              : COUNTRIES.find((c) => c.id === country)?.cities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </label>
-        {error && <p role="alert" className="tuvi-error">{error}</p>}
+        {error && <p role="alert" className="tuvi-error">{error === "time" ? birthTimeText(lang).missing : t.tuviMissing}</p>}
         <Button type="submit">{t.tuviSubmit}</Button>
       </form>
     </div>
@@ -251,6 +261,7 @@ function ChartView({ chart, year, topic, setTopic, perfumes, lang }: { chart: Tu
       <header className="tuvi-head">
         <h1 data-proper>{chart.input.name}</h1>
         <p className="muted">{t.chartIntro}</p>
+        {estimatedTime(chart.input.timeSource) && <p className="small muted">{birthTimeText(lang).estimate}</p>}
         <dl className="tuvi-facts">
           <div><dt>{t.tuviDate}</dt><dd data-proper>{chart.input.date} · {chart.input.time} · {p?.name}</dd></div>
           <div><dt>{t.tuviSolar}</dt><dd>{chart.solar.date} {chart.solar.time} ({chart.solar.offset >= 0 ? "+" : ""}{chart.solar.offset}′)</dd></div>

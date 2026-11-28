@@ -9,7 +9,7 @@ import { useAccount } from "@/data/auth";
 import { computeCoupleChart, safeSet } from "@/data/api";
 import { loadCoupleSession, saveCoupleSession } from "@/data/couple-session";
 import { couplePreview, coupleFullReport, coupleAccessStatus, startCoupleCheckout } from "@/data/couple.functions";
-import { DateWheels, TimeWheels } from "@/features/tuvi";
+import { DateWheels, BirthTimeInput } from "@/features/tuvi";
 import { factsOf } from "@/features/tuvi-life";
 import { PROVINCES } from "@/lib/tuvi/provinces";
 import { COUNTRIES, findCity } from "@/lib/tuvi/places";
@@ -20,6 +20,9 @@ import { ShareReading } from "@/features/share";
 import { buildShareChapters } from "@/lib/shareSummary";
 import { PaymentDialog, type Checkout } from "@/features/payment";
 import { MasterCta } from "@/features/master-cta";
+
+import { birthTimeReady, estimatedTime } from "@/lib/tuvi/birth-time";
+import { birthTimeText } from "@/i18n/birth-time";
 
 type Input = Omit<TuviInput, "lon" | "tz">;
 type Pair = [TuviChart, TuviChart];
@@ -37,14 +40,13 @@ export function CoupleHome() {
 }
 
 function PersonForm({ value, change, label, index }: { value: Input; change: (value: Input) => void; label: string; index: number }) {
-  const { t, lang } = useLanguage(); const c = coupleText(lang);
+  const { t, lang } = useLanguage();
   const set = <K extends keyof Input>(key: K, next: Input[K]) => change({ ...value, [key]: next });
   const country = findCity(value.province)?.country.id ?? "vn";
   return <fieldset className="couple-person"><legend><span className="label muted">0{index + 1}</span> {label}</legend>
     <fieldset className="tuvi-gender"><legend>{t.tuviGender}</legend>{(["male", "female"] as const).map((gender) => <label key={gender}><input type="radio" name={`couple-gender-${index}`} checked={value.gender === gender} onChange={() => set("gender", gender)} />{gender === "male" ? t.tuviMale : t.tuviFemale}</label>)}</fieldset>
     <DateWheels label={t.tuviDate} value={value.date} onChange={(date) => set("date", date)} />
-    <TimeWheels label={t.tuviTime} value={value.time} onChange={(time) => set("time", time)} />
-    <Button asChild variant="text"><Link to="/tu-vi">{c.unknown}</Link></Button>
+    <BirthTimeInput input={value} onChange={(time, timeSource) => change({ ...value, time, timeSource })} />
     <label>{t.tuviCountry}<select className="tuvi-input" value={country} onChange={(e) => set("province", e.target.value === "vn" ? "ha-noi" : COUNTRIES.find((p) => p.id === e.target.value)?.cities[0]?.id ?? "ha-noi")}><option value="vn">{lang === "vi" ? "Việt Nam" : "Vietnam"}</option>{COUNTRIES.map((p) => <option key={p.id} value={p.id}>{lang === "vi" ? p.vi : p.en}</option>)}</select></label>
     <label>{t.tuviProvince}<select className="tuvi-input" value={value.province} onChange={(e) => set("province", e.target.value)}>{country === "vn" ? PROVINCES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>) : COUNTRIES.find((p) => p.id === country)?.cities.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
   </fieldset>;
@@ -64,7 +66,7 @@ export function CouplePage() {
   const [consent, setConsent] = useState(false); const [pair, setPair] = useState<Pair | null>(null);
   const [reports, setReports] = useState<Partial<Record<CoupleTier, Report>>>({});
   const [busy, setBusy] = useState<Partial<Record<CoupleTier, boolean>>>({}); const [calculating, setCalculating] = useState(false);
-  const [error, setError] = useState(""); const [unlocked, setUnlocked] = useState(false); const [checkout, setCheckout] = useState<Checkout | null>(null); const [payBusy, setPayBusy] = useState(false);
+  const [error, setError] = useState<"missing" | "time" | "paymentError" | null>(null); const [unlocked, setUnlocked] = useState(false); const [checkout, setCheckout] = useState<Checkout | null>(null); const [payBusy, setPayBusy] = useState(false);
   const cache = useRef(new Map<string, Report>()); const pending = useRef(new Map<string, Promise<Report>>()); const epoch = useRef(0); const language = useRef(lang); language.current = lang;
   const pairRef = useRef<Pair | null>(null); pairRef.current = pair; const wantsFull = useRef(false);
   useEffect(() => { const saved = loadCoupleSession(); if (saved) { setInputs(saved.inputs); setConsent(saved.consent); setPair(saved.pair); } }, []);
@@ -88,17 +90,17 @@ export function CouplePage() {
     finally { if (pending.current.get(requestKey) === promise) pending.current.delete(requestKey); if (at === epoch.current && language.current === l) setBusy((b) => ({ ...b, [tier]: false })); }
   }, [preview, full]);
   useEffect(() => { setReports({}); if (pair) { void read(pair, "free", lang); if (wantsFull.current && unlocked) void read(pair, "full", lang); } }, [pair, lang, read, unlocked]);
-  const change = (index: number, value: Input) => { const next: [Input, Input] = index === 0 ? [value, inputs[1]] : [inputs[0], value]; epoch.current++; cache.current.clear(); wantsFull.current = false; setInputs(next); setPair(null); setReports({}); setBusy({}); setCalculating(false); setError(""); saveCoupleSession({ inputs: next, pair: null, consent }); };
+  const change = (index: number, value: Input) => { const next: [Input, Input] = index === 0 ? [value, inputs[1]] : [inputs[0], value]; epoch.current++; cache.current.clear(); wantsFull.current = false; setInputs(next); setPair(null); setReports({}); setBusy({}); setCalculating(false); setError(null); saveCoupleSession({ inputs: next, pair: null, consent }); };
   async function submit(e: FormEvent) {
-    e.preventDefault(); if (!consent || inputs.some((p) => !p.date || !p.time || !p.province)) { setError(c.missing); return; }
-    setError(""); setCalculating(true); const at = ++epoch.current; cache.current.clear(); setReports({}); wantsFull.current = false;
+    e.preventDefault(); if (inputs.some((p) => !birthTimeReady(p.time, p.timeSource))) { setError("time"); return; } if (!consent || inputs.some((p) => !p.date || !p.time || !p.province)) { setError("missing"); return; }
+    setError(null); setCalculating(true); const at = ++epoch.current; cache.current.clear(); setReports({}); wantsFull.current = false;
     try { const p = await Promise.all(inputs.map(computeCoupleChart)); const a = p[0]; const b = p[1]; if (at !== epoch.current || !a || !b) return; const next: Pair = [a, b]; pairRef.current = next; setPair(next); saveCoupleSession({ inputs, pair: next, consent }); }
-    catch { if (at === epoch.current) setError(c.missing); }
+    catch { if (at === epoch.current) setError("missing"); }
     finally { if (at === epoch.current) setCalculating(false); }
   }
   const showFull = () => { if (!pair || !unlocked) return; wantsFull.current = true; void read(pair, "full", lang); };
   const onPaid = useCallback(() => { void access().then((r) => { setUnlocked(r.unlocked); if (r.unlocked) { wantsFull.current = true; setCheckout(null); } }); }, [access]);
-  async function checkoutNow() { setPayBusy(true); setError(""); try { const r = await pay(); if (r.unlocked) { wantsFull.current = true; setUnlocked(true); if (pair) void read(pair, "full", lang); } else setCheckout(r.checkout); } catch { setError(c.paymentError); } finally { setPayBusy(false); } }
+  async function checkoutNow() { setPayBusy(true); setError(null); try { const r = await pay(); if (r.unlocked) { wantsFull.current = true; setUnlocked(true); if (pair) void read(pair, "full", lang); } else setCheckout(r.checkout); } catch { setError("paymentError"); } finally { setPayBusy(false); } }
   const heading = (id: string) => c.headings[id as keyof typeof c.headings] ?? id;
   const freeReport = reports.free;
   return <div className="wide couple-page">
@@ -107,8 +109,8 @@ export function CouplePage() {
       <label className="couple-consent"><input type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); saveCoupleSession({ inputs, pair, consent: e.target.checked }); }} />{c.consent}</label>
       <p className="small muted">{c.privacy}</p><Button type="submit" disabled={calculating || busy.free}>{calculating || busy.free ? c.wait : c.go}<ArrowRight size={18} aria-hidden="true" /></Button>
     </form>
-    {error && <p role="alert">{error}</p>}
-    {pair && <><Anchors pair={pair} />{(["free", "full"] as const).map((tier) => <section key={tier} className="couple-report" lang={lang} aria-label={tier === "free" ? c.free : c.full}>
+    {error && <p role="alert">{error === "time" ? birthTimeText(lang).missing : c[error]}</p>}
+    {pair && <>{inputs.some((p) => estimatedTime(p.timeSource)) && <p className="small muted">{birthTimeText(lang).estimate}</p>}<Anchors pair={pair} />{(["free", "full"] as const).map((tier) => <section key={tier} className="couple-report" lang={lang} aria-label={tier === "free" ? c.free : c.full}>
       {(reports[tier] || busy[tier]) && <h2>{tier === "free" ? c.free : c.full}</h2>}
       {busy[tier] ? <p role="status">{c.wait}</p> : reports[tier]?.error ? <div className="stack"><p role="alert">{reports[tier]?.error}</p><Button variant="outline" onClick={() => void read(pair, tier, lang)}>{c.retry}</Button></div> : reports[tier]?.sections.map((s, i) => <article className="couple-finding" key={s.id}><span className="label muted">0{i + 1}</span><div><h3>{heading(s.id)}</h3><p>{s.text}</p></div></article>)}
     </section>)}
