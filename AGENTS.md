@@ -50,3 +50,4 @@
 - Sales-link attribution is first-touch: ?ref codes are counted by a public click recorder and credited to the visitor's account on sign-in (sales_attributions), and the /admin dashboard computes per-link revenue from paid orders server-side, so salespeople can't inflate their own numbers.
 - The owner account is routed to /admin (login, /you, header icon, menu) via src/lib/owner.ts for navigation only; admin data still requires the server-side admin role.
 - src/lib/wealth and src/lib/palm have their own AGENTS.md; read them before changing those features.
+- Social share buttons for apps without a web composer (TikTok, Instagram) use the phone share sheet with message+link, else copy and show paste steps; never deep-link the bare app, which dead-ends on the feed.
