@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Assess Graphify for a customer-facing overview of reading results; recommend a custom map of calculated facts and completed readings
+- [ ] AI model audit: catalogue checked; replacement of deprecated Claude Haiku 4.5 awaits owner approval
+
 - [x] Homepage couple entry and two-person form with concrete free chart anchors and readings
 - [x] Separate 99,000₫ detailed compatibility unlock; preserve existing premium partner access
 - [x] Verify real couple previews, VI/EN switching, share/copy, return after login and signed-in checkout on phone/desktop; 40 tests passed
