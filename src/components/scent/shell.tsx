@@ -248,8 +248,10 @@ function sessionStorageFlag() {
 export function DesktopTip() {
   const { lang } = useLanguage();
   const [show, setShow] = useState(false);
+  const path = useRouterState({ select: (s) => s.location.pathname });
   useEffect(() => { setShow(api.safeGet("sn:desktop-tip") !== "off"); }, []);
-  if (!show) return null;
+  // Only relevant where the full chart grid is shown; elsewhere it just pushes content down.
+  if (!show || !path.startsWith("/tu-vi")) return null;
   return (
     <div className="desktop-tip" role="note">
       <p>{lang === "vi" ? "Khuyên dùng máy tính để xem lá số chi tiết và trọn vẹn nhất." : "Desktop view recommended for the most detailed chart viewing experience."}</p>

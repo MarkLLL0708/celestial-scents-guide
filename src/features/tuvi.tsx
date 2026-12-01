@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { CalendarDays, Clock } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/provider";
@@ -22,14 +23,14 @@ const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) 
 const monthDays = (m: number, y: number) => new Date(y, m, 0).getDate();
 
 /** Tap box that opens a wheel popup; the value only changes when Confirm is pressed. */
-function PickerBox({ label, display, confirm, open, setOpen, onConfirm, children }: { label: string; display: string; confirm: string; open: boolean; setOpen: (o: boolean) => void; onConfirm: () => void; children: ReactNode }) {
+function PickerBox({ label, display, confirm, open, setOpen, onConfirm, children, kind = "date" }: { kind?: "date" | "time"; label: string; display: string; confirm: string; open: boolean; setOpen: (o: boolean) => void; onConfirm: () => void; children: ReactNode }) {
   // A phone tap on Confirm can land again on the box underneath and reopen the popup; ignore taps right after closing.
   const closedAt = useRef(0);
   const change = (o: boolean) => { if (!o) closedAt.current = Date.now(); setOpen(o); };
   return (
     <div className="stack">
       <span className="label muted">{label}</span>
-      <button type="button" className="tuvi-input picker-box" onClick={() => { if (Date.now() - closedAt.current > 400) setOpen(true); }} aria-haspopup="dialog">{display}</button>
+      <button type="button" className="tuvi-input picker-box" onClick={() => { if (Date.now() - closedAt.current > 400) setOpen(true); }} aria-haspopup="dialog"><span className="picker-box-text">{display}</span>{kind === "time" ? <Clock size={18} aria-hidden="true" /> : <CalendarDays size={18} aria-hidden="true" />}</button>
       <Dialog open={open} onOpenChange={change}>
         <DialogContent className="picker-dialog" onCloseAutoFocus={(e) => e.preventDefault()}>
           <DialogTitle className="label muted">{label}</DialogTitle>
@@ -72,7 +73,7 @@ export function TimeWheels({ label, value, onChange }: { label: string; value: s
   useEffect(() => { if (open) setDraft(parse()); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [open]);
   const [hour, minute] = draft;
   return (
-    <PickerBox label={label} display={value ? value : t.tuviTapToPick} confirm={t.tuviConfirmTime} open={open} setOpen={setOpen}
+    <PickerBox label={label} kind="time" display={value ? value : t.tuviTapToPick} confirm={t.tuviConfirmTime} open={open} setOpen={setOpen}
       onConfirm={() => onChange(`${pad(hour)}:${pad(minute)}`)}>
       <div className="wheels wheels-time">
         <Wheel label={t.hour} values={span(0, 23)} value={hour} onChange={(h) => setDraft([h, minute])} />
