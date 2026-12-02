@@ -1,4 +1,7 @@
 const en = {
+  motionSubtitle: "A moment with Ora.",
+  playMotion: "Play animation", pauseMotion: "Pause animation", replay: "Replay animation",
+  motionFailed: "The animation could not play. Tap replay to try again.",
   eyebrow: "STAR NOTES · ORA",
   title: "Meet Ora.",
   subtitle: "A familiar face. A voice of her own.",
@@ -18,6 +21,9 @@ const en = {
 };
 type OracleCopy = { [K in keyof typeof en]: string };
 const vi: OracleCopy = {
+  motionSubtitle: "Một khoảnh khắc cùng Ora.",
+  playMotion: "Phát chuyển động", pauseMotion: "Tạm dừng", replay: "Phát lại",
+  motionFailed: "Chưa phát được chuyển động. Chạm phát lại để thử nhé.",
   eyebrow: "STAR NOTES · ORA", title: "Gặp Ora.", subtitle: "Gương mặt thân quen. Giọng nói riêng.",
   prototype: "Xem thử nhân vật & giọng nói · Chưa phải luận giải cá nhân",
   hello: "Nghe Ora nói", stop: "Dừng giọng nói", speaking: "Ora đang nói…", ready: "Chọn chủ đề trò chuyện",

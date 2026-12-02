@@ -1,4 +1,4 @@
-# Ora interaction test
-- [x] Add an isolated bilingual Ora animation and device-voice test, without changing live readings.
-- [x] Verify touch reactions, language switching and phone/desktop layout; confirm speech failure fallback.
-- [ ] Check audible device speech on a real phone (sandbox has no working speech voice).
+# Ora animation preview
+- [x] Replace the still image on the isolated test page with the supplied video; no new AI generation.
+- [x] Add pause/replay and caption interactions; defer talking animation.
+- [x] Verify video playback and controls on desktop and phone layouts.
