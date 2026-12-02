@@ -1,0 +1,41 @@
+.oracle-test {
+  --oracle-mist: radial-gradient(ellipse at 50% 48%, var(--violet-soft), transparent 67%);
+  --oracle-focus: 0 0 28px var(--violet-line);
+  max-width: 1120px; margin: 0 auto; padding: 28px 24px 120px;
+}
+.oracle-test-header { text-align: center; }
+.oracle-test-header p { color: var(--accent); font-size: 12px; }
+.oracle-test-header h1 { font-size: 40px; margin: 12px 0; }
+.oracle-test-header .oracle-subtitle { color: var(--text-muted); font-size: 16px; }
+.oracle-room { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 40px; }
+.oracle-stage { position: relative; min-width: 0; aspect-ratio: 1; perspective: 900px; background: var(--oracle-mist); }
+.oracle-portrait { position: absolute; inset: 0; }
+.oracle-character { position: absolute; inset: 0; animation: oracle-breathe 5s ease-in-out infinite; }
+.oracle-character img { width: 100%; height: 100%; object-fit: contain; mask-image: radial-gradient(ellipse 49% 49% at 50% 50%, var(--bg) 60%, transparent 100%); }
+.oracle-ball.nn-button { position: absolute; width: 22%; height: 22%; top: 44%; left: 39%; border-radius: 50%; background: transparent; border: 1px solid transparent; box-shadow: none; padding: 0; }
+.oracle-ball.nn-button:hover, .oracle-ball.nn-button:focus-visible { border-color: var(--accent); box-shadow: var(--oracle-focus); background: var(--violet-soft); }
+.oracle-ball::after { content: ''; position: absolute; inset: 8%; border: 1px solid var(--violet-line); border-radius: 50%; opacity: 0; }
+.oracle-stage[data-speaking='true'] .oracle-ball::after { animation: oracle-voice 1.2s ease-in-out infinite; }
+.oracle-stage[data-reacting='true'] .oracle-character { animation: oracle-greet 700ms ease-in-out; }
+.oracle-conversation { min-width: 0; }
+.oracle-status { color: var(--accent); font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.oracle-dialogue { font-size: 18px; line-height: 1.8; min-height: 210px; margin: 18px 0; }
+.oracle-actions, .oracle-topics { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+.oracle-actions .nn-button, .oracle-topics .nn-button { min-height: 48px; }
+.oracle-topics .nn-button { font-size: 14px; padding: 12px 14px; }
+.oracle-topics .nn-button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); }
+.oracle-voice-label { display: grid; gap: 8px; color: var(--text-muted); font-size: 14px; }
+.oracle-voice-label select { width: 100%; min-height: 48px; background: var(--surface); color: var(--text); border: 1px solid var(--border-input); padding: 10px; font-size: 16px; }
+.oracle-notice { color: var(--danger); font-size: 14px; line-height: 1.6; margin-top: 12px; }
+.oracle-prototype { color: var(--text-muted); font-size: 12px; text-align: center; margin: 28px 0 0; }
+@keyframes oracle-breathe { 0%, 100% { transform: translateY(0) rotateZ(-.5deg); } 50% { transform: translateY(-9px) rotateZ(.5deg); } }
+@keyframes oracle-greet { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035) rotateZ(2deg); } }
+@keyframes oracle-voice { 0%, 100% { opacity: .2; transform: scale(.95); } 50% { opacity: .8; transform: scale(1.12); } }
+@media (max-width: 700px) {
+  .oracle-test { padding: 16px 20px 120px; }
+  .oracle-test-header h1 { font-size: 32px; }
+  .oracle-room { grid-template-columns: 1fr; gap: 8px; }
+  .oracle-stage { width: min(100%, 380px); justify-self: center; }
+  .oracle-dialogue { min-height: 0; font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .oracle-character, .oracle-stage[data-reacting='true'] .oracle-character, .oracle-stage[data-speaking='true'] .oracle-ball::after { animation: none; } }

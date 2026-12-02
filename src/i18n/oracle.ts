@@ -1,0 +1,36 @@
+const en = {
+  eyebrow: "STAR NOTES · ORA",
+  title: "Meet Ora.",
+  subtitle: "A familiar face. A voice of her own.",
+  prototype: "Character & voice preview · Not a personal reading",
+  hello: "Hear Ora speak", stop: "Stop speaking", speaking: "Ora is speaking…",
+  ready: "Choose a conversation", voice: "Voice", device: "Device default",
+  unavailable: "Voice playback isn't available in this browser. You can still read Ora's words below.",
+  failed: "The voice couldn't play. Try another voice or tap again.",
+  noVietnamese: "Your device has no Vietnamese voice installed. Choose English to test speech; Vietnamese captions remain available.",
+  touch: "Greet Ora", alt: "Ora, the celestial elf surrounded by violet mist",
+  greeting: "Hello, I'm Ora. We can explore your birth chart, relationships, or wealth cycles together. I'll explain what the reading says, and be clear about what it cannot tell us. Where would you like to begin?",
+  chart: "My birth chart", love: "Relationships", wealth: "Wealth & timing",
+  chartText: "Your birth chart is the starting point. We'll need your birth date, place, and time. If you don't know the hour, we can help compare possible hours against dated life events, rather than quietly guessing one.",
+  loveText: "For a couple reading, we look at both charts. Communication, money habits, and friction come first. Relationship fit and timing are separate questions: being a good match does not automatically mean a particular wedding year.",
+  wealthText: "The wealth reading examines how your Four Pillars connect to money, then looks at BaZi ten-year luck periods for breakthrough and caution windows. These are traditional interpretations, not promises of income or investment advice.",
+  spark: "I'm here. Which part of your story would you like to explore?",
+};
+type OracleCopy = { [K in keyof typeof en]: string };
+const vi: OracleCopy = {
+  eyebrow: "STAR NOTES · ORA", title: "Gặp Ora.", subtitle: "Gương mặt thân quen. Giọng nói riêng.",
+  prototype: "Xem thử nhân vật & giọng nói · Chưa phải luận giải cá nhân",
+  hello: "Nghe Ora nói", stop: "Dừng giọng nói", speaking: "Ora đang nói…", ready: "Chọn chủ đề trò chuyện",
+  voice: "Giọng nói", device: "Mặc định thiết bị",
+  unavailable: "Trình duyệt này chưa hỗ trợ phát giọng nói. Vẫn có thể đọc lời Ora bên dưới.",
+  failed: "Chưa phát được giọng nói. Thử chọn giọng khác hoặc chạm lại.",
+  noVietnamese: "Thiết bị chưa có giọng tiếng Việt. Chọn tiếng Anh để thử âm thanh; lời tiếng Việt vẫn hiển thị.",
+  touch: "Chào Ora", alt: "Ora, nàng tiên thiên giới giữa làn sương tím",
+  greeting: "Xin chào, mình là Ora. Cùng khám phá lá số, chuyện tình cảm hoặc chu kỳ tài lộc nhé. Mình sẽ giải thích rõ điều lá số thể hiện, và cả những điều chưa thể kết luận. Bắt đầu từ đâu nhỉ?",
+  chart: "Lá số của tôi", love: "Chuyện tình cảm", wealth: "Tài lộc & thời vận",
+  chartText: "Lá số là điểm bắt đầu. Cần ngày, nơi và giờ sinh. Nếu chưa biết giờ, có thể đối chiếu các khung giờ với những sự kiện có mốc thời gian trong đời, chứ không tự điền một giờ cho đủ.",
+  loveText: "Xem hợp đôi cần cả hai lá số. Trước hết là giao tiếp, thói quen tiền bạc và điểm dễ va chạm. Hợp nhau và đúng thời điểm là hai chuyện riêng: hợp đôi không có nghĩa là tự động có một năm cưới cụ thể.",
+  wealthText: "Phần tài lộc xem mối liên hệ giữa Tứ Trụ và tiền bạc, rồi xét các đại vận Bát Tự mười năm để tìm giai đoạn thuận lợi và cần thận trọng. Đây là luận giải truyền thống, không phải cam kết thu nhập hay lời khuyên đầu tư.",
+  spark: "Mình đây. Muốn khám phá phần nào trong câu chuyện của mình nhỉ?",
+};
+export const oracleText = (lang: "en" | "vi"): OracleCopy => lang === "en" ? en : vi;

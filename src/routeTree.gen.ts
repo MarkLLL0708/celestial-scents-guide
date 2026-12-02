@@ -18,6 +18,7 @@ import { Route as HopDoiRouteImport } from './routes/hop-doi'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MasterRouteImport } from './routes/master'
 import { Route as MenhLamChuRouteImport } from './routes/menh-lam-chu'
+import { Route as OracleTestRouteImport } from './routes/oracle-test'
 import { Route as PalmRouteImport } from './routes/palm'
 import { Route as QaRouteImport } from './routes/qa'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -94,6 +95,11 @@ const MasterRoute = MasterRouteImport.update({
 const MenhLamChuRoute = MenhLamChuRouteImport.update({
   id: '/menh-lam-chu',
   path: '/menh-lam-chu',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OracleTestRoute = OracleTestRouteImport.update({
+  id: '/oracle-test',
+  path: '/oracle-test',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PalmRoute = PalmRouteImport.update({
@@ -268,6 +274,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/master': typeof MasterRoute
   '/menh-lam-chu': typeof MenhLamChuRoute
+  '/oracle-test': typeof OracleTestRoute
   '/palm': typeof PalmRoute
   '/qa': typeof QaRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -311,6 +318,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/master': typeof MasterRoute
   '/menh-lam-chu': typeof MenhLamChuRoute
+  '/oracle-test': typeof OracleTestRoute
   '/palm': typeof PalmRoute
   '/qa': typeof QaRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -354,6 +362,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/master': typeof MasterRoute
   '/menh-lam-chu': typeof MenhLamChuRoute
+  '/oracle-test': typeof OracleTestRoute
   '/palm': typeof PalmRoute
   '/qa': typeof QaRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -399,6 +408,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/master'
     | '/menh-lam-chu'
+    | '/oracle-test'
     | '/palm'
     | '/qa'
     | '/reset-password'
@@ -442,6 +452,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/master'
     | '/menh-lam-chu'
+    | '/oracle-test'
     | '/palm'
     | '/qa'
     | '/reset-password'
@@ -484,6 +495,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/master'
     | '/menh-lam-chu'
+    | '/oracle-test'
     | '/palm'
     | '/qa'
     | '/reset-password'
@@ -528,6 +540,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   MasterRoute: typeof MasterRoute
   MenhLamChuRoute: typeof MenhLamChuRoute
+  OracleTestRoute: typeof OracleTestRoute
   PalmRoute: typeof PalmRoute
   QaRoute: typeof QaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -623,6 +636,13 @@ declare module '@tanstack/react-router' {
       path: '/menh-lam-chu'
       fullPath: '/menh-lam-chu'
       preLoaderRoute: typeof MenhLamChuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oracle-test': {
+      id: '/oracle-test'
+      path: '/oracle-test'
+      fullPath: '/oracle-test'
+      preLoaderRoute: typeof OracleTestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/palm': {
@@ -874,6 +894,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   MasterRoute: MasterRoute,
   MenhLamChuRoute: MenhLamChuRoute,
+  OracleTestRoute: OracleTestRoute,
   PalmRoute: PalmRoute,
   QaRoute: QaRoute,
   ResetPasswordRoute: ResetPasswordRoute,
