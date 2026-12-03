@@ -34,3 +34,12 @@ describe("palm anchors and visibility", () => {
   it("mirrors x but not y", () => expect(mirrorPath("M20 52 C 32 48")).toBe("M80 52 C 68 48"));
   it("keeps valid depth", () => expect(cleanTraces({ life: { points: [[1, 1], [2, 2], [3, 3]], confidence: "high", depth: "deep" } }).life?.depth).toBe("deep"));
 });
+
+import { majorCreaseCount, MIN_MAJOR_CREASES } from "./traces";
+import { test as t3, expect as e3 } from "vitest";
+const L = (confidence: "high" | "medium" | "low") => ({ points: [[1, 1], [2, 2], [3, 3]] as [number, number][], confidence });
+t3("a palm needs two visible main creases; low-confidence or fate-only lines never pass", () => {
+  e3(majorCreaseCount({ heart: L("high"), life: L("medium") })).toBeGreaterThanOrEqual(MIN_MAJOR_CREASES);
+  e3(majorCreaseCount({ heart: L("high"), head: L("low"), fate: L("high") })).toBeLessThan(MIN_MAJOR_CREASES);
+  e3(majorCreaseCount({})).toBe(0);
+});

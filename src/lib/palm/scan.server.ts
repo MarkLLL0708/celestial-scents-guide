@@ -2,6 +2,7 @@
 import { generateResponse } from "@lovable.dev/ai-gateway";
 import { cleanScan, type PalmScan } from "./engine";
 import { FEATURE_TAGS } from "./rules";
+import { MIN_MAJOR_CREASES, majorCreaseCount } from "./traces";
 
 const SYSTEM = `You are a careful palm observer. You ONLY record what is visible in the photo; you never interpret or predict.
 Return ONE JSON object, no prose:
@@ -21,6 +22,7 @@ color: ruddy (red overall), pale, yellowish, red-edges (thumb base/edge/base red
 xun (under index finger), li (under ring finger), kun (under little finger): exactly one of fuller, even-full, flat, sunken — whenever status is clear or partial you MUST give one tag (pick the closest), never an empty list.
 For heart, head, life and fate: when status is clear or partial, give every tag that fits (at least one if any applies); judge length and shape, do not leave tags empty out of caution.
 thumb: thick-long, wide-angle (opens wide). pinky: splayed. fingers: smooth-knuckles/knotty-knuckles, round-tips/pointed-tips. print: whorl on middle fingertip only if visible. wrist: two-clear (two clear wrist creases).
+HUMAN PALM CHECK (do this first): isPalm is true ONLY for a real photo of the INNER side of a human hand where you can see the palm skin, the finger bases and the thumb with its thumb mount. isPalm is false for: the back of a hand, animal paws, gloves, drawings, statues, screenshots or phone screens, documents, furniture, wood grain, fabric, leaves or any other texture with line patterns. A slightly tilted hand, closed fingers or busy background are fine if the palm skin itself is visible.
 If the image is not a human palm, return {"isPalm": false, "features": {}}.`;
 
 const REFINE = `You are checking palm crease coordinates on a photo. You receive draft traces and anchors (x,y as percentages of the full image).
@@ -57,6 +59,8 @@ function insidePalm(scan: PalmScan, raw: unknown): PalmScan {
 export async function scanPalm(imageDataUrl: string): Promise<PalmScan> {
   const draft = await ask(SYSTEM, "Record the observation JSON for this photo.", imageDataUrl);
   const scan = insidePalm(cleanScan(draft), draft.palmBox);
+  // Code gate: never trust the vision verdict alone — a palm needs a palm box and two real main creases on palm skin.
+  if (scan.isPalm && (!boxOf(draft.palmBox) || majorCreaseCount(scan.traces) < MIN_MAJOR_CREASES)) return { ...scan, isPalm: false };
     // Single pass for speed: the palm-box filter already drops off-palm lines.
   return scan;
 }

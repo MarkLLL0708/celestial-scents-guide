@@ -10,7 +10,7 @@ export const analyzePalm = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     // Same photo -> same reading: reuse the stored observation (scan JSON only, never the photo).
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const path = data.key ? `palm-cache-v4/${data.key}.json` : null;
+    const path = data.key ? `palm-cache-v5/${data.key}.json` : null;
     if (path) {
       const { data: hit } = await supabaseAdmin.storage.from("skills").download(path);
       if (hit) { try { return { error: null, scan: cleanScan(JSON.parse(await hit.text())) }; } catch { /* rescan */ } }

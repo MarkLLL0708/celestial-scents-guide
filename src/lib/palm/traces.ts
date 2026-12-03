@@ -9,6 +9,12 @@ export type AnchorKey = "venus" | "fork" | "xun" | "li";
 export const ANCHOR_KEYS: AnchorKey[] = ["venus", "fork", "xun", "li"];
 export type Anchors = Partial<Record<AnchorKey, [number, number]>>;
 
+/** Real palms show at least two of the three main creases with a visible groove; tables, cloth and paws do not. */
+export const MIN_MAJOR_CREASES = 2;
+export function majorCreaseCount(t: Traces | undefined): number {
+  return (["heart", "head", "life"] as const).filter((k) => t?.[k] && t[k]!.confidence !== "low").length;
+}
+
 const inFrame = (p: unknown): p is [number, number] =>
   Array.isArray(p) && p.length === 2 && p.every((n) => typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= 100);
 const r1 = (n: number) => Math.round(n * 10) / 10;

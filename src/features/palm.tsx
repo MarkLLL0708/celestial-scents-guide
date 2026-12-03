@@ -201,8 +201,7 @@ export function PalmPage() {
     const img = await shrink(file).catch(() => null);
     const key = await file.arrayBuffer().then((b) => crypto.subtle.digest("SHA-256", b)).then((h) => Array.from(new Uint8Array(h), (x) => x.toString(16).padStart(2, "0")).join("")).catch(() => undefined);
     if (!img) { setError(p.errFailed); return; }
-    const issue = await checkLight(img).catch(() => null);
-    if (issue) { setPending({ img, key, issue }); return; }
+    // No pre-scan light gate: evenly lit palm skin looked "flat" and blocked real hands. Lighting tips only follow a failed scan.
     await runScan(img, key);
   };
   const runScan = async (img: string, key?: string) => {
@@ -213,7 +212,11 @@ export function PalmPage() {
     const r = await analyze({ data: { image: img, lang, key } }).catch(() => ({ error: "failed" as const, scan: null }));
     await new Promise((ok) => setTimeout(ok, Math.max(0, MIN_SCAN_MS - (Date.now() - started))));
     setScanning(false);
-    if (r.error || !r.scan) { setError(r.error === "limit" ? p.errLimit : r.error === "not-palm" ? p.errNotPalm : p.errFailed); setPhoto(null); return; }
+    if (r.error || !r.scan) {
+      const issue = r.error === "not-palm" ? await checkLight(img).catch(() => null) : null;
+      setError(r.error === "limit" ? p.errLimit : r.error === "not-palm" ? (issue ? `${p.errNotPalm} ${ISSUE[issue][lang]}` : p.errNotPalm) : p.errFailed);
+      setPhoto(null); return;
+    }
     setScan(r.scan);
     try { localStorage.setItem(SCAN_KEY, JSON.stringify(r.scan)); } catch { /* ignore */ }
   };
