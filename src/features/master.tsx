@@ -199,7 +199,7 @@ export function AdminPayments() {
       <AdminRefunds />
       <AdminRemedyOrders />
       <h2>Orders</h2>
-      <ul>{data.orders.map((o) => <li key={o.id}>{o.created_at.slice(0, 10)} · {o.kind} · {vnd(o.amount_vnd)} · {o.transfer_code} · {o.status}</li>)}</ul>
+      <ul>{data.orders.map((o) => <li key={o.id}>{o.created_at.slice(0, 10)} · {o.kind} · {vnd(o.amount_vnd)}{o.paid_vnd > 0 && o.paid_vnd < o.amount_vnd ? ` (${vnd(o.paid_vnd)} paid)` : ""} · {o.transfer_code} · {o.status}</li>)}</ul>
     </div>
   );
 }

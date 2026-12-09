@@ -88,6 +88,10 @@ export const recordSalesClick = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: link } = await supabaseAdmin.from("sales_links").select("code").eq("code", data.code).maybeSingle();
     if (!link) return { ok: false };
+    const { takeQuota } = await import("@/lib/ai/quota.server");
+    let allowed = false;
+    try { allowed = await takeQuota("click", "en"); } catch (e) { console.error("click quota", e); }
+    if (!allowed) return { ok: true };
     await supabaseAdmin.from("sales_clicks").insert({ code: link.code });
     return { ok: true };
   });

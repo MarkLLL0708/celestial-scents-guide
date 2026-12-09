@@ -51,3 +51,5 @@
 - The owner account is routed to /admin (login, /you, header icon, menu) via src/lib/owner.ts for navigation only; admin data still requires the server-side admin role.
 - src/lib/wealth and src/lib/palm have their own AGENTS.md; read them before changing those features.
 - Social share buttons for apps without a web composer (TikTok, Instagram) use the phone share sheet with message+link, else copy and show paste steps; never deep-link the bare app, which dead-ends on the feed.
+- Booking, credit changes and refund revocation run in service-role Postgres functions (book_master, add_credit, apply_refund, expire_stale_bookings, settle_sepay_payment) so concurrent clicks and late or partial transfers cannot double-spend, double-credit or strand slots.
+- Every anonymous AI, contact and click endpoint takes a takeQuota kind whose name is listed in the ask_usage source check; share text passes src/lib/share/guard.ts and paid share tiers are verified server-side.

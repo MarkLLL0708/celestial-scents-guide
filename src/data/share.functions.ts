@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { ShareChapter } from "@/lib/shareSummary";
+import { allowedShareTier, unsafeShareText, type ShareAccess } from "@/lib/share/guard";
 
 const chapter = z.object({
   title: z.string().trim().min(1).max(80),
@@ -11,7 +12,25 @@ const shareInput = z.object({
   lang: z.enum(["en", "vi"]),
   tier: z.enum(["free", "premium", "palm", "number", "compatibility"]),
   chapters: z.array(chapter).min(1).max(15),
-}).strict();
+}).strict().refine((d) => d.chapters.every((c) => ![c.title, c.anchor, ...c.bullets].some(unsafeShareText)), { message: "Links, emails and long numbers are not allowed." });
+
+/** Reads the caller's access from their bearer token; null when not signed in or the token is invalid. */
+async function callerAccess(): Promise<ShareAccess | null> {
+  const { getRequestHeader } = await import("@tanstack/react-start/server");
+  const auth = getRequestHeader("authorization") ?? "";
+  const token = /^Bearer (.+)$/.exec(auth)?.[1];
+  if (!token) return null;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: u, error } = await supabaseAdmin.auth.getUser(token);
+  if (error || !u.user) return null;
+  const uid = u.user.id;
+  const [ent, palm, couple] = await Promise.all([
+    supabaseAdmin.from("entitlements").select("premium").eq("user_id", uid).maybeSingle(),
+    supabaseAdmin.from("orders").select("id").eq("user_id", uid).eq("kind", "palm").eq("status", "paid").limit(1),
+    supabaseAdmin.from("orders").select("id").eq("user_id", uid).eq("kind", "compatibility").eq("status", "paid").limit(1),
+  ]);
+  return { premium: Boolean(ent.data?.premium), palm: Boolean(palm.data?.length), compatibility: Boolean(couple.data?.length) };
+}
 
 /** Creates a public summary page. Only short teaser text is accepted (no names or birth details); usage is capped per visitor. */
 export const createSharedReading = createServerFn({ method: "POST" })
@@ -19,8 +38,9 @@ export const createSharedReading = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { takeQuota } = await import("@/lib/ai/quota.server");
     if (!(await takeQuota("share", data.lang))) return { id: null as string | null, error: "limited" as const };
+    const tier = data.tier === "free" || data.tier === "number" ? data.tier : allowedShareTier(data.tier, await callerAccess());
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: row, error } = await supabaseAdmin.from("shared_readings").insert({ lang: data.lang, tier: data.tier, chapters: data.chapters }).select("id").single();
+    const { data: row, error } = await supabaseAdmin.from("shared_readings").insert({ lang: data.lang, tier, chapters: data.chapters }).select("id").single();
     if (error || !row) { console.error("createSharedReading", error); return { id: null as string | null, error: "failed" as const }; }
     return { id: row.id as string | null, error: null };
   });

@@ -1,13 +1,22 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { MASTER_MINUTES, MASTER_PRICE_VND, PREMIUM_PRICE_VND, bookingDue, claimOpen, guaranteeCredit, masterSlots, normalizeAccount, normalizeBank, transferCode, vietQrBackupUrl, vietQrUrl } from "@/lib/membership";
+import { MASTER_MINUTES, MASTER_PRICE_VND, PREMIUM_PRICE_VND, claimOpen, guaranteeCredit, masterSlots, normalizeAccount, normalizeBank, transferCode, vietQrBackupUrl, vietQrUrl } from "@/lib/membership";
 
 /** Always returns a QR: secrets are cleaned, and missing ones fall back to the business account. */
 function qr(amount: number, code: string) {
   const bank = normalizeBank(process.env["SEPAY_BANK_NAME"]);
   const acc = normalizeAccount(process.env["SEPAY_BANK_ACCOUNT"]);
   return { qrUrl: vietQrUrl(bank, acc, amount, code), backupQrUrl: vietQrBackupUrl(bank, acc, amount, code), bank, account: acc };
+}
+
+/** Booking statuses that no longer hold a Grand Master slot. */
+const SLOT_FREE_STATUSES = ["cancelled", "expired", "paid_after_expiry"] as const;
+
+/** A refund request that is pending or approved blocks turning the same order into consultation credit. */
+async function hasOpenRefund(admin: any, orderId: string) {
+  const { data } = await admin.from("refund_requests").select("id").eq("order_id", orderId).neq("status", "declined").limit(1);
+  return Boolean(data?.length);
 }
 
 async function isAdmin(ctx: { supabase: any; userId: string }) {
@@ -64,8 +73,9 @@ export const masterAvailability = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.rpc("expire_stale_bookings");
     const slots = masterSlots(Date.now());
-    const { data } = await supabaseAdmin.from("consultation_bookings").select("slot_at").neq("status", "cancelled").gte("slot_at", slots[0]!);
+    const { data } = await supabaseAdmin.from("consultation_bookings").select("slot_at").not("status", "in", `(${SLOT_FREE_STATUSES.join(",")})`).gte("slot_at", slots[0]!);
     const taken = new Set((data ?? []).map((b) => new Date(b.slot_at).toISOString()));
     return { slots: slots.filter((s) => !taken.has(s)), price: MASTER_PRICE_VND, minutes: MASTER_MINUTES };
   });
@@ -81,18 +91,16 @@ export const bookMaster = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     if (!masterSlots(Date.now()).includes(new Date(data.slot).toISOString())) throw new Error("This time is not available.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: ent } = await supabaseAdmin.from("entitlements").select("credit_vnd").eq("user_id", context.userId).maybeSingle();
-    const { applied, due } = bookingDue(MASTER_PRICE_VND, ent?.credit_vnd ?? 0);
-    const { data: booking, error } = await supabaseAdmin.from("consultation_bookings").insert({
-      user_id: context.userId, slot_at: data.slot, duration_min: MASTER_MINUTES, full_name: data.name, contact_email: data.email,
-      questions: data.questions, price_vnd: MASTER_PRICE_VND, credit_applied_vnd: applied, status: due === 0 ? "confirmed" : "pending_payment",
-    }).select("id").single();
-    if (error || !booking) return { error: "taken" as const };
-    if (applied > 0) await supabaseAdmin.from("entitlements").update({ credit_vnd: (ent?.credit_vnd ?? 0) - applied, updated_at: new Date().toISOString() }).eq("user_id", context.userId);
-    if (due === 0) return { error: null, bookingId: booking.id, paid: true as const };
-    const { data: order } = await supabaseAdmin.from("orders").insert({ user_id: context.userId, kind: "booking", amount_vnd: due, transfer_code: transferCode(), booking_id: booking.id }).select("id,transfer_code,amount_vnd").single();
-    if (!order) throw new Error("Could not create the order.");
-    return { error: null, bookingId: booking.id, paid: false as const, orderId: order.id, code: order.transfer_code, amount: order.amount_vnd, applied, ...qr(order.amount_vnd, order.transfer_code) };
+    // One transaction: expire stale holds, lock the credit balance, insert the booking, deduct credit and create the order.
+    const { data: res, error } = await supabaseAdmin.rpc("book_master", {
+      _user: context.userId, _slot: new Date(data.slot).toISOString(), _minutes: MASTER_MINUTES, _name: data.name, _email: data.email,
+      _questions: data.questions, _price: MASTER_PRICE_VND, _code: transferCode(),
+    });
+    if (error || !res) { console.error("book_master", error); throw new Error("Could not create the booking."); }
+    const r = res as { error: string | null; booking_id?: string; applied?: number; order_id?: string | null; code?: string; amount?: number };
+    if (r.error === "taken" || !r.booking_id) return { error: "taken" as const };
+    if (!r.order_id || !r.code || !r.amount) return { error: null, bookingId: r.booking_id, paid: true as const };
+    return { error: null, bookingId: r.booking_id, paid: false as const, orderId: r.order_id, code: r.code, amount: r.amount, applied: r.applied ?? 0, ...qr(r.amount, r.code) };
   });
 
 /** Option B claim: paid premium members, 1 Oct – 31 Dec 2027, one claim per order. */
@@ -104,6 +112,7 @@ export const submitClaim = createServerFn({ method: "POST" })
     const { data: order } = await context.supabase.from("orders").select("id").eq("kind", "premium").eq("status", "paid").limit(1).maybeSingle();
     if (!order) return { error: "not_premium" as const };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (await hasOpenRefund(supabaseAdmin, order.id)) return { error: "refund_requested" as const };
     const { error } = await supabaseAdmin.from("guarantee_claims").insert({ user_id: context.userId, order_id: order.id, reason: data.reason });
     return { error: error ? ("duplicate" as const) : null };
   });
@@ -114,7 +123,7 @@ export const adminPayments = createServerFn({ method: "POST" })
     if (!(await isAdmin(context))) throw new Error("Forbidden");
     const sb = context.supabase;
     const [orders, bookings, claims] = await Promise.all([
-      sb.from("orders").select("id,kind,amount_vnd,status,transfer_code,created_at").order("created_at", { ascending: false }).limit(100),
+      sb.from("orders").select("id,kind,amount_vnd,paid_vnd,status,transfer_code,created_at").order("created_at", { ascending: false }).limit(100),
       sb.from("consultation_bookings").select("id,slot_at,full_name,zalo,contact_email,questions,status,price_vnd,credit_applied_vnd").order("slot_at").limit(100),
       sb.from("guarantee_claims").select("id,order_id,reason,status,credit_vnd,created_at").order("created_at", { ascending: false }).limit(100),
     ]);
@@ -136,10 +145,11 @@ export const decideClaim = createServerFn({ method: "POST" })
     }
     const { data: order } = await supabaseAdmin.from("orders").select("amount_vnd").eq("id", claim.order_id).single();
     const credit = guaranteeCredit(order?.amount_vnd ?? 0);
-    const { data: ent } = await supabaseAdmin.from("entitlements").select("credit_vnd").eq("user_id", claim.user_id).maybeSingle();
-    await supabaseAdmin.from("entitlements").upsert({ user_id: claim.user_id, credit_vnd: (ent?.credit_vnd ?? 0) + credit, updated_at: new Date().toISOString() });
-    await supabaseAdmin.from("guarantee_claims").update({ status: "approved", credit_vnd: credit, decided_at: new Date().toISOString() }).eq("id", claim.id);
-    return { ok: true };
+    // Claim the decision first (only one concurrent click wins), then add credit atomically.
+    const { data: won } = await supabaseAdmin.from("guarantee_claims").update({ status: "approved", credit_vnd: credit, decided_at: new Date().toISOString() }).eq("id", claim.id).eq("status", "submitted").select("id");
+    if (!won?.length) return { ok: false };
+    const { error } = await supabaseAdmin.rpc("add_credit", { _user: claim.user_id, _amount: credit });
+    return { ok: !error };
   });
 
 /** Donation order for a digital incense offering; amount comes from the tier list, never the screen. */
@@ -150,15 +160,16 @@ export const applyReadingCredit = createServerFn({ method: "POST" })
     const { data: order } = await context.supabase.from("orders").select("id,amount_vnd").eq("kind", "premium").eq("status", "paid").order("paid_at", { ascending: false }).limit(1).maybeSingle();
     if (!order) return { error: "not_premium" as const, credit: 0 };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (await hasOpenRefund(supabaseAdmin, order.id)) return { error: "refund_requested" as const, credit: 0 };
     const { data: existing } = await supabaseAdmin.from("guarantee_claims").select("id,credit_vnd").eq("order_id", order.id).maybeSingle();
     const { data: ent } = await supabaseAdmin.from("entitlements").select("credit_vnd").eq("user_id", context.userId).maybeSingle();
     if (existing) return { error: null, credit: ent?.credit_vnd ?? 0 };
     const credit = guaranteeCredit(order.amount_vnd);
     const { error } = await supabaseAdmin.from("guarantee_claims").insert({ user_id: context.userId, order_id: order.id, reason: "Reading credit transferred to Grand Master consultation", status: "approved", credit_vnd: credit, decided_at: new Date().toISOString() });
+    // The one-claim-per-order insert is the lock: a second concurrent click fails here and adds nothing.
     if (error) return { error: null, credit: ent?.credit_vnd ?? 0 };
-    const total = (ent?.credit_vnd ?? 0) + credit;
-    await supabaseAdmin.from("entitlements").upsert({ user_id: context.userId, credit_vnd: total, updated_at: new Date().toISOString() });
-    return { error: null, credit: total };
+    const { data: total } = await supabaseAdmin.rpc("add_credit", { _user: context.userId, _amount: credit });
+    return { error: null, credit: (total as number | null) ?? (ent?.credit_vnd ?? 0) + credit };
   });
 
 export const startIncenseOffering = createServerFn({ method: "POST" })
@@ -252,6 +263,8 @@ export const requestRefund = createServerFn({ method: "POST" })
     const { data: order } = await context.supabase.from("orders").select("id,amount_vnd").eq("id", data.orderId).eq("status", "paid").maybeSingle();
     if (!order) return { error: "not_found" as const };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: used } = await supabaseAdmin.from("guarantee_claims").select("id").eq("order_id", order.id).eq("status", "approved").limit(1);
+    if (used?.length) return { error: "credit_used" as const };
     const { error } = await supabaseAdmin.from("refund_requests").insert({ user_id: context.userId, order_id: order.id, reason: data.reason, bank_name: data.bank, account_number: data.account, account_holder: data.holder.toUpperCase(), amount_vnd: order.amount_vnd });
     return { error: error ? ("duplicate" as const) : null };
   });
@@ -270,6 +283,11 @@ export const decideRefund = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     if (!(await isAdmin(context))) throw new Error("Forbidden");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (data.status === "refunded") {
+      // One transaction: mark refunded, revoke premium (unless another paid premium order), cancel a refunded booking.
+      const { data: res, error } = await supabaseAdmin.rpc("apply_refund", { _request: data.id });
+      return { ok: !error && res === "refunded" };
+    }
     const { error } = await supabaseAdmin.from("refund_requests").update({ status: data.status, decided_at: new Date().toISOString() }).eq("id", data.id).eq("status", "pending");
     return { ok: !error };
   });

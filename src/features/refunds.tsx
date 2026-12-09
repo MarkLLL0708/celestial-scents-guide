@@ -46,7 +46,8 @@ export function MyRefunds() {
     setBusy(true); setErr("");
     try {
       const r = await send({ data: { orderId: open, ...f } });
-      if (r.error) setErr(vi ? "Đơn này đã có yêu cầu hoặc không hợp lệ." : "This order already has a request or is not eligible.");
+      if (r.error === "credit_used") setErr(vi ? "Đơn này đã được chuyển thành tín dụng tư vấn nên không thể hoàn tiền." : "This order was already turned into consultation credit, so it can't be refunded.");
+      else if (r.error) setErr(vi ? "Đơn này đã có yêu cầu hoặc không hợp lệ." : "This order already has a request or is not eligible.");
       else { setOpen(null); setF({ reason: "", bank: "", account: "", holder: "" }); await refresh(); }
     } catch { setErr(vi ? "Vui lòng kiểm tra lại: lý do ít nhất 10 ký tự, số tài khoản chỉ gồm chữ số." : "Please check: reason at least 10 characters, account number digits only."); }
     finally { setBusy(false); }

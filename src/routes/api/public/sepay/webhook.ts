@@ -16,12 +16,19 @@ export const Route = createFileRoute("/api/public/sepay/webhook")({
       POST: async ({ request }) => {
         const key = process.env["SEPAY_API_KEY"];
         const auth = request.headers.get("authorization") ?? "";
-        if (!key || auth !== `Apikey ${key}`) return new Response("Unauthorized", { status: 401 });
+        if (!key) return new Response("Unauthorized", { status: 401 });
+        const { createHash, timingSafeEqual } = await import("node:crypto");
+        const digest = (v: string) => createHash("sha256").update(v, "utf8").digest();
+        if (!timingSafeEqual(digest(auth), digest(`Apikey ${key}`))) return new Response("Unauthorized", { status: 401 });
         const parsed = Payload.safeParse(await request.json().catch(() => null));
         if (!parsed.success) return Response.json({ success: false }, { status: 400 });
         const p = parsed.data;
         if (p.transferType !== "in") return Response.json({ success: true });
-        const { findCode } = await import("@/lib/membership");
+        const { findCode, normalizeAccount } = await import("@/lib/membership");
+        const acct = (p as Record<string, unknown>)["accountNumber"];
+        if (typeof acct === "string" && acct.trim() && normalizeAccount(acct) !== normalizeAccount(process.env["SEPAY_BANK_ACCOUNT"])) {
+          return Response.json({ success: true, result: "other_account" });
+        }
         const code = findCode(`${p.code ?? ""} ${p.content}`);
         if (!code) return Response.json({ success: true, result: "no_code" });
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

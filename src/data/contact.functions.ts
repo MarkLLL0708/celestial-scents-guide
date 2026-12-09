@@ -22,6 +22,8 @@ const FACTS = `Star Notes facts (only use these; never invent):
 export const sendContact = createServerFn({ method: "POST" })
   .inputValidator(contactInput)
   .handler(async ({ data }) => {
+    const { takeQuota } = await import("@/lib/ai/quota.server");
+    if (!(await takeQuota("contact", data.lang))) return { ok: false as const, reason: "limited" as const };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // Light abuse limit: 5 messages per email per hour.
     const { count } = await supabaseAdmin.from("support_inquiries").select("id", { count: "exact", head: true })
@@ -78,10 +80,11 @@ export const sendContact = createServerFn({ method: "POST" })
     return { ok: true as const, ticket: row.ticket, answer, escalated: escalate };
   });
 
-const chatInput = z.object({
+export const CHAT_MAX_CHARS = 4000;
+export const chatInput = z.object({
   lang: z.enum(["en", "vi"]),
   messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().trim().min(1).max(1000) })).min(1).max(12),
-}).strict();
+}).strict().refine((d) => d.messages.reduce((n, m) => n + m.content.length, 0) <= CHAT_MAX_CHARS, { message: "Conversation too long." });
 
 /** Floating chat bubble: instant AI answers from the same approved facts, no email needed. */
 export const chatAsk = createServerFn({ method: "POST" })
@@ -95,6 +98,10 @@ export const chatAsk = createServerFn({ method: "POST" })
       : "Sorry, the assistant is busy. Please message our care team on Zalo for help right away.";
     const apiKey = process.env["LOVABLE_API_KEY"];
     if (!apiKey) return { answer: fallback, escalated: true };
+    const { takeQuota } = await import("@/lib/ai/quota.server");
+    let allowed = false;
+    try { allowed = await takeQuota("chat", reply); } catch (e) { console.error("chat quota", e); }
+    if (!allowed) return { answer: fallback, escalated: true };
     try {
       const { streamText } = await import("ai");
       const { createOpenAI } = await import("@ai-sdk/openai");

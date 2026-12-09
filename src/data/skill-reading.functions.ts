@@ -93,9 +93,23 @@ function readingError(error: unknown, lang: "en" | "vi") {
 export const numberReading = createServerFn({ method: "POST" })
   .inputValidator(z.object({ facts, digits: z.string().regex(/^\d{4}$/), kind: z.enum(["phone", "car", "home"]), year: z.number().int().min(1900).max(2200), lang }))
   .handler(async ({ data }) => {
+    const raw = JSON.stringify(["number-v1", data.facts, data.digits, data.kind, data.year, data.lang]);
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+    const key = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: hit } = await supabaseAdmin.from("reading_cache").select("title,lines").eq("key", key).maybeSingle();
+    if (hit && Array.isArray(hit.lines)) {
+      const lines = hit.lines.filter((l): l is string => typeof l === "string");
+      if (lines.length) return { title: hit.title, lines, error: null as string | null };
+    }
+    const { takeQuota } = await import("@/lib/ai/quota.server");
+    let allowed = false;
+    try { allowed = await takeQuota("skill", data.lang); } catch (e) { console.error("numberReading quota", e); }
+    if (!allowed) return { title: "", lines: [] as string[], error: data.lang === "vi" ? "Bạn đã dùng nhiều lượt hôm nay. Vui lòng quay lại sau." : "You've used many checks today. Please try again later." };
     const { writeNumberReading } = await import("@/lib/skills/skill-reading.server");
     try {
       const s = await writeNumberReading(data.facts, data.digits, data.kind, data.year, data.lang);
+      await supabaseAdmin.from("reading_cache").upsert({ key, title: s.title, lines: s.lines }, { onConflict: "key", ignoreDuplicates: true });
       return { title: s.title, lines: s.lines, error: null as string | null };
     } catch (e) {
       console.error("numberReading", e);

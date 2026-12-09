@@ -17,7 +17,8 @@ export function ReadingGuarantee() {
     setBusy(true); setErr("");
     try {
       const r = await apply();
-      if (r.error) setErr(vi ? "Ưu đãi này dành cho bài luận đã thanh toán." : "This credit is for paid readings.");
+      if (r.error === "refund_requested") setErr(vi ? "Đơn này đang có yêu cầu hoàn tiền nên không thể chuyển thành tín dụng." : "This order has a refund request, so it can't be turned into credit.");
+      else if (r.error) setErr(vi ? "Ưu đãi này dành cho bài luận đã thanh toán." : "This credit is for paid readings.");
       else await navigate({ to: "/master", hash: "master-form" });
     } catch { setErr(vi ? "Chưa chuyển được, vui lòng thử lại." : "Could not apply the credit. Please try again."); }
     finally { setBusy(false); }
