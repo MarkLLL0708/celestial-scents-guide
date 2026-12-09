@@ -214,8 +214,8 @@ export const startRemedyCheckout = createServerFn({ method: "POST" })
 export const myRemedyOrders = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data } = await context.supabase.from("remedy_shipments").select("order_id,capsule,province,kit_vnd,shipping_vnd,tracking_code,shipped_at,created_at,orders(status,transfer_code,amount_vnd)").order("created_at", { ascending: false });
-    return (data ?? []).map((r: any) => ({ id: r.order_id as string, capsule: r.capsule as string, province: r.province as string, amount: (r.orders?.amount_vnd ?? r.kit_vnd + r.shipping_vnd) as number, code: (r.orders?.transfer_code ?? "") as string, paid: r.orders?.status === "paid", tracking: r.tracking_code as string | null, created: r.created_at as string }));
+    const { data } = await context.supabase.from("remedy_shipments").select("order_id,capsule,province,kit_vnd,shipping_vnd,tracking_code,shipped_at,cancelled_at,created_at,orders(status,transfer_code,amount_vnd)").order("created_at", { ascending: false });
+    return (data ?? []).map((r: any) => ({ id: r.order_id as string, capsule: r.capsule as string, province: r.province as string, amount: (r.orders?.amount_vnd ?? r.kit_vnd + r.shipping_vnd) as number, code: (r.orders?.transfer_code ?? "") as string, paid: r.orders?.status === "paid", refunded: Boolean(r.cancelled_at) || r.orders?.status === "refunded", tracking: r.tracking_code as string | null, created: r.created_at as string }));
   });
 
 /** Admin: all remedy shipments with address, for packing and keying in J&T codes. */

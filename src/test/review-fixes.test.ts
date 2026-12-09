@@ -110,3 +110,20 @@ describe("follow-ups: remedy refunds and booking credit (0023)", () => {
     expect(m.match(/EXCLUDED\.credit_vnd/g)).toHaveLength(1);
   });
 });
+
+describe("follow-ups 2 (0024)", () => {
+  const m = readFileSync("drizzle/migrations/0024_refund_no_double_credit_late_paid.sql", "utf8");
+  it("never returns credit for paid_after_expiry bookings but still cancels them", () => {
+    const credit = m.indexOf("EXCLUDED.credit_vnd");
+    const guard = m.indexOf("b.status NOT IN ('cancelled', 'expired', 'paid_after_expiry')");
+    expect(guard).toBeGreaterThan(0);
+    expect(credit).toBeGreaterThan(guard);
+    expect(m.indexOf("SET status = 'cancelled' WHERE id = b.id")).toBeGreaterThan(credit);
+  });
+  it("customer kit list reports refunded kits", () => {
+    const fn = src("src/data/membership.functions.ts");
+    const body = fn.slice(fn.indexOf("export const myRemedyOrders"), fn.indexOf("export const adminRemedyOrders"));
+    expect(body).toContain("cancelled_at");
+    expect(body).toContain("refunded:");
+  });
+});

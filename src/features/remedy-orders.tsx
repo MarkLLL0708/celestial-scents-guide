@@ -22,8 +22,8 @@ export function MyRemedyOrders() {
         {rows.map((r) => (
           <li key={r.id} className="remedy-row">
             <p><strong>{r.capsule}</strong> · {vnd(r.amount)} · {r.code}</p>
-            <p className="small muted">{!r.paid ? (vi ? "Chờ thanh toán" : "Awaiting payment") : r.tracking ? (vi ? `Đang giao hàng · J&T ${r.tracking}` : `In transit · J&T ${r.tracking}`) : (vi ? "Đã thanh toán · Đang chuẩn bị đơn" : "Paid · Preparing your remedy")}</p>
-            {r.paid && r.tracking && <a className="cta-box" href={jtTrackingUrl(r.tracking)} target="_blank" rel="noopener noreferrer">{vi ? "Tra cứu vận đơn J&T Express" : "Track with J&T Express"}</a>}
+            <p className="small muted">{r.refunded ? (vi ? "Đã hoàn tiền" : "Refunded") : !r.paid ? (vi ? "Chờ thanh toán" : "Awaiting payment") : r.tracking ? (vi ? `Đang giao hàng · J&T ${r.tracking}` : `In transit · J&T ${r.tracking}`) : (vi ? "Đã thanh toán · Đang chuẩn bị đơn" : "Paid · Preparing your remedy")}</p>
+            {r.paid && !r.refunded && r.tracking && <a className="cta-box" href={jtTrackingUrl(r.tracking)} target="_blank" rel="noopener noreferrer">{vi ? "Tra cứu vận đơn J&T Express" : "Track with J&T Express"}</a>}
           </li>
         ))}
       </ul>
