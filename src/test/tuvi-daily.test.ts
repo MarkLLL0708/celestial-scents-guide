@@ -10,4 +10,10 @@ describe("tử vi daily", () => {
   });
   it("work questions go to Quan Lộc", () => expect(askTopic("Có nên đổi công việc không?")).toBe("career"));
   it("money questions go to Tài Bạch", () => expect(askTopic("Why is my money always gone?")).toBe("wealth"));
+  it("parents questions go to Phụ Mẫu", () => {
+    expect(askTopic("Mẹ tôi có khỏe không")).toBe("parents");
+    expect(askTopic("Bố tôi sắp nghỉ hưu")).toBe("parents");
+    expect(askTopic("Tôi nên nói gì với mẹ?")).toBe("parents");
+    expect(askTopic("bố mẹ tôi")).toBe("parents");
+  });
 });

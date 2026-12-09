@@ -103,7 +103,7 @@ const TOPIC_WORDS: [TopicKey, RegExp][] = [
   ["career", /\b(work|job|jobs|career|careers|boss|promotion|business|office|quit)\b|công việc|sự nghiệp|sếp|công ty|thăng chức|kinh doanh|nghỉ việc/iu],
   ["wealth", /\b(money|salary|debt|invest\w*|saving|savings|rich|spend\w*)\b|tiền|lương|nợ|tài chính|tiết kiệm/iu],
   ["health", /\b(health|sleep|tired|stress\w*|body|energy)\b|sức khỏe|ngủ|mệt|căng thẳng/iu],
-  ["parents", /\b(parent|parents|mother|father|mom|dad|mum)\b|cha mẹ|bố mẹ|ba mẹ|\bmẹ\b|\bbố\b/iu],
+  ["parents", /\b(parent|parents|mother|father|mom|dad|mum)\b|cha mẹ|bố mẹ|ba mẹ|(?<![\p{L}\p{N}])(?:mẹ|bố)(?![\p{L}\p{N}])/iu],
   ["friends", /\b(friend|friends|colleague|colleagues|people)\b|bạn bè|đồng nghiệp/iu],
   ["property", /\b(house|home|move|moving|apartment|flat)\b|nhà|chuyển nhà|căn hộ/iu],
   ["travel", /\b(travel|abroad|trip|overseas)\b|đi xa|du học|nước ngoài|du lịch/iu],
