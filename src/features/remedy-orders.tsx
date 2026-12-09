@@ -38,6 +38,8 @@ export function AdminRemedyOrders() {
   const [rows, setRows] = useState<Awaited<ReturnType<typeof adminRemedyOrders>>>([]);
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState("");
+  const { lang } = useLanguage();
+  const vi = lang === "vi";
   const refresh = useCallback(() => load().then(setRows).catch(() => setRows([])), [load]);
   useEffect(() => { void refresh(); }, [refresh]);
   return (
@@ -49,8 +51,11 @@ export function AdminRemedyOrders() {
           <li key={r.id} className="remedy-row">
             <p>{r.created.slice(0, 10)} · <strong>{r.capsule}</strong> · {vnd(r.amount)} · {r.code} · {r.paid ? "PAID" : "pending"}</p>
             <p className="small">{r.name} · {r.phone} · {r.address}, {r.province}</p>
-            {r.paid && (
-              <form className="remedy-track" onSubmit={(e) => { e.preventDefault(); const t = (codes[r.id] ?? "").trim(); void save({ data: { id: r.id, tracking: t } }).then((x) => { setMsg(x.ok ? `Saved ${t}` : "Could not save"); void refresh(); }).catch(() => setMsg("Tracking code must be 6–30 letters/digits.")); }}>
+            {r.cancelled && (
+              <p className="small" role="note"><strong>{r.tracking ? (vi ? "Đã hoàn tiền sau khi gửi – thu hồi hàng" : "Refunded after shipping – recover kit") : (vi ? "Đã hoàn tiền – huỷ, không gửi hàng" : "Refunded – cancelled, do not ship")}</strong></p>
+            )}
+            {r.paid && !r.cancelled && (
+              <form className="remedy-track" onSubmit={(e) => { e.preventDefault(); const t = (codes[r.id] ?? "").trim(); void save({ data: { id: r.id, tracking: t } }).then((x) => { setMsg(x.ok ? `Saved ${t}` : x.reason === "refunded" ? (vi ? "Đơn đã hoàn tiền – không thể gửi hàng" : "Refunded order – cannot be shipped") : "Could not save"); void refresh(); }).catch(() => setMsg("Tracking code must be 6–30 letters/digits.")); }}>
                 <input aria-label="J&T tracking code" placeholder={r.tracking ?? "J&T tracking code"} value={codes[r.id] ?? ""} onChange={(e) => setCodes((c) => ({ ...c, [r.id]: e.target.value }))} />
                 <Button type="submit" size="sm">{r.tracking ? "Update" : "Save"}</Button>
                 {r.tracking && <a className="small" href={jtTrackingUrl(r.tracking)} target="_blank" rel="noopener noreferrer">Check</a>}

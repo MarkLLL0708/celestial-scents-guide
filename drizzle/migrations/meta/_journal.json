@@ -162,6 +162,13 @@
       "when": 1796816737560,
       "tag": "0022_payment_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796817712027,
+      "tag": "0023_refund_stops_kit_returns_credit",
+      "breakpoints": true
     }
   ]
 }

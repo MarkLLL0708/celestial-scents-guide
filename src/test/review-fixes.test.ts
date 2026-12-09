@@ -88,3 +88,25 @@ describe("8a. SePay webhook", () => {
     expect(w).toContain('result: "other_account"');
   });
 });
+
+describe("follow-ups: remedy refunds and booking credit (0023)", () => {
+  const m = readFileSync("drizzle/migrations/0023_refund_stops_kit_returns_credit.sql", "utf8");
+  const fn = src("src/data/membership.functions.ts");
+  it("adds cancelled_at and sets it for remedy orders on refund", () => {
+    expect(m).toMatch(/ADD COLUMN IF NOT EXISTS cancelled_at timestamptz/);
+    expect(m).toMatch(/o\.kind LIKE 'remedy:%' THEN\s+UPDATE public\.remedy_shipments SET cancelled_at = now\(\) WHERE order_id = o\.id/);
+  });
+  it("setRemedyTracking refuses when cancelled_at is set", () => {
+    const body = fn.slice(fn.indexOf("export const setRemedyTracking"));
+    expect(body).toMatch(/if \(ship\?\.cancelled_at\) return \{ ok: false, reason: "refunded"/);
+    expect(body).toMatch(/\.is\("cancelled_at", null\)/);
+  });
+  it("returns booking credit only when the booking was not already cancelled or expired", () => {
+    const i = m.indexOf("b.status NOT IN ('cancelled', 'expired')");
+    const j = m.indexOf("credit_vnd = public.entitlements.credit_vnd + EXCLUDED.credit_vnd");
+    expect(i).toBeGreaterThan(0);
+    expect(j).toBeGreaterThan(i);
+    expect(m).toMatch(/coalesce\(b\.credit_applied_vnd, 0\) > 0/);
+    expect(m.match(/EXCLUDED\.credit_vnd/g)).toHaveLength(1);
+  });
+});

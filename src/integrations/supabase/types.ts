@@ -500,6 +500,7 @@ export type Database = {
       remedy_shipments: {
         Row: {
           address: string
+          cancelled_at: string | null
           capsule: string
           carrier: string
           created_at: string
@@ -516,6 +517,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           address: string
+          cancelled_at?: string | null
           capsule: string
           carrier?: string
           created_at?: string
@@ -531,6 +533,7 @@ export type Database = {
         }
         Update: {
           address?: string
+          cancelled_at?: string | null
           capsule?: string
           carrier?: string
           created_at?: string

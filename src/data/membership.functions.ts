@@ -223,8 +223,8 @@ export const adminRemedyOrders = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     if (!(await isAdmin(context))) throw new Error("Forbidden");
-    const { data } = await context.supabase.from("remedy_shipments").select("order_id,capsule,full_name,phone,province,address,shipping_vnd,tracking_code,created_at,orders(status,transfer_code,amount_vnd)").order("created_at", { ascending: false }).limit(200);
-    return (data ?? []).map((r: any) => ({ id: r.order_id as string, capsule: r.capsule as string, name: r.full_name as string, phone: r.phone as string, province: r.province as string, address: r.address as string, amount: (r.orders?.amount_vnd ?? 0) as number, code: (r.orders?.transfer_code ?? "") as string, paid: r.orders?.status === "paid", tracking: r.tracking_code as string | null, created: r.created_at as string }));
+    const { data } = await context.supabase.from("remedy_shipments").select("order_id,capsule,full_name,phone,province,address,shipping_vnd,tracking_code,cancelled_at,created_at,orders(status,transfer_code,amount_vnd)").order("created_at", { ascending: false }).limit(200);
+    return (data ?? []).map((r: any) => ({ id: r.order_id as string, capsule: r.capsule as string, name: r.full_name as string, phone: r.phone as string, province: r.province as string, address: r.address as string, amount: (r.orders?.amount_vnd ?? 0) as number, code: (r.orders?.transfer_code ?? "") as string, paid: r.orders?.status === "paid", tracking: r.tracking_code as string | null, cancelled: (r.cancelled_at ?? null) as string | null, created: r.created_at as string }));
   });
 
 export const setRemedyTracking = createServerFn({ method: "POST" })
@@ -233,8 +233,10 @@ export const setRemedyTracking = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     if (!(await isAdmin(context))) throw new Error("Forbidden");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("remedy_shipments").update({ tracking_code: data.tracking.toUpperCase(), shipped_at: new Date().toISOString() }).eq("order_id", data.id);
-    return { ok: !error };
+    const { data: ship } = await supabaseAdmin.from("remedy_shipments").select("cancelled_at").eq("order_id", data.id).maybeSingle();
+    if (ship?.cancelled_at) return { ok: false, reason: "refunded" as const };
+    const { error } = await supabaseAdmin.from("remedy_shipments").update({ tracking_code: data.tracking.toUpperCase(), shipped_at: new Date().toISOString() }).eq("order_id", data.id).is("cancelled_at", null);
+    return { ok: !error, reason: error ? ("error" as const) : undefined };
   });
 
 /** Customer: paid orders they can ask a refund for, with any request already made. */
