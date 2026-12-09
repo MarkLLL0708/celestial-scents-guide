@@ -51,5 +51,3 @@
 - The owner account is routed to /admin (login, /you, header icon, menu) via src/lib/owner.ts for navigation only; admin data still requires the server-side admin role.
 - src/lib/wealth and src/lib/palm have their own AGENTS.md; read them before changing those features.
 - Social share buttons for apps without a web composer (TikTok, Instagram) use the phone share sheet with message+link, else copy and show paste steps; never deep-link the bare app, which dead-ends on the feed.
-- Booking, credit and refund changes run in service-role DB functions (book_master, add_credit, apply_refund) to stop races.
-- Public AI/contact/click endpoints use takeQuota kinds listed in the ask_usage check.
