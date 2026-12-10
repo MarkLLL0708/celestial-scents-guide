@@ -54,3 +54,11 @@ describe("couple anchors from installed skill rules", () => {
     for (const row of rows) { expect(row?.source.file).toBeTruthy(); expect(row?.source.heading).toBeTruthy(); expect(row?.zh).toMatch(/[\u4e00-\u9fff]/); }
   });
 });
+describe("太阳 life anchor follows its own section", () => {
+  const sun = (gender: "male" | "female", branch: string) => personAnchors({ gender, pillars: "甲子 甲子 甲子 甲子", palaces: [{ name: "命宫", branch, major: ["太阳"], minor: [], stars: [{ name: "太阳", brightness: "旺", mutagen: "" }] }] }).map((x) => x.rule.id);
+  it("applies only to a woman with 太阳 in 卯", () => {
+    expect(sun("female", "卯")).toContain("life-taiyang");
+    expect(sun("male", "卯")).not.toContain("life-taiyang");
+    expect(sun("female", "午")).not.toContain("life-taiyang");
+  });
+});

@@ -21,7 +21,8 @@ const r = (id: string, axis: Axis, text: string, zh: string, source: RuleSource)
 export const LIFE_STAR_RULES: Record<string, AnchorRule[]> = {
   紫微: [r("life-ziwei", "communication", "reserved: rarely jokes and does not speak up casually", "然后他不苟言笑。不随便开口。", core("紫微（北斗 · 帝星）/ 性情"))],
   天机: [r("life-tianji", "communication", "reacts fast and thinks ahead, with more hidden calculations than they show", "他反应很快。随机而动…天机星心眼比较多一点", core("天机（北斗 · 文官代）/ 长相；定性"))],
-  太阳: [r("life-taiyang", "communication", "fiery temper, like Wu Qu", "武曲星的人个性跟太阳一样很火爆", core("武曲（北斗 · 财星/武官星）/ 定性"))],
+  // 太阳's own section gives temperament only for a woman with 太阳 in 卯; other cases get no fixed anchor.
+  太阳: [r("life-taiyang", "communication", "warm and passionate, like the morning sun", "如果一个女孩子的命，太阳在卯宫，早上旭日东升，那这个女孩子一跑出来就像太阳，什么是太阳热情如火", core("太阳（中天 · 主贵星）/ 太阳与女命"))],
   武曲: [r("life-wuqu", "communication", "fiery temper that flares up and passes quickly", "个性跟太阳一样很火爆。但是这种一发就过去了，随发随走。", core("武曲（北斗 · 财星/武官星）/ 定性"))],
   天同: [r("life-tiantong", "communication", "a harmony person: gets things done by keeping people on side", "天同星是个人和的星。", core("天同（南斗 · 福星）/ 定性"))],
   廉贞: [r("life-lianzhen", "communication", "smiles before speaking", "未言先笑。", core("廉贞（北斗 · 桃花/官符）/ 性情"))],
@@ -114,18 +115,19 @@ function starInfo(p: AnchorPalace, name: string) { return p.stars?.find((s) => s
 /** Major stars to read for a palace; an empty palace borrows the opposite palace's majors. */
 function readMajors(f: AnchorFacts, p: AnchorPalace) {
   const own = p.major.map(baseStar);
-  if (own.length) return { stars: own.map((s) => ({ name: s, brightness: starInfo(p, s)?.brightness ?? "" })), borrowed: false };
+  if (own.length) return { stars: own.map((s) => ({ name: s, brightness: starInfo(p, s)?.brightness ?? "" })), borrowed: false, branch: p.branch };
   const o = opposite(f, p);
-  return { stars: (o?.major ?? []).map(baseStar).map((s) => ({ name: s, brightness: (o && starInfo(o, s)?.brightness) ?? "" })), borrowed: true };
+  return { stars: (o?.major ?? []).map(baseStar).map((s) => ({ name: s, brightness: (o && starInfo(o, s)?.brightness) ?? "" })), borrowed: true, branch: o?.branch ?? "" };
 }
 
 export function personAnchors(f: AnchorFacts): Anchor[] {
   const out: Anchor[] = [];
   const life = palace(f, "命宫");
   if (life) {
-    const { stars, borrowed } = readMajors(f, life);
+    const { stars, borrowed, branch } = readMajors(f, life);
     if (borrowed) out.push({ rule: BORROW_RULE });
     for (const s of stars) {
+      if (s.name === "太阳" && !(f.gender === "female" && branch === "卯")) continue;
       const rows = LIFE_STAR_RULES[s.name] ?? [];
       for (const row of rows) {
         let rule = row;
