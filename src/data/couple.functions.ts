@@ -26,7 +26,7 @@ async function read(data: Input, tier: CoupleTier): Promise<Result> {
     const { takeQuota } = await import("@/lib/ai/quota.server");
     if (!(await takeQuota("skill", data.lang))) return { sections: [], error: data.lang === "vi" ? "Đã dùng nhiều lượt hôm nay. Vui lòng quay lại sau." : "You've used many readings today. Please try again later." };
     const year = new Date().getUTCFullYear();
-    const raw = JSON.stringify(["couple-v1", tier, data, year]);
+    const raw = JSON.stringify(["couple-v2", tier, data, year]);
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
     const key = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
