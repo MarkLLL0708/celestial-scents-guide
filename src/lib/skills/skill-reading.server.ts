@@ -131,7 +131,8 @@ async function readingKey(facts: ChartFacts, ctx: ReadingContext, lang: Lang, to
   return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function callModel(system: string, prompt: string, signal?: AbortSignal) {
+type ModelOpts = { fast?: boolean };
+async function callModel(system: string, prompt: string, signal?: AbortSignal, opts: ModelOpts = {}) {
   const apiKey = process.env["LOVABLE_API_KEY"];
   if (!apiKey) throw new Error("Reading engine is not configured.");
   const runIdFetch = createLovableAiGatewayRunIdFetch(undefined);
@@ -148,6 +149,8 @@ async function callModel(system: string, prompt: string, signal?: AbortSignal) {
     temperature: 0,
     abortSignal: signal,
     maxRetries: 0,
+    // Fast mode (free couple preview): minimal reasoning and a short output budget for three short paragraphs.
+    ...(opts.fast ? { maxOutputTokens: 1500, providerOptions: { openai: { reasoningEffort: "minimal" } } } : {}),
   });
   return await result.text;
 }
@@ -198,13 +201,17 @@ export async function writeSkillReading(facts: ChartFacts, ctx: ReadingContext, 
 }
 
 export async function writeSkillMatch(a: ChartFacts, b: ChartFacts, year: number, lang: Lang, signal?: AbortSignal, tier?: CoupleTier) {
+  const t0 = Date.now();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  // Free preview: slim context (computed structures + facts + the core pshehun skill only); full/untiered keep the whole library.
+  const slim = tier === "free";
   const [{ text, sources }, manifest] = await Promise.all([
-    loadSkills(["love", "family"], supabaseAdmin),
+    slim ? Promise.resolve({ text: "(free preview: rely on the computed Zi Wei structures above)", sources: [] as string[] }) : loadSkills(["love", "family"], supabaseAdmin),
     supabaseAdmin.from("skills_manifest").select("name,path,domains,priority,skill_set,kind").eq("enabled", true).order("priority").limit(5000),
   ]);
   if (manifest.error) throw new Error("Partner compatibility library unavailable.");
-  const rows = compatibilityRows((manifest.data ?? []) as CompatibilityRow[]);
+  const allRows = compatibilityRows((manifest.data ?? []) as CompatibilityRow[]);
+  const rows = slim ? allRows.filter((r) => r.kind === "skill") : allRows;
   const docs = await Promise.all(rows.map(async (r) => `=== COUPLE-ONLY REFERENCE ${r.name} ===\n${await skillText(r.path, supabaseAdmin)}`));
   const coupleRules = `\n\nPSHEHUN PARTNER CROSS-CHECK:\n${docs.join("\n\n")}`;
   const prompt = `PRIMARY ZI WEI STRUCTURES:\nA: ${JSON.stringify(ziweiStructure(a, year))}\nB: ${JSON.stringify(ziweiStructure(b, year))}\n\nSKILLS:\n${text}\n\nPERSON A:\n${factsText(a)}\n\nPERSON B:\n${factsText(b)}\n\nYEAR: ${year}\n\nQUESTION: Compare these two as partners using both Zi Wei structures, then applicable supplementary rules. Do not produce a numerical compatibility score or imply a validated measurement. The three tagged lines: OVERVIEW = attraction, daily friction, the main conflict (money, family, temperament) and commitment windows in 2027–2028, not guarantees; ADVICE = how to make it work; ANCHOR = one-sentence verdict on the pair.`;
@@ -221,7 +228,10 @@ Use ${lang === "vi" ? "Người A / Người B" : "Person A / Person B"} to dist
 ${tier === "free"
     ? "FREE PREVIEW ONLY: COMMUNICATION = how each person approaches disagreement; MONEY = their spending/saving or financial decision difference, only if supported; FRICTION = the clearest mismatch and one practical everyday example. Each paragraph is 3–4 short sentences. Do not include family-boundary analysis, future dates, commitment timing or a detailed remedy/action plan. Do not claim an actual argument, meeting or past event occurred."
     : "DETAILED REPORT: BASELINE = each person's relationship approach; EXPECTATIONS = what each needs vs what the other provides; COMPLEMENT = where their strengths help or fail to match; INTERACTION = a concrete disagreement trigger and a practical response; TIMING = supported year-level commitment/pressure signals in 2027–2028, or explicitly no clear window; FAMILY = chart-supported boundaries with relatives and a practical agreement. Each paragraph is 5–7 short sentences with one actionable step, except TIMING where absence of evidence must remain brief. Do not invent parents' behaviour, exact wedding dates or promise outcomes."}` : "";
-  const out = await callModel(coupleSystem + tierInstruction, prompt + coupleRules, signal);
+  const t1 = Date.now();
+  const out = await callModel(coupleSystem + tierInstruction, prompt + coupleRules, signal, { fast: slim });
+  const t2 = Date.now();
+  console.log(`[couple timing] tier=${tier ?? "none"} context_ms=${t1 - t0} model_ms=${t2 - t1} prompt_chars=${(coupleSystem + tierInstruction + prompt + coupleRules).length}`);
   if (tier) return { id: "match", title: lang === "vi" ? "Hợp đôi" : "Couple compatibility", lines: parseCoupleReport(out, tier).map((r) => `${r.id}|${r.text}`), sources: [...sources, ...rows.map((r) => `${r.skill_set}/${r.name}`)], score: null };
   const section: SkillSection = { id: "match", title: lang === "vi" ? "Độ hợp nhau" : "Compatibility", lines: toLines(out.replace(/SCORE:\s*\d{1,3}/i, ""), lang), sources: [...sources, ...rows.map((r) => `${r.skill_set}/${r.name}`)] };
   if (section.lines.length !== 3 || section.lines.some((line, i) => !line.startsWith(["overview|", "advice|", "anchor|"][i] ?? "invalid|"))) throw new Error("The compatibility reading returned an incomplete answer.");

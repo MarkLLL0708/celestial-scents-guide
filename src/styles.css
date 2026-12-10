@@ -4134,6 +4134,7 @@ main {
 .couple-anchors dl { display: grid; gap: 16px; }
 .couple-anchors dt { color: var(--text-muted); font-size: 14px; }.couple-anchors dd { margin: 4px 0 0; }
 .couple-finding { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 16px; margin-block: 28px; }
+.couple-finding .skeleton { gap: 12px; }.couple-finding .skeleton-line { height: 12px; border-radius: 6px; }
 .couple-finding h3 { margin: 0 0 10px; font-size: 21px; line-height: 1.4; }.couple-finding p { margin: 0; line-height: 1.8; }
 .couple-unlock ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-block: 28px; }
 .couple-unlock li { display: flex; gap: 10px; align-items: baseline; }.couple-unlock li svg { flex: 0 0 16px; color: var(--accent); }

@@ -21,6 +21,7 @@ export const coupleAccessStatus = createServerFn({ method: "POST" }).middleware(
   .handler(async ({ context }) => ({ unlocked: await access(context) }));
 
 async function read(data: Input, tier: CoupleTier): Promise<Result> {
+  const started = Date.now();
   try {
     const { takeQuota } = await import("@/lib/ai/quota.server");
     if (!(await takeQuota("skill", data.lang))) return { sections: [], error: data.lang === "vi" ? "Đã dùng nhiều lượt hôm nay. Vui lòng quay lại sau." : "You've used many readings today. Please try again later." };
@@ -38,6 +39,7 @@ async function read(data: Input, tier: CoupleTier): Promise<Result> {
     const result = await writeSkillMatch(data.a, data.b, year, data.lang, undefined, tier);
     const sections = parseCoupleReport(result.lines.map((l) => l.replace("|", ": ")).join("\n"), tier);
     await supabaseAdmin.from("reading_cache").upsert({ key, title: result.title, lines: result.lines }, { onConflict: "key", ignoreDuplicates: true });
+    console.log(`[couple timing] tier=${tier} total_ms=${Date.now() - started}`);
     return { sections, error: null };
   } catch (e) {
     console.error("couple reading", e);
