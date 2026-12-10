@@ -37,14 +37,15 @@ const facts: ChartFacts = {
 };
 
 describe("private compatibility writer isolation", () => {
-  it("separates the three free findings from the six detailed axes using the same private rules", async () => {
+  it("separates the three free findings from the six detailed axes; free uses the slim core-skill context, full keeps every rule", async () => {
     vi.stubEnv("LOVABLE_API_KEY", "fixture-key");
     try {
       const free = await writeSkillMatch(facts, facts, 2026, "en", undefined, "free");
       const full = await writeSkillMatch(facts, facts, 2026, "vi", undefined, "full");
       expect(free.lines.map((l) => l.split("|")[0])).toEqual(["communication", "money", "friction"]);
       expect(full.lines.map((l) => l.split("|")[0])).toEqual(["baseline", "expectations", "complement", "interaction", "timing", "family"]);
-      expect(free.sources.filter((s) => s.startsWith("pshehun/"))).toHaveLength(11);
+      expect(free.sources.filter((s) => s.startsWith("pshehun/"))).toEqual(["pshehun/pshehun"]);
+      expect(full.sources.filter((s) => s.startsWith("pshehun/"))).toHaveLength(11);
     } finally { vi.unstubAllEnvs(); }
   });
   it("loads every couple rule and reference only for partner checks", async () => {
